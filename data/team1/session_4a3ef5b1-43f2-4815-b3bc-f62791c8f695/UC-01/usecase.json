@@ -1,0 +1,57 @@
+{
+  "id": "UC-01",
+  "actor": "Homeowner",
+  "title": "Remote unlock by the homeowner",
+  "version": 1,
+  "main_flow": [
+    {
+      "actor": "Homeowner",
+      "action": "The user taps Unlock",
+      "step_number": 1
+    },
+    {
+      "actor": "App",
+      "action": "The app requests the command via the cloud",
+      "step_number": 2
+    },
+    {
+      "actor": "Cloud",
+      "action": "The cloud authorises it and forwards it to the lock",
+      "step_number": 3
+    },
+    {
+      "actor": "Lock",
+      "action": "The lock verifies it and unlocks",
+      "step_number": 4
+    },
+    {
+      "actor": null,
+      "action": "An audit event is logged",
+      "step_number": 5
+    }
+  ],
+  "confidence": 0.95,
+  "created_at": "2026-11-27T15:47:22.029513Z",
+  "session_id": "4a3ef5b1-43f2-4815-b3bc-f62791c8f695",
+  "approved_at": null,
+  "approved_by": null,
+  "ai_rationale": "Extracted 6 of 6 required usecase fields from the description provided. Every required field was stated in the input.",
+  "needs_review": true,
+  "preconditions": [
+    "The lock is already paired and online",
+    "The user is authenticated in the app with MFA"
+  ],
+  "open_questions": [],
+  "postconditions": [
+    "The door is unlocked",
+    "The event is recorded",
+    "The user gets notified"
+  ],
+  "alternate_flows": [
+    "Offline BLE unlock when the phone is in proximity"
+  ],
+  "approval_status": "pending",
+  "parent_version_id": null,
+  "item_definition_id": "ITEM-01",
+  "item_definition_version": 1
+}

@@ -1,0 +1,661 @@
+{
+  "audit_chain": "chain intact across 123 entries",
+  "entries": [
+    {
+      "seq": 22,
+      "event_type": "human_rejection",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "reject",
+        "threat_id": "T1",
+        "team2_tid": "THR-PATH-F87B8C63-001",
+        "reason": "Be specific to this asset's interface and say why existing controls fail.",
+        "version": 0
+      },
+      "created_at": "2026-11-27T16:15:51.247561+00:00",
+      "entry_hash": "a39a3d9c2e4b1a053f837095a79fae9aa55cff70c556701f672422d4227a1fe7"
+    },
+    {
+      "seq": 23,
+      "event_type": "artefact_versioned",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "write",
+        "threat_id": "T1",
+        "team2_tid": "THR-PATH-F87B8C63-001",
+        "reason": null,
+        "version": 1
+      },
+      "created_at": "2026-11-27T16:16:18.219418+00:00",
+      "entry_hash": "1ab179afd535a7f2c298a7c4e25243d5cf0a77f5e46a1837ef45e852872b4946"
+    },
+    {
+      "seq": 24,
+      "event_type": "human_approval",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "approve",
+        "threat_id": "T1",
+        "team2_tid": "THR-PATH-F87B8C63-001",
+        "reason": null,
+        "version": 1
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "5a0e87682775304530f9e5c764efc5341769647edadd59d982b119dca31005ed"
+    },
+    {
+      "seq": 25,
+      "event_type": "artefact_versioned",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "write",
+        "threat_id": "T2",
+        "team2_tid": "THR-PATH-C579DB23-002",
+        "reason": null,
+        "version": 2
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "07ab6157c0b50181b7edfa437a7e86fc83fb15955aecdf2798a919d05a6a0744"
+    },
+    {
+      "seq": 26,
+      "event_type": "human_approval",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "approve",
+        "threat_id": "T2",
+        "team2_tid": "THR-PATH-C579DB23-002",
+        "reason": null,
+        "version": 2
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "464a5414537177cfdcdc980be6b0ade8c18c34ce8149da480f9f3e8969aaa826"
+    },
+    {
+      "seq": 27,
+      "event_type": "artefact_versioned",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "write",
+        "threat_id": "T3",
+        "team2_tid": "THR-PATH-91524386-003",
+        "reason": null,
+        "version": 3
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "bd305befd5c45a5814beb0f7653e700bd4a2ffa42caab5c5cbe4a3f70304b221"
+    },
+    {
+      "seq": 28,
+      "event_type": "human_approval",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "approve",
+        "threat_id": "T3",
+        "team2_tid": "THR-PATH-91524386-003",
+        "reason": null,
+        "version": 3
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "162710dc85915a035c30c7bc4b5943ea02418a39ff2f908ed836069abf5f3900"
+    },
+    {
+      "seq": 29,
+      "event_type": "artefact_versioned",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "write",
+        "threat_id": "T4",
+        "team2_tid": "THR-PATH-137BF958-004",
+        "reason": null,
+        "version": 4
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "198a1c17da33fd8b9dc284a4ab27a467d4a2d2296b50d06eb45d78ae8f4744ce"
+    },
+    {
+      "seq": 30,
+      "event_type": "human_approval",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "approve",
+        "threat_id": "T4",
+        "team2_tid": "THR-PATH-137BF958-004",
+        "reason": null,
+        "version": 4
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "02100ca1fdc784fd6d4395f366bf6d7b8d204684733295066d3b598d885248e1"
+    },
+    {
+      "seq": 31,
+      "event_type": "artefact_versioned",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "write",
+        "threat_id": "T5",
+        "team2_tid": "THR-PATH-98DD5267-005",
+        "reason": null,
+        "version": 5
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "e30f119be021aed6d29092edeb0dad696681ace03f895bbb010e1d8f661a8114"
+    },
+    {
+      "seq": 32,
+      "event_type": "human_approval",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "approve",
+        "threat_id": "T5",
+        "team2_tid": "THR-PATH-98DD5267-005",
+        "reason": null,
+        "version": 5
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "e3467d6b0192dd394dce875b70ccd779f4e7f31f68bb69a6a8c6f3d8aa6636f7"
+    },
+    {
+      "seq": 33,
+      "event_type": "artefact_versioned",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "write",
+        "threat_id": "T6",
+        "team2_tid": "THR-PATH-1315D9F8-006",
+        "reason": null,
+        "version": 6
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "dbee90e1ede62241c528908256a93a1b2ec2f2685c82055df0c9967313a96783"
+    },
+    {
+      "seq": 34,
+      "event_type": "human_approval",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "approve",
+        "threat_id": "T6",
+        "team2_tid": "THR-PATH-1315D9F8-006",
+        "reason": null,
+        "version": 6
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "26afb93c65c28502ae6db38b9a3f38c5461b3bf11942a73731eb8e9426892c55"
+    },
+    {
+      "seq": 35,
+      "event_type": "artefact_versioned",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "write",
+        "threat_id": "T7",
+        "team2_tid": "THR-PATH-6D20C9D6-007",
+        "reason": null,
+        "version": 7
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "8f0368037fe3742efde5db8f73f6dd608e54bdfdf84242be0f87c95ae257214a"
+    },
+    {
+      "seq": 36,
+      "event_type": "human_approval",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "approve",
+        "threat_id": "T7",
+        "team2_tid": "THR-PATH-6D20C9D6-007",
+        "reason": null,
+        "version": 7
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "6dccfdb81875eddaf9c190c49eb99a1eb0a95725ff24eb8b06394b9fbd8fec10"
+    },
+    {
+      "seq": 37,
+      "event_type": "artefact_versioned",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "write",
+        "threat_id": "T8",
+        "team2_tid": "THR-PATH-8B9DD941-008",
+        "reason": null,
+        "version": 8
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "c656390018855befe17d60b9b75d702fe639f2d1251195c5ab10d3f682cf57cb"
+    },
+    {
+      "seq": 38,
+      "event_type": "human_approval",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "approve",
+        "threat_id": "T8",
+        "team2_tid": "THR-PATH-8B9DD941-008",
+        "reason": null,
+        "version": 8
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "2805004459814d2d9d3a09801d061b2f5c12c9bfbc9bd62c27fe0f05e48be834"
+    },
+    {
+      "seq": 39,
+      "event_type": "artefact_versioned",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "write",
+        "threat_id": "T9",
+        "team2_tid": "THR-PATH-D821BED8-009",
+        "reason": null,
+        "version": 9
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "6aceb2592727c7de167dbb8d8e1baed3afd59b618564d43f059a8f058a314fd7"
+    },
+    {
+      "seq": 40,
+      "event_type": "human_approval",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "approve",
+        "threat_id": "T9",
+        "team2_tid": "THR-PATH-D821BED8-009",
+        "reason": null,
+        "version": 9
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "6340791c992f6ffb8094202e4d9694d078ab9aa749f85272a981a66697808370"
+    },
+    {
+      "seq": 41,
+      "event_type": "artefact_versioned",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "write",
+        "threat_id": "T10",
+        "team2_tid": "THR-PATH-B6624624-010",
+        "reason": null,
+        "version": 10
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "94a3eaca122220c6a8273f3c6765ac640878a27413017e9111189e9c4609f746"
+    },
+    {
+      "seq": 42,
+      "event_type": "human_approval",
+      "actor": "local:Demo Reviewer (unverified)",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "action": "approve",
+        "threat_id": "T10",
+        "team2_tid": "THR-PATH-B6624624-010",
+        "reason": null,
+        "version": 10
+      },
+      "created_at": "2026-11-27T16:16:18.220419+00:00",
+      "entry_hash": "091cdb3bd1a5314478c2c8828d2c2b3931c81b12ea31b0e323f84f1cf14adc13"
+    },
+    {
+      "seq": 74,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "risk",
+      "detail": {
+        "step": "risk",
+        "action": "risk_approve",
+        "threat_id": "T5",
+        "team2_tid": "THR-PATH-98DD5267-005",
+        "reason": "treatment=Reduce; approver=Demo Reviewer",
+        "version": 1
+      },
+      "created_at": "2026-11-27T16:36:15.937512+00:00",
+      "entry_hash": "30df60bdee780e3c85a802949417ef4bb95956ba082bf3f150ce303208f76965"
+    },
+    {
+      "seq": 75,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "risk",
+      "detail": {
+        "step": "risk",
+        "action": "risk_approve",
+        "threat_id": "T1",
+        "team2_tid": "THR-PATH-F87B8C63-001",
+        "reason": "treatment=Reduce; approver=Demo Reviewer",
+        "version": 2
+      },
+      "created_at": "2026-11-27T16:36:15.937512+00:00",
+      "entry_hash": "33169f9e24a1ab8eb3774b68506f7700f41ddfe18c2fa56ddfa8908c8576227d"
+    },
+    {
+      "seq": 76,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "risk",
+      "detail": {
+        "step": "risk",
+        "action": "risk_approve",
+        "threat_id": "T3",
+        "team2_tid": "THR-PATH-91524386-003",
+        "reason": "treatment=Reduce; approver=Demo Reviewer",
+        "version": 3
+      },
+      "created_at": "2026-11-27T16:36:15.937512+00:00",
+      "entry_hash": "b238a9748309f4633f5b6845a409d4c06a986bef7bf981beeaca8a4314845161"
+    },
+    {
+      "seq": 77,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "risk",
+      "detail": {
+        "step": "risk",
+        "action": "risk_approve",
+        "threat_id": "T4",
+        "team2_tid": "THR-PATH-137BF958-004",
+        "reason": "treatment=Reduce; approver=Demo Reviewer",
+        "version": 4
+      },
+      "created_at": "2026-11-27T16:36:15.937512+00:00",
+      "entry_hash": "c2f0a96506371022f7a1ec22ecff92dd878b5fadc40db72a5677c3ebdfc18220"
+    },
+    {
+      "seq": 78,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "risk",
+      "detail": {
+        "step": "risk",
+        "action": "risk_approve",
+        "threat_id": "T10",
+        "team2_tid": "THR-PATH-B6624624-010",
+        "reason": "treatment=Reduce; approver=Demo Reviewer",
+        "version": 5
+      },
+      "created_at": "2026-11-27T16:36:15.937512+00:00",
+      "entry_hash": "b8d5a75b28658647a644bf5c101681d9a0a563b34bca929d85d2f9f47168e781"
+    },
+    {
+      "seq": 79,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "risk",
+      "detail": {
+        "step": "risk",
+        "action": "risk_approve",
+        "threat_id": "T6",
+        "team2_tid": "THR-PATH-1315D9F8-006",
+        "reason": "treatment=Reduce; approver=Demo Reviewer",
+        "version": 6
+      },
+      "created_at": "2026-11-27T16:36:15.937512+00:00",
+      "entry_hash": "f14222142cec9d945050848849cf9e601bac54625a8a0de2a42beb1d2a505a52"
+    },
+    {
+      "seq": 80,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "risk",
+      "detail": {
+        "step": "risk",
+        "action": "risk_approve",
+        "threat_id": "T9",
+        "team2_tid": "THR-PATH-D821BED8-009",
+        "reason": "treatment=Reduce; approver=Demo Reviewer",
+        "version": 7
+      },
+      "created_at": "2026-11-27T16:36:15.937512+00:00",
+      "entry_hash": "b41b7255c76586e270d52404071074c96c4672acf7ed1f5080ec08afb3e5e604"
+    },
+    {
+      "seq": 81,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "risk",
+      "detail": {
+        "step": "risk",
+        "action": "risk_approve",
+        "threat_id": "T7",
+        "team2_tid": "THR-PATH-6D20C9D6-007",
+        "reason": "treatment=Reduce; approver=Demo Reviewer",
+        "version": 8
+      },
+      "created_at": "2026-11-27T16:36:15.937512+00:00",
+      "entry_hash": "f215b94235976a99a435c073d1abbd37c219a4c4e3291995c9dbe34f499cb902"
+    },
+    {
+      "seq": 82,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "risk",
+      "detail": {
+        "step": "risk",
+        "action": "risk_approve",
+        "threat_id": "T8",
+        "team2_tid": "THR-PATH-8B9DD941-008",
+        "reason": "treatment=Reduce; approver=Demo Reviewer",
+        "version": 9
+      },
+      "created_at": "2026-11-27T16:36:15.937512+00:00",
+      "entry_hash": "95138d145f36e16a7c5b2b633162066a074ffcdc97409b31aa6155c1b0db1a31"
+    },
+    {
+      "seq": 83,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "risk",
+      "detail": {
+        "step": "risk",
+        "action": "risk_approve",
+        "threat_id": "T2",
+        "team2_tid": "THR-PATH-C579DB23-002",
+        "reason": "treatment=Reduce; approver=Demo Reviewer",
+        "version": 10
+      },
+      "created_at": "2026-11-27T16:36:15.937512+00:00",
+      "entry_hash": "d1b43884068ba25f5924403c7eba2670d1cea2804e659a950c9589071c50d789"
+    },
+    {
+      "seq": 104,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "compliance",
+      "detail": {
+        "step": "compliance",
+        "action": "compliance_confirm",
+        "threat_id": "T5",
+        "team2_tid": "THR-PATH-98DD5267-005",
+        "reason": "Demo Reviewer: attacker class Moderate (rule CR-2+CR-4)",
+        "version": 1
+      },
+      "created_at": "2026-11-27T16:42:09.506594+00:00",
+      "entry_hash": "b7db508c4b2a526e333bb34e524dd31ea78096d954d50018db3b85cb6808cc7f"
+    },
+    {
+      "seq": 105,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "compliance",
+      "detail": {
+        "step": "compliance",
+        "action": "compliance_confirm",
+        "threat_id": "T1",
+        "team2_tid": "THR-PATH-F87B8C63-001",
+        "reason": "Demo Reviewer: attacker class Moderate (rule CR-2+CR-4)",
+        "version": 2
+      },
+      "created_at": "2026-11-27T16:42:09.506594+00:00",
+      "entry_hash": "cc4c1b3b026be612a964fd346659171d1e23bddae79042182e3f47319fe219c8"
+    },
+    {
+      "seq": 106,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "compliance",
+      "detail": {
+        "step": "compliance",
+        "action": "compliance_confirm",
+        "threat_id": "T3",
+        "team2_tid": "THR-PATH-91524386-003",
+        "reason": "Demo Reviewer: attacker class Moderate (rule CR-1)",
+        "version": 3
+      },
+      "created_at": "2026-11-27T16:42:09.506594+00:00",
+      "entry_hash": "960ea46666d784ea3c383e24a56cdebbd0647246b952526724240b2881452c86"
+    },
+    {
+      "seq": 107,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "compliance",
+      "detail": {
+        "step": "compliance",
+        "action": "compliance_confirm",
+        "threat_id": "T4",
+        "team2_tid": "THR-PATH-137BF958-004",
+        "reason": "Demo Reviewer: attacker class Moderate (rule CR-2+CR-4)",
+        "version": 4
+      },
+      "created_at": "2026-11-27T16:42:09.506594+00:00",
+      "entry_hash": "c2ae07c1d4798ac3cf70e36cb255b7c3bd1e56dc4dc572aeff932495ecb9d810"
+    },
+    {
+      "seq": 108,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "compliance",
+      "detail": {
+        "step": "compliance",
+        "action": "compliance_confirm",
+        "threat_id": "T10",
+        "team2_tid": "THR-PATH-B6624624-010",
+        "reason": "Demo Reviewer: attacker class Moderate (rule CR-2+CR-4)",
+        "version": 5
+      },
+      "created_at": "2026-11-27T16:42:09.506594+00:00",
+      "entry_hash": "b17a5bc4f40284e7189d6570c86bc5d1fea5f3910d7ae4fdf11cc2028f9b9bd0"
+    },
+    {
+      "seq": 109,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "compliance",
+      "detail": {
+        "step": "compliance",
+        "action": "compliance_confirm",
+        "threat_id": "T6",
+        "team2_tid": "THR-PATH-1315D9F8-006",
+        "reason": "Demo Reviewer: attacker class Moderate (rule CR-2+CR-4)",
+        "version": 6
+      },
+      "created_at": "2026-11-27T16:42:09.506594+00:00",
+      "entry_hash": "2d6dfea161310ecaa27cd623802e48018f95cdfe37127c7efb41dac5e01b595e"
+    },
+    {
+      "seq": 110,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "compliance",
+      "detail": {
+        "step": "compliance",
+        "action": "compliance_confirm",
+        "threat_id": "T9",
+        "team2_tid": "THR-PATH-D821BED8-009",
+        "reason": "Demo Reviewer: attacker class Moderate (rule CR-1)",
+        "version": 7
+      },
+      "created_at": "2026-11-27T16:42:09.506594+00:00",
+      "entry_hash": "6079868d007830eb1985e4fdbce1633ecc14573ba750851633467764c275a56b"
+    },
+    {
+      "seq": 111,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "compliance",
+      "detail": {
+        "step": "compliance",
+        "action": "compliance_confirm",
+        "threat_id": "T7",
+        "team2_tid": "THR-PATH-6D20C9D6-007",
+        "reason": "Demo Reviewer: attacker class Moderate (rule CR-1)",
+        "version": 8
+      },
+      "created_at": "2026-11-27T16:42:09.506594+00:00",
+      "entry_hash": "80f7d2e736c3dc06f1a3aa80f3542f6dcd7ebadd9156355f85f95b3540499c98"
+    },
+    {
+      "seq": 112,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "compliance",
+      "detail": {
+        "step": "compliance",
+        "action": "compliance_confirm",
+        "threat_id": "T8",
+        "team2_tid": "THR-PATH-8B9DD941-008",
+        "reason": "Demo Reviewer: attacker class Moderate (rule CR-1)",
+        "version": 9
+      },
+      "created_at": "2026-11-27T16:42:09.506594+00:00",
+      "entry_hash": "c2d4053d33df561c4d16befc9bd41fdb026176762a5025b3b9980f43cbe87fc9"
+    },
+    {
+      "seq": 113,
+      "event_type": "human_approval",
+      "actor": "Demo Reviewer (command line, unverified)",
+      "artefact_type": "compliance",
+      "detail": {
+        "step": "compliance",
+        "action": "compliance_confirm",
+        "threat_id": "T2",
+        "team2_tid": "THR-PATH-C579DB23-002",
+        "reason": "Demo Reviewer: attacker class Moderate (rule CR-1)",
+        "version": 10
+      },
+      "created_at": "2026-11-27T16:42:09.506594+00:00",
+      "entry_hash": "96562074f1e1ad2fcc8ade4f34c8728977a242d79c4f87514626af8b1c66b409"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "UC-02",
+  "actor": "Homeowner",
+  "title": "Issuing a time-bound guest e-key",
+  "version": 1,
+  "main_flow": [
+    {
+      "actor": "Homeowner",
+      "action": "Homeowner picks a guest and a validity window in the app",
+      "step_number": 1
+    },
+    {
+      "actor": "App",
+      "action": "App sends the request to the cloud over HTTPS",
+      "step_number": 2
+    },
+    {
+      "actor": "Cloud",
+      "action": "Cloud writes the e-key with its permissions and validity into the e-key database",
+      "step_number": 3
+    },
+    {
+      "actor": "Cloud",
+      "action": "Cloud pushes the new permissions down to the lock",
+      "step_number": 4
+    },
+    {
+      "actor": "Cloud",
+      "action": "Issue is logged",
+      "step_number": 5
+    }
+  ],
+  "confidence": 0.95,
+  "created_at": "2026-11-27T15:54:12.446308Z",
+  "session_id": "4a3ef5b1-43f2-4815-b3bc-f62791c8f695",
+  "approved_at": null,
+  "approved_by": null,
+  "ai_rationale": "Extracted 6 of 6 required usecase fields from the description provided. Every required field was stated in the input.",
+  "needs_review": true,
+  "preconditions": [
+    "Homeowner is authenticated in the app with MFA",
+    "Guest is enrolled"
+  ],
+  "open_questions": [],
+  "postconditions": [
+    "E-key exists with its window set",
+    "Lock will accept it inside that window",
+    "Homeowner and guest are notified"
+  ],
+  "alternate_flows": [
+    "If the lock is offline, cloud queues the permission push and retries when it reconnects"
+  ],
+  "approval_status": "pending",
+  "parent_version_id": null,
+  "item_definition_id": "ITEM-01",
+  "item_definition_version": 1
+}

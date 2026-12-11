@@ -1,0 +1,259 @@
+{
+  "session_id": "4a3ef5b1-43f2-4815-b3bc-f62791c8f695",
+  "project_id": "CSDL-100",
+  "usecase_id": "UC-03",
+  "_source": "Team 2 (TRC engine)",
+  "asset_version": 1,
+  "threats": [
+    {
+      "id": "T1",
+      "scenario": "manipulation of internal bus verification result",
+      "asset_ids": [
+        "AS-16"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "internal bus interface",
+      "references": [
+        {
+          "source": "CAPEC",
+          "reference_id": "CAPEC-665"
+        }
+      ],
+      "team2_tid": "THR-PATH-674A1E14-001",
+      "confidence": 0.7862574883545947,
+      "validation_status": "passed",
+      "applicability_reason": "The CAPEC-665 pattern applies to this asset because the internal bus interface is used for MAC verification, and the asset's damage scenario involves a failed check reported as ok installing a bad image.",
+      "citation": "CAPEC-665: Exploitation of Thunderbolt Protection Flaws",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:23:22.562471+00:00"
+    },
+    {
+      "id": "T2",
+      "scenario": "impersonation via BLE device",
+      "asset_ids": [
+        "AS-17"
+      ],
+      "stride": [
+        "S"
+      ],
+      "attack_vector": "encrypted BLE interface",
+      "references": [
+        {
+          "source": "STRIDE",
+          "reference_id": "STRIDE-S-001"
+        }
+      ],
+      "team2_tid": "THR-PATH-070BBBEA-002",
+      "confidence": 0.7673913538455963,
+      "validation_status": "passed",
+      "applicability_reason": "The BLE MAC address is used for authentication, making it vulnerable to impersonation attacks.",
+      "citation": "STRIDE-S-001: Spoofing Identity via BLE Device Impersonation",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:23:22.562471+00:00"
+    },
+    {
+      "id": "T3",
+      "scenario": "modifying boot loader configuration to inject malicious firmware",
+      "asset_ids": [
+        "AS-4"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "bootloader configuration",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1542.005"
+        }
+      ],
+      "team2_tid": "THR-PATH-708338E0-003",
+      "confidence": 0.7651059031486511,
+      "validation_status": "passed",
+      "applicability_reason": "The bootloader's configuration is exposed through the boot zone, making it vulnerable to modification.",
+      "citation": "ATT&CK-T1542.005: TFTP Boot",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:23:22.562471+00:00"
+    },
+    {
+      "id": "T4",
+      "scenario": "manipulation of secure storage interface",
+      "asset_ids": [
+        "AS-19"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "secure storage interface",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1602"
+        }
+      ],
+      "team2_tid": "THR-PATH-01CBFF53-004",
+      "confidence": 0.7575066378704741,
+      "validation_status": "passed",
+      "applicability_reason": "The asset's secure storage interface is a trust boundary for device keys, making it susceptible to tampering.",
+      "citation": "ATT&CK-T1602: Data from Configuration Repository",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:23:22.562471+00:00"
+    },
+    {
+      "id": "T5",
+      "scenario": "Modifying a mechanical lock's rotation state",
+      "asset_ids": [
+        "AS-9"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "physical rotation interface",
+      "references": [
+        {
+          "source": "CWE",
+          "reference_id": "CWE-1231"
+        }
+      ],
+      "team2_tid": "THR-PATH-3B033112-005",
+      "confidence": 0.7556361999728601,
+      "validation_status": "passed",
+      "applicability_reason": "The lock's mechanical rotation state is modifiable after it has been set, allowing an attacker to bypass the lock",
+      "citation": "CWE-1231: Improper Prevention of Lock Bit Modification",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:23:22.562471+00:00"
+    },
+    {
+      "id": "T6",
+      "scenario": "eavesdropping on internal audit log",
+      "asset_ids": [
+        "AS-2"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "audit log interface",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1526"
+        }
+      ],
+      "team2_tid": "THR-PATH-3EBD191D-006",
+      "confidence": 0.7549377375915363,
+      "validation_status": "passed",
+      "applicability_reason": "The cloud service discovery pattern applies to the audit log because it has an internal API interface and is a data store audit log.",
+      "citation": "ATT&CK-T1526: Cloud Service Discovery",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:23:22.562471+00:00"
+    },
+    {
+      "id": "T7",
+      "scenario": "exposure of secure storage contents",
+      "asset_ids": [
+        "AS-3"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "secure storage interface",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1602"
+        }
+      ],
+      "team2_tid": "THR-PATH-D9E4D568-007",
+      "confidence": 0.7529966680409514,
+      "validation_status": "passed",
+      "applicability_reason": "The asset stores device keys and pairing information, which can be accessed through the secure storage interface.",
+      "citation": "ATT&CK-T1602: Data from Configuration Repository",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:23:22.562471+00:00"
+    },
+    {
+      "id": "T8",
+      "scenario": "tampered nonce",
+      "asset_ids": [
+        "AS-15"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "internal bus",
+      "references": [
+        {
+          "source": "CWE",
+          "reference_id": "CWE-1193"
+        }
+      ],
+      "team2_tid": "THR-PATH-DDA8772D-008",
+      "confidence": 0.7483647169632057,
+      "validation_status": "passed",
+      "applicability_reason": "The asset uses internal bus for firmware-to-secure-element communication, enabling tampering with the nonce.",
+      "citation": "CWE-1193: Power-On of Untrusted Execution Core Before Enabling Fabric Access Control",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:23:22.562471+00:00"
+    },
+    {
+      "id": "T9",
+      "scenario": "exposure of unencrypted data flow over insecure TLS-HTTPS channel",
+      "asset_ids": [
+        "AS-6"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "untrusted data flow over HTTPS interface",
+      "references": [
+        {
+          "source": "CAPEC",
+          "reference_id": "CAPEC-217"
+        }
+      ],
+      "team2_tid": "THR-PATH-F9013314-009",
+      "confidence": 0.7435917262082268,
+      "validation_status": "passed",
+      "applicability_reason": "AS-6's data flow over HTTPS is incorrectly configured, allowing an attacker to inject commands or intercept encrypted data, which matches the pattern CAPEC-217",
+      "citation": "CAPEC-217: Exploiting Incorrectly Configured SSL/TLS",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:23:22.562471+00:00"
+    },
+    {
+      "id": "T10",
+      "scenario": "eavesdropping on internal API",
+      "asset_ids": [
+        "AS-1"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "internal API",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1213.006"
+        }
+      ],
+      "team2_tid": "THR-PATH-D1C29923-010",
+      "confidence": 0.7409272491931915,
+      "validation_status": "passed",
+      "applicability_reason": "CAPEC-184 and CAPEC-330 references indicate known attack vectors, and the internal API is exposed to the cloud zone.",
+      "citation": "ATT&CK-T1213.006: Databases",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:23:22.562471+00:00"
+    }
+  ]
+}

@@ -1,0 +1,684 @@
+{
+  "id": "DS-01",
+  "dfd": {
+    "scope": "Whole item as stated in the approved item definition and use case. Trust boundaries are drawn only where an engineer stated them; an element outside every subgraph has no stated boundary rather than no boundary.",
+    "tables": "### External entities\n\n| ID | Name | Description | Trust boundary |\n|---|---|---|---|\n| E1 | Homeowner | User taps Unlock | External |\n\n### Processes\n\n| ID | Name | Description | Trust boundary |\n|---|---|---|---|\n| P1 | mobile app | Requests the command via the cloud | TB1 |\n| P2 | Cloud | Authorises it and forwards it to the lock | TB2 |\n| P3 | lock firmware | Verifies it and unlocks | TB3 |\n| P4 | secure element | — | TB3 |\n| P5 | BLE stack | — | TB3 |\n| P6 | Wi-Fi stack | — | TB3 |\n| P7 | OTA service | — | TB2 |\n| P8 | bootloader | — | TB4 |\n\n### Data stores\n\n| ID | Name | Description | Protection needed (C / I / A) |\n|---|---|---|---|\n| DS1 | e-key database | — | Yes / Yes / Yes |\n| DS2 | audit log | Event is logged | Yes / Yes / Yes |\n| DS3 | secure storage | Holds device keys and pairing info | Yes / Yes / Yes |\n\n### Trust boundaries\n\n| ID | Name | Members |\n|---|---|---|\n| TB1 | phone zone | P1 |\n| TB2 | cloud zone | P2, P7, DS1, DS2 |\n| TB3 | device zone | P3, P4, DS3, P5, P6 |\n| TB4 | boot zone | P8 |\n| External | Outside all zones | E1 |\n\n### Data flows\n\n| ID | Source | Destination | Payload (security-relevant fields) | Protocol | Crosses boundary |\n|---|---|---|---|---|---|\n| F1 | E1 | P1 | The user taps Unlock (unlock request, auth token) | local UI | Yes (External→TB1) |\n| F2 | P1 | P2 | The app requests the command via the cloud (user ID, nonce, auth token) | HTTPS | Yes (TB1→TB2) |\n| F3 | P2 | P3 | The cloud authorises it and forwards it to the lock (nonce, MAC, key ID) | TLS-MQTT | Yes (TB2→TB3) |\n| F4 | P3 | P2 | Wi-Fi (result, timestamp) | TLS | Yes (TB3→TB2) |\n| F5 | P2 | P3 | OTA channel (firmware image, signature, version) | OTA channel | Yes (TB2→TB3) |\n| F6 | P2 | DS1 | e-key record (user ID, e-key, permissions, validity window) | internal API | No |\n| F7 | DS1 | P2 | permission record (user ID, e-key, permissions, validity window) | internal API | No |\n| F8 | P2 | DS2 | audit event (event, user ID, result) | internal API | No |\n| F9 | P3 | P4 | crypto request (nonce, MAC verification result) | internal bus | No |\n| F10 | DS3 | P4 | device keys (device keys) | secure storage interface | No |\n| F11 | P4 | P3 | verification result (nonce, MAC verification result) | internal bus | No |\n| F12 | P1 | P5 | BLE unlock (nonce, MAC) | encrypted BLE | Yes (TB1→TB3) |\n| F13 | P5 | P3 | BLE unlock (nonce, MAC) | internal bus | No |\n| F14 | P3 | P6 | status update (result, timestamp) | internal bus | No |\n| F15 | P6 | P2 | status update (result, timestamp) | TLS-MQTT | Yes (TB3→TB2) |\n| F16 | P7 | P2 | signed package (firmware image, signature, version) | TLS-HTTPS | No |\n| F17 | P3 | P8 | firmware image (firmware image, signature) | internal bus | Yes (TB3→TB4) |\n| F18 | P8 | P3 | verification result (ok-or-fail status) | internal bus | Yes (TB4→TB3) |\n",
+    "description": "12 element(s), 18 flow(s), 5 trust boundaries",
+    "diagram_type": "dfd",
+    "mermaid_code": "flowchart TB\n  subgraph TB1[\"TB1: phone zone\"]\n    P1(\"<b>P1</b><br/>mobile app<br/>fa:fa-mobile-screen-button\")\n  end\n  subgraph TB2[\"TB2: cloud zone\"]\n    P2(\"<b>P2</b><br/>Cloud<br/>fa:fa-cloud\")\n    P7(\"<b>P7</b><br/>OTA service<br/>fa:fa-gears\")\n    DS1[(\"<b>DS1</b><br/>e-key database<br/>fa:fa-lock<br/>C/I/A: Yes / Yes / Yes\")]\n    DS2[(\"<b>DS2</b><br/>audit log<br/>fa:fa-file-lines<br/>C/I/A: Yes / Yes / Yes\")]\n  end\n  subgraph TB3[\"TB3: device zone\"]\n    P3(\"<b>P3</b><br/>lock firmware<br/>fa:fa-microchip\")\n    P4(\"<b>P4</b><br/>secure element<br/>fa:fa-shield-halved\")\n    P5(\"<b>P5</b><br/>BLE stack<br/>fa:fa-gear\")\n    P6(\"<b>P6</b><br/>Wi-Fi stack<br/>fa:fa-gear\")\n    DS3[(\"<b>DS3</b><br/>secure storage<br/>fa:fa-lock<br/>C/I/A: Yes / Yes / Yes\")]\n  end\n  subgraph TB4[\"TB4: boot zone\"]\n    P8(\"<b>P8</b><br/>bootloader<br/>fa:fa-gears\")\n  end\n  subgraph External[\"External: Outside all<br/>zones\"]\n    E1[\"fa:fa-user<br/><b>E1</b><br/>Homeowner\"]\n  end\n  E1 ==>|\"<b>F1</b><br/>The user taps Unlock<br/>(unlock request, auth token)<br/>/ local UI\"| P1\n  P1 ==>|\"<b>F2</b><br/>The app requests the command<br/>via the cloud<br/>(user ID, nonce, auth token)<br/>/ HTTPS\"| P2\n  P2 ==>|\"<b>F3</b><br/>The cloud authorises it and<br/>forwards it to the lock<br/>(nonce, MAC, key ID)<br/>/ TLS-MQTT\"| P3\n  P3 ==>|\"<b>F4</b><br/>Wi-Fi<br/>(result, timestamp)<br/>/ TLS\"| P2\n  P2 ==>|\"<b>F5</b><br/>OTA channel<br/>(firmware image, signature,<br/>version)\"| P3\n  P2 -->|\"<b>F6</b><br/>e-key record<br/>(user ID, e-key,<br/>permissions,<br/>validity window)<br/>/ internal API\"| DS1\n  DS1 -->|\"<b>F7</b><br/>permission record<br/>(user ID, e-key,<br/>permissions,<br/>validity window)<br/>/ internal API\"| P2\n  P2 -->|\"<b>F8</b><br/>audit event<br/>(event, user ID, result)<br/>/ internal API\"| DS2\n  P3 -->|\"<b>F9</b><br/>crypto request<br/>(nonce,<br/>MAC verification result)<br/>/ internal bus\"| P4\n  DS3 -->|\"<b>F10</b><br/>device keys<br/>(device keys)<br/>/ secure storage interface\"| P4\n  P4 -->|\"<b>F11</b><br/>verification result<br/>(nonce,<br/>MAC verification result)<br/>/ internal bus\"| P3\n  P1 ==>|\"<b>F12</b><br/>BLE unlock<br/>(nonce, MAC)<br/>/ encrypted BLE\"| P5\n  P5 -->|\"<b>F13</b><br/>BLE unlock<br/>(nonce, MAC)<br/>/ internal bus\"| P3\n  P3 -->|\"<b>F14</b><br/>status update<br/>(result, timestamp)<br/>/ internal bus\"| P6\n  P6 ==>|\"<b>F15</b><br/>status update<br/>(result, timestamp)<br/>/ TLS-MQTT\"| P2\n  P7 -->|\"<b>F16</b><br/>signed package<br/>(firmware image, signature,<br/>version)<br/>/ TLS-HTTPS\"| P2\n  P3 ==>|\"<b>F17</b><br/>firmware image<br/>(firmware image, signature)<br/>/ internal bus\"| P8\n  P8 ==>|\"<b>F18</b><br/>verification result<br/>(ok-or-fail status)<br/>/ internal bus\"| P3\n  classDef external fill:#ffffff,stroke:#374151,stroke-width:1.5px,color:#111827\n  classDef process fill:#ffffff,stroke:#374151,stroke-width:1.5px,color:#111827\n  classDef store fill:#f3f4f6,stroke:#374151,stroke-width:1.5px,color:#111827\n  class E1 external\n  class P1,P2,P3,P4,P5,P6,P7,P8 process\n  class DS1,DS2,DS3 store\n  style TB1 fill:#f5f9ff,stroke:#3b82f6,stroke-width:1.6px,stroke-dasharray:7 5,color:#3b82f6\n  style TB2 fill:#f5fbf6,stroke:#22a34a,stroke-width:1.6px,stroke-dasharray:7 5,color:#22a34a\n  style TB3 fill:#faf6fe,stroke:#9b5de5,stroke-width:1.6px,stroke-dasharray:7 5,color:#9b5de5\n  style TB4 fill:#fffaf0,stroke:#e0a526,stroke-width:1.6px,stroke-dasharray:7 5,color:#e0a526\n  style External fill:#f5f9ff,stroke:#3b82f6,stroke-width:1.6px,stroke-dasharray:7 5,color:#3b82f6\n  linkStyle default stroke:#1f2937,stroke-width:1.3px\n  linkStyle 0,1,2,3,4,11,14,16,17 stroke:#1f2937,stroke-width:2.4px",
+    "trust_boundaries": [
+      "TB1",
+      "TB2",
+      "TB3",
+      "TB4",
+      "External"
+    ]
+  },
+  "state": {
+    "scope": "Security-critical component only, as named by the engineer (review S-13). Guards are drawn only where one was stated.",
+    "tables": "",
+    "description": "9 state(s)",
+    "diagram_type": "state",
+    "mermaid_code": "stateDiagram-v2\n  note \"Component: lock firmware\" as N1\n  [*] --> Locked\n  Locked --> Unlocking: valid signed command\n  Unlocking --> Unlocked: motor reports ok\n  Unlocking --> Faulted: motor or sensor error\n  Unlocked --> Locked: auto-relock timer or<br/>manually\n  Locked --> Tamper: tamper sensor trips\n  Locked --> Updating: signed OTA package\n  Updating --> Locked: verify and install succeed\n  Updating --> Faulted: signature or anti-rollback<br/>check fails\n  Faulted --> Locked: recovery or service",
+    "trust_boundaries": []
+  },
+  "version": 1,
+  "entities": [
+    {
+      "id": "E1",
+      "name": "Homeowner",
+      "description": "User taps Unlock",
+      "entity_type": "external_entity",
+      "sensitivity": null,
+      "connected_to": [],
+      "derived_from": [
+        "usecase.actor",
+        "usecase.main_flow[0].actor"
+      ],
+      "trust_boundary": "External"
+    },
+    {
+      "id": "P1",
+      "name": "mobile app",
+      "description": "Requests the command via the cloud",
+      "entity_type": "process",
+      "sensitivity": null,
+      "connected_to": [],
+      "derived_from": [
+        "usecase.main_flow[1].actor",
+        "item_definition.in_scope[4]"
+      ],
+      "trust_boundary": "TB1"
+    },
+    {
+      "id": "P2",
+      "name": "Cloud",
+      "description": "Authorises it and forwards it to the lock",
+      "entity_type": "process",
+      "sensitivity": null,
+      "connected_to": [],
+      "derived_from": [
+        "usecase.main_flow[2].actor",
+        "item_definition.in_scope[5]"
+      ],
+      "trust_boundary": "TB2"
+    },
+    {
+      "id": "P3",
+      "name": "lock firmware",
+      "description": "Verifies it and unlocks",
+      "entity_type": "process",
+      "sensitivity": null,
+      "connected_to": [],
+      "derived_from": [
+        "usecase.main_flow[3].actor",
+        "item_definition.in_scope[0]",
+        "item_definition.external_interfaces[4].peers"
+      ],
+      "trust_boundary": "TB3"
+    },
+    {
+      "id": "P4",
+      "name": "secure element",
+      "description": "",
+      "entity_type": "process",
+      "sensitivity": null,
+      "connected_to": [],
+      "derived_from": [
+        "item_definition.in_scope[1]"
+      ],
+      "trust_boundary": "TB3"
+    },
+    {
+      "id": "P5",
+      "name": "BLE stack",
+      "description": "",
+      "entity_type": "process",
+      "sensitivity": null,
+      "connected_to": [],
+      "derived_from": [
+        "item_definition.in_scope[2]"
+      ],
+      "trust_boundary": "TB3"
+    },
+    {
+      "id": "P6",
+      "name": "Wi-Fi stack",
+      "description": "",
+      "entity_type": "process",
+      "sensitivity": null,
+      "connected_to": [],
+      "derived_from": [
+        "item_definition.in_scope[3]"
+      ],
+      "trust_boundary": "TB3"
+    },
+    {
+      "id": "P7",
+      "name": "OTA service",
+      "description": "",
+      "entity_type": "process",
+      "sensitivity": null,
+      "connected_to": [],
+      "derived_from": [
+        "item_definition.in_scope[6]"
+      ],
+      "trust_boundary": "TB2"
+    },
+    {
+      "id": "P8",
+      "name": "bootloader",
+      "description": "",
+      "entity_type": "process",
+      "sensitivity": null,
+      "connected_to": [],
+      "derived_from": [
+        "clarification:modelling.data_flows"
+      ],
+      "trust_boundary": "TB4"
+    },
+    {
+      "id": "DS1",
+      "name": "e-key database",
+      "description": "",
+      "entity_type": "data_store",
+      "sensitivity": {
+        "integrity": "Yes",
+        "availability": "Yes",
+        "confidentiality": "Yes"
+      },
+      "connected_to": [],
+      "derived_from": [
+        "clarification:modelling.data_stores",
+        "clarification:modelling.store_sensitivity"
+      ],
+      "trust_boundary": "TB2"
+    },
+    {
+      "id": "DS2",
+      "name": "audit log",
+      "description": "Event is logged",
+      "entity_type": "data_store",
+      "sensitivity": {
+        "integrity": "Yes",
+        "availability": "Yes",
+        "confidentiality": "Yes"
+      },
+      "connected_to": [],
+      "derived_from": [
+        "clarification:modelling.data_stores",
+        "clarification:modelling.store_sensitivity"
+      ],
+      "trust_boundary": "TB2"
+    },
+    {
+      "id": "DS3",
+      "name": "secure storage",
+      "description": "Holds device keys and pairing info",
+      "entity_type": "data_store",
+      "sensitivity": {
+        "integrity": "Yes",
+        "availability": "Yes",
+        "confidentiality": "Yes"
+      },
+      "connected_to": [],
+      "derived_from": [
+        "clarification:modelling.data_stores",
+        "clarification:modelling.store_sensitivity"
+      ],
+      "trust_boundary": "TB3"
+    }
+  ],
+  "sequence": {
+    "scope": "The approved use case's main flow, one message or note per step, and its alternate paths. Components are only those already in the model.",
+    "tables": "",
+    "description": "6 lifeline(s), 3 message(s), 1 alternate path(s)",
+    "diagram_type": "sequence",
+    "mermaid_code": "sequenceDiagram\n  autonumber\n  actor E1 as Homeowner\n  participant P1 as mobile app\n  participant P2 as Cloud\n  participant P3 as lock firmware\n  participant DS2 as audit log (store)\n  participant P5 as BLE stack\n  E1->>P1: The user taps Unlock (unlock request, auth token) / local UI\n  P1->>P2: requests the command via the cloud / HTTPS\n  P2->>P3: authorises it and forwards it to the lock / OTA channel\n  Note over P3: verifies it and unlocks\n  Note over DS2: event is logged\n  opt alternative\n    Note over P5: Offline BLE unlock when the phone is in<br/>proximity\n  end\n  Note over E1,P5: Also stated — order not given\n  P3->>P2: Wi-Fi / TLS\n  P2->>DS2: audit event / internal API\n  P1->>P5: BLE unlock / encrypted BLE\n  P5->>P3: BLE unlock / internal bus",
+    "trust_boundaries": []
+  },
+  "flowchart": {
+    "scope": "Critical-request processing only (review S-13). May show controls the state diagram's guards do not — the two sit at different abstraction levels by design.",
+    "tables": "",
+    "description": "1 decision point(s)",
+    "diagram_type": "flowchart",
+    "mermaid_code": "flowchart TD\n  start([\"Request received\"])\n  fail[/\"Offline BLE unlock when the phone is in pro…\"/]\n  b1[\"The user taps Unlock\"]\n  start --> b1\n  b2[\"The app requests the command via<br/>the cloud\"]\n  b1 --> b2\n  c1{\"User authentication\"}\n  b2 --> c1\n  c1 -->|no| fail\n  a1[\"The lock verifies it and unlocks\"]\n  c1 -->|yes| a1\n  a2[\"An audit event is logged\"]\n  a1 --> a2\n  done([\"The door is unlocked; The event is<br/>recorded; The user gets notified\"])\n  a2 --> done\n  classDef decision fill:#fffbeb,stroke:#d97706,color:#78350f\n  classDef failure fill:#fef2f2,stroke:#dc2626,color:#7f1d1d\n  classDef success fill:#f0fdf4,stroke:#16a34a,color:#14532d\n  class c1 decision\n  class fail failure\n  classDef step fill:#ffffff,stroke:#374151,color:#111827\n  class b1,b2,a1,a2 step\n  class start,done success",
+    "trust_boundaries": []
+  },
+  "confidence": 0.9178,
+  "created_at": "2026-11-27T15:52:36.803506Z",
+  "data_flows": [
+    {
+      "id": "F1",
+      "name": "The user taps Unlock",
+      "source": "E1",
+      "protocol": "local UI",
+      "description": "",
+      "destination": "P1",
+      "to_boundary": "TB1",
+      "derived_from": [
+        "usecase.main_flow[0].actor",
+        "usecase.main_flow[0].action",
+        "usecase.main_flow[1].actor",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": "External",
+      "payload_fields": [
+        "unlock request",
+        "auth token"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": true
+    },
+    {
+      "id": "F2",
+      "name": "The app requests the command via the cloud",
+      "source": "P1",
+      "protocol": "HTTPS",
+      "description": "",
+      "destination": "P2",
+      "to_boundary": "TB2",
+      "derived_from": [
+        "usecase.main_flow[1].actor",
+        "usecase.main_flow[1].action",
+        "usecase.main_flow[2].actor",
+        "item_definition.external_interfaces[2].name",
+        "item_definition.external_interfaces[2].peers",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": "TB1",
+      "payload_fields": [
+        "user ID",
+        "nonce",
+        "auth token"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": true
+    },
+    {
+      "id": "F3",
+      "name": "The cloud authorises it and forwards it to the lock",
+      "source": "P2",
+      "protocol": "TLS-MQTT",
+      "description": "",
+      "destination": "P3",
+      "to_boundary": "TB3",
+      "derived_from": [
+        "usecase.main_flow[2].actor",
+        "usecase.main_flow[2].action",
+        "usecase.main_flow[3].actor",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": "TB2",
+      "payload_fields": [
+        "nonce",
+        "MAC",
+        "key ID"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": true
+    },
+    {
+      "id": "F4",
+      "name": "Wi-Fi",
+      "source": "P3",
+      "protocol": "TLS",
+      "description": "",
+      "destination": "P2",
+      "to_boundary": "TB2",
+      "derived_from": [
+        "item_definition.external_interfaces[1].name",
+        "item_definition.external_interfaces[1].peers",
+        "item_definition.external_interfaces[1].protocol",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": "TB3",
+      "payload_fields": [
+        "result",
+        "timestamp"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": true
+    },
+    {
+      "id": "F5",
+      "name": "OTA channel",
+      "source": "P2",
+      "protocol": "OTA channel",
+      "description": "",
+      "destination": "P3",
+      "to_boundary": "TB3",
+      "derived_from": [
+        "item_definition.external_interfaces[3].name",
+        "item_definition.external_interfaces[3].peers",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": "TB2",
+      "payload_fields": [
+        "firmware image",
+        "signature",
+        "version"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": true
+    },
+    {
+      "id": "F6",
+      "name": "e-key record",
+      "source": "P2",
+      "protocol": "internal API",
+      "description": "",
+      "destination": "DS1",
+      "to_boundary": null,
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": null,
+      "payload_fields": [
+        "user ID",
+        "e-key",
+        "permissions",
+        "validity window"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": false
+    },
+    {
+      "id": "F7",
+      "name": "permission record",
+      "source": "DS1",
+      "protocol": "internal API",
+      "description": "",
+      "destination": "P2",
+      "to_boundary": null,
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": null,
+      "payload_fields": [
+        "user ID",
+        "e-key",
+        "permissions",
+        "validity window"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": false
+    },
+    {
+      "id": "F8",
+      "name": "audit event",
+      "source": "P2",
+      "protocol": "internal API",
+      "description": "",
+      "destination": "DS2",
+      "to_boundary": null,
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": null,
+      "payload_fields": [
+        "event",
+        "user ID",
+        "result"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": false
+    },
+    {
+      "id": "F9",
+      "name": "crypto request",
+      "source": "P3",
+      "protocol": "internal bus",
+      "description": "",
+      "destination": "P4",
+      "to_boundary": null,
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": null,
+      "payload_fields": [
+        "nonce",
+        "MAC verification result"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": false
+    },
+    {
+      "id": "F10",
+      "name": "device keys",
+      "source": "DS3",
+      "protocol": "secure storage interface",
+      "description": "",
+      "destination": "P4",
+      "to_boundary": null,
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": null,
+      "payload_fields": [
+        "device keys"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": false
+    },
+    {
+      "id": "F11",
+      "name": "verification result",
+      "source": "P4",
+      "protocol": "internal bus",
+      "description": "",
+      "destination": "P3",
+      "to_boundary": null,
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": null,
+      "payload_fields": [
+        "nonce",
+        "MAC verification result"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": false
+    },
+    {
+      "id": "F12",
+      "name": "BLE unlock",
+      "source": "P1",
+      "protocol": "encrypted BLE",
+      "description": "",
+      "destination": "P5",
+      "to_boundary": "TB3",
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": "TB1",
+      "payload_fields": [
+        "nonce",
+        "MAC"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": true
+    },
+    {
+      "id": "F13",
+      "name": "BLE unlock",
+      "source": "P5",
+      "protocol": "internal bus",
+      "description": "",
+      "destination": "P3",
+      "to_boundary": null,
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": null,
+      "payload_fields": [
+        "nonce",
+        "MAC"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": false
+    },
+    {
+      "id": "F14",
+      "name": "status update",
+      "source": "P3",
+      "protocol": "internal bus",
+      "description": "",
+      "destination": "P6",
+      "to_boundary": null,
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": null,
+      "payload_fields": [
+        "result",
+        "timestamp"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": false
+    },
+    {
+      "id": "F15",
+      "name": "status update",
+      "source": "P6",
+      "protocol": "TLS-MQTT",
+      "description": "",
+      "destination": "P2",
+      "to_boundary": "TB2",
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": "TB3",
+      "payload_fields": [
+        "result",
+        "timestamp"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": true
+    },
+    {
+      "id": "F16",
+      "name": "signed package",
+      "source": "P7",
+      "protocol": "TLS-HTTPS",
+      "description": "",
+      "destination": "P2",
+      "to_boundary": null,
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": null,
+      "payload_fields": [
+        "firmware image",
+        "signature",
+        "version"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": false
+    },
+    {
+      "id": "F17",
+      "name": "firmware image",
+      "source": "P3",
+      "protocol": "internal bus",
+      "description": "",
+      "destination": "P8",
+      "to_boundary": "TB4",
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": "TB3",
+      "payload_fields": [
+        "firmware image",
+        "signature"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": true
+    },
+    {
+      "id": "F18",
+      "name": "verification result",
+      "source": "P8",
+      "protocol": "internal bus",
+      "description": "",
+      "destination": "P3",
+      "to_boundary": "TB3",
+      "derived_from": [
+        "clarification:modelling.data_flows",
+        "clarification:modelling.flow_payloads"
+      ],
+      "bidirectional": false,
+      "from_boundary": "TB4",
+      "payload_fields": [
+        "ok-or-fail status"
+      ],
+      "security_controls": [],
+      "crosses_trust_boundary": true
+    }
+  ],
+  "session_id": "4a3ef5b1-43f2-4815-b3bc-f62791c8f695",
+  "usecase_id": "UC-01",
+  "approved_at": null,
+  "approved_by": null,
+  "ai_rationale": "The system model was derived from the approved item definition and use-case record; no element was kept that does not cite one of them or an engineer's answer. Structural integrity 97% over 59 checks; template coverage 100%. 9 flow(s) had trust-boundary crossing computed from membership rather than taken from the model. Supplied by engineer clarification: component_identity, component_states, data_flows, data_stores, flow_payloads, store_sensitivity, trust_boundaries. Every fact the §2.3 templates require was stated.",
+  "needs_review": true,
+  "open_questions": [],
+  "approval_status": "pending",
+  "usecase_version": 1,
+  "trust_boundaries": [
+    {
+      "id": "TB1",
+      "name": "phone zone",
+      "members": [
+        "P1"
+      ],
+      "description": "",
+      "derived_from": [
+        "clarification:modelling.trust_boundaries"
+      ]
+    },
+    {
+      "id": "TB2",
+      "name": "cloud zone",
+      "members": [
+        "P2",
+        "P7",
+        "DS1",
+        "DS2"
+      ],
+      "description": "",
+      "derived_from": [
+        "clarification:modelling.trust_boundaries"
+      ]
+    },
+    {
+      "id": "TB3",
+      "name": "device zone",
+      "members": [
+        "P3",
+        "P4",
+        "DS3",
+        "P5",
+        "P6"
+      ],
+      "description": "",
+      "derived_from": [
+        "clarification:modelling.trust_boundaries"
+      ]
+    },
+    {
+      "id": "TB4",
+      "name": "boot zone",
+      "members": [
+        "P8"
+      ],
+      "description": "",
+      "derived_from": [
+        "clarification:modelling.trust_boundaries"
+      ]
+    },
+    {
+      "id": "External",
+      "name": "Outside all zones",
+      "members": [
+        "E1"
+      ],
+      "description": "",
+      "derived_from": [
+        "clarification:modelling.trust_boundaries"
+      ]
+    }
+  ],
+  "parent_version_id": null,
+  "item_definition_id": "ITEM-01",
+  "item_definition_version": 1
+}

@@ -1,0 +1,80 @@
+{
+  "id": "ITEM-01",
+  "version": 1,
+  "in_scope": [
+    "lock firmware",
+    "secure element",
+    "BLE stack",
+    "Wi-Fi stack",
+    "mobile app",
+    "cloud APIs",
+    "OTA service"
+  ],
+  "item_name": "Connected Smart Door Lock (CSDL-100)",
+  "out_scope": [
+    "home Wi-Fi router",
+    "smartphone OS"
+  ],
+  "confidence": 0.95,
+  "created_at": "2026-11-27T15:47:06.906086Z",
+  "session_id": "4a3ef5b1-43f2-4815-b3bc-f62791c8f695",
+  "approved_at": null,
+  "approved_by": null,
+  "assumptions": [
+    "Phone OS gives secure storage",
+    "User has enrolled through a verified email address with MFA"
+  ],
+  "description": "A battery-powered smart lock controlled from a mobile app through a cloud backend, supporting remote unlock, time-bound guest e-keys, and OTA firmware updates.",
+  "ai_rationale": "Extracted 7 of 7 required item definition fields from the description provided. Every required field was stated in the input.",
+  "needs_review": true,
+  "open_questions": [],
+  "approval_status": "pending",
+  "parent_version_id": null,
+  "external_interfaces": [
+    {
+      "name": "BLE",
+      "peers": [
+        "phone",
+        "lock"
+      ],
+      "protocol": null,
+      "direction": null
+    },
+    {
+      "name": "Wi-Fi",
+      "peers": [
+        "lock",
+        "cloud"
+      ],
+      "protocol": "TLS",
+      "direction": null
+    },
+    {
+      "name": "HTTPS",
+      "peers": [
+        "app",
+        "cloud"
+      ],
+      "protocol": null,
+      "direction": null
+    },
+    {
+      "name": "OTA channel",
+      "peers": [
+        "cloud",
+        "lock"
+      ],
+      "protocol": null,
+      "direction": null
+    },
+    {
+      "name": "Physical key override",
+      "peers": [
+        "lock"
+      ],
+      "protocol": null,
+      "direction": null
+    }
+  ],
+  "operational_environment": "Residential entrance door, home Wi-Fi, public Internet"
+}

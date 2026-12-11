@@ -1,16 +1,25 @@
 {
   "product": "smart_door_lock",
-  "usecases": ["UC-01", "UC-02", "UC-03"],
+  "usecases": [
+    "UC-01",
+    "UC-02",
+    "UC-03"
+  ],
   "output_root": "input/smart_door_lock",
   "approval_policy": "Demo Reviewer approvals (Team 1 and Team 2) are accepted as verified for this demo - Team 3 decision, 2026-12-11.",
   "team1": {
     "kind": "export",
-    "session_dir": "E:/Infineon/inputs/team1_handover/optionA/team3_inputs/team1/session_4a3ef5b1-43f2-4815-b3bc-f62791c8f695",
-    "_api_alternative": {"kind": "api", "base_url": "http://localhost:8000", "session_id": "4a3ef5b1-43f2-4815-b3bc-f62791c8f695"}
+    "session_dir": "data/team1/session_4a3ef5b1-43f2-4815-b3bc-f62791c8f695",
+    "_api_alternative": {
+      "kind": "api",
+      "base_url": "http://localhost:8000",
+      "session_id": "4a3ef5b1-43f2-4815-b3bc-f62791c8f695"
+    }
   },
   "team2": {
-    "export_root": "E:/Infineon/extracted/ai-threat-modelling-main/outputs/demo/team2/export",
+    "export_root": "data/team2/export",
     "project_id": "CSDL-100",
-    "state_file": "E:/Infineon/extracted/ai-threat-modelling-main/outputs/demo/team2/demo_output/SCRS_demo.json"
-  }
+    "state_file": "data/team2/SCRS_demo.json"
+  },
+  "_data_note": "Paths are relative to this file. data/ holds unchanged copies of Team 1's approved export (handover Option A) and Team 2's export + state file, so a fresh clone runs as is."
 }

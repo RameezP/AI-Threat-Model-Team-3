@@ -1,0 +1,259 @@
+{
+  "session_id": "4a3ef5b1-43f2-4815-b3bc-f62791c8f695",
+  "project_id": "CSDL-100",
+  "usecase_id": "UC-01",
+  "_source": "Team 2 (TRC engine)",
+  "asset_version": 1,
+  "threats": [
+    {
+      "id": "T1",
+      "scenario": "eavesdropping on internal API logs",
+      "asset_ids": [
+        "AS-2"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "internal API",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1654"
+        }
+      ],
+      "team2_tid": "THR-PATH-6832A124-001",
+      "confidence": 0.7886752824179608,
+      "validation_status": "passed",
+      "applicability_reason": "The attacker can target the cloud zone's internal API to enumerate system and service logs, which includes the audit log, allowing the attacker to disclose sensitive information.",
+      "citation": "ATT&CK-T1654: Log Enumeration",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:09:58.242479+00:00"
+    },
+    {
+      "id": "T2",
+      "scenario": "alteration of the asset's firmware",
+      "asset_ids": [
+        "AS-12"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "firmware image stored in the internal bus",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1693"
+        }
+      ],
+      "team2_tid": "THR-PATH-0BEDF3EE-002",
+      "confidence": 0.7781091332435608,
+      "validation_status": "passed",
+      "applicability_reason": "the attack targets the firmware image stored in the internal bus of the device, which is a critical component of the asset.",
+      "citation": "ATT&CK-T1693: Modify Firmware",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:09:58.242479+00:00"
+    },
+    {
+      "id": "T3",
+      "scenario": "manipulation of MAC verification result",
+      "asset_ids": [
+        "AS-21"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "internal bus",
+      "references": [
+        {
+          "source": "CAPEC",
+          "reference_id": "CAPEC-665"
+        }
+      ],
+      "team2_tid": "THR-PATH-1F60FAA1-003",
+      "confidence": 0.7773882150650024,
+      "validation_status": "passed",
+      "applicability_reason": "AS-21's device_config lists CAPEC-384, CAPEC-385, both related to MAC verification and manipulation.",
+      "citation": "CAPEC-665: Exploitation of Thunderbolt Protection Flaws",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:09:58.242479+00:00"
+    },
+    {
+      "id": "T4",
+      "scenario": "eavesdropping on internal API",
+      "asset_ids": [
+        "AS-17"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "internal API",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1654"
+        }
+      ],
+      "team2_tid": "THR-PATH-5B1C98B1-004",
+      "confidence": 0.7697019359380585,
+      "validation_status": "passed",
+      "applicability_reason": "Asset 'event' is a data flow over internal API, which is accessible from the cloud, making it vulnerable to log enumeration.",
+      "citation": "ATT&CK-T1654: Log Enumeration",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:09:58.242479+00:00"
+    },
+    {
+      "id": "T5",
+      "scenario": "Unauthorized modification of the firmware through a remote update channel",
+      "asset_ids": [
+        "AS-14"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "OTA channel",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1693"
+        }
+      ],
+      "team2_tid": "THR-PATH-517CED1E-005",
+      "confidence": 0.7597648644587482,
+      "validation_status": "passed",
+      "applicability_reason": "The attack applies because the asset 'version' is a data flow over the OTA channel, and the attack targets modifying the firmware through this channel.",
+      "citation": "ATT&CK-T1693: Modify Firmware",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:09:58.242479+00:00"
+    },
+    {
+      "id": "T6",
+      "scenario": "Unauthorized access to secure storage",
+      "asset_ids": [
+        "AS-20"
+      ],
+      "stride": [
+        "E"
+      ],
+      "attack_vector": "Secure storage interface",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1602"
+        }
+      ],
+      "team2_tid": "THR-PATH-CC2DFF76-006",
+      "confidence": 0.757656737705664,
+      "validation_status": "passed",
+      "applicability_reason": "The attack targets the device keys stored in secure storage, which are used to sign unlock commands for the lock, enabling unauthorized access.",
+      "citation": "ATT&CK-T1602: Data from Configuration Repository",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:09:58.242479+00:00"
+    },
+    {
+      "id": "T7",
+      "scenario": "manipulation of data flow through the OTA channel",
+      "asset_ids": [
+        "AS-13"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "signature",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1602"
+        }
+      ],
+      "team2_tid": "THR-PATH-27DC8A50-007",
+      "confidence": 0.7507066577251762,
+      "validation_status": "passed",
+      "applicability_reason": "This pattern applies because the asset AS-13 is a data flow through the OTA channel, which is a known attack reference (CAPEC-473)",
+      "citation": "ATT&CK-T1602: Data from Configuration Repository",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:09:58.243745+00:00"
+    },
+    {
+      "id": "T8",
+      "scenario": "leak of secure storage to an unauthorized actor",
+      "asset_ids": [
+        "AS-3"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "secure storage interface",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1602"
+        }
+      ],
+      "team2_tid": "THR-PATH-C6535B80-008",
+      "confidence": 0.7500056922428975,
+      "validation_status": "passed",
+      "applicability_reason": "the asset is a data store, and data from its configuration repository could be exposed.",
+      "citation": "ATT&CK-T1602: Data from Configuration Repository",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:09:58.243745+00:00"
+    },
+    {
+      "id": "T9",
+      "scenario": "exposure of sensitive system administration data from configuration repositories",
+      "asset_ids": [
+        "AS-9"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "configuration data from cloud to lock firmware",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1602"
+        }
+      ],
+      "team2_tid": "THR-PATH-71608DC9-009",
+      "confidence": 0.7424545297080839,
+      "validation_status": "passed",
+      "applicability_reason": "The asset is a data flow from the cloud to lock firmware, which may store sensitive system administration data.",
+      "citation": "ATT&CK-T1602: Data from Configuration Repository",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:09:58.243745+00:00"
+    },
+    {
+      "id": "T10",
+      "scenario": "leak of sensitive key information through database API",
+      "asset_ids": [
+        "AS-1"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "internal API of the e-key database",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1213.006"
+        }
+      ],
+      "team2_tid": "THR-PATH-5FFF8F4B-010",
+      "confidence": 0.7410684674978256,
+      "validation_status": "passed",
+      "applicability_reason": "The e-key database stores and manages sensitive keys, which could be accessed and disclosed through its internal API.",
+      "citation": "ATT&CK-T1213.006: Databases",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:09:58.243745+00:00"
+    }
+  ]
+}

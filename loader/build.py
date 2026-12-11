@@ -127,8 +127,19 @@ def _qualify_team1(uc: str, arts: dict) -> dict:
     return arts
 
 
+def resolve_paths(cfg: dict, base_dir: pathlib.Path) -> dict:
+    """Relative source paths in sources.json are relative to sources.json's folder, not the current folder."""
+    out = json.loads(json.dumps(cfg))
+    for section, key in (("team1", "session_dir"), ("team2", "export_root"), ("team2", "state_file")):
+        value = out.get(section, {}).get(key)
+        if value and not pathlib.Path(value).is_absolute():
+            out[section][key] = str((pathlib.Path(base_dir) / value).resolve())
+    return out
+
+
 def build(cfg: dict, base_dir: pathlib.Path, allow_broken_chain: bool = False) -> dict:
     """Load everything and write the per-use-case input folders. Returns a summary per use case."""
+    cfg = resolve_paths(cfg, base_dir)
     usecases: list[str] = cfg["usecases"]
     out_root = (base_dir / cfg["output_root"]).resolve()
     t2cfg = cfg["team2"]

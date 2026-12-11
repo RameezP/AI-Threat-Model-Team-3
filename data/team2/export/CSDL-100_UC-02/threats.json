@@ -1,0 +1,259 @@
+{
+  "session_id": "4a3ef5b1-43f2-4815-b3bc-f62791c8f695",
+  "project_id": "CSDL-100",
+  "usecase_id": "UC-02",
+  "_source": "Team 2 (TRC engine)",
+  "asset_version": 1,
+  "threats": [
+    {
+      "id": "T1",
+      "scenario": "Modification of internal bus MAC verification result",
+      "asset_ids": [
+        "AS-10"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "internal bus",
+      "references": [
+        {
+          "source": "CAPEC",
+          "reference_id": "CAPEC-665"
+        }
+      ],
+      "team2_tid": "THR-PATH-F87B8C63-001",
+      "confidence": 0.7835370004177094,
+      "validation_status": "passed",
+      "applicability_reason": "The CAPEC-665 pattern applies to this asset because it involves tampering with the internal bus, which is the interface where MAC verification results are transmitted.",
+      "citation": "CAPEC-665: Exploitation of Thunderbolt Protection Flaws",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:16:18.220419+00:00"
+    },
+    {
+      "id": "T2",
+      "scenario": "forged BLE unlock command through impersonation",
+      "asset_ids": [
+        "AS-9"
+      ],
+      "stride": [
+        "S"
+      ],
+      "attack_vector": "encrypted BLE interface",
+      "references": [
+        {
+          "source": "STRIDE",
+          "reference_id": "STRIDE-S-001"
+        }
+      ],
+      "team2_tid": "THR-PATH-C579DB23-002",
+      "confidence": 0.768719494342804,
+      "validation_status": "passed",
+      "applicability_reason": "The asset's encrypted BLE interface is vulnerable to impersonation attacks, allowing an attacker to forge a BLE unlock command and open the door.",
+      "citation": "STRIDE-S-001: Spoofing Identity via BLE Device Impersonation",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:16:18.220419+00:00"
+    },
+    {
+      "id": "T3",
+      "scenario": "eavesdropping on internal API logs",
+      "asset_ids": [
+        "AS-13"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "internal API",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1654"
+        }
+      ],
+      "team2_tid": "THR-PATH-91524386-003",
+      "confidence": 0.7582781093799505,
+      "validation_status": "passed",
+      "applicability_reason": "Adversaries may enumerate system and service logs, including logs from internal API, to find useful data.",
+      "citation": "ATT&CK-T1654: Log Enumeration",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:16:18.220419+00:00"
+    },
+    {
+      "id": "T4",
+      "scenario": "Unauthorized access to secure storage interface",
+      "asset_ids": [
+        "AS-14"
+      ],
+      "stride": [
+        "E"
+      ],
+      "attack_vector": "secure storage interface",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1602"
+        }
+      ],
+      "team2_tid": "THR-PATH-137BF958-004",
+      "confidence": 0.7538072911615799,
+      "validation_status": "passed",
+      "applicability_reason": "The asset's interfaces include a secure storage interface, and unauthorized access to this interface could grant elevation of privilege.",
+      "citation": "ATT&CK-T1602: Data from Configuration Repository",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:16:18.220419+00:00"
+    },
+    {
+      "id": "T5",
+      "scenario": "exposing sensitive data in the e-key database through the internal API",
+      "asset_ids": [
+        "AS-1"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "internal API",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1213.006"
+        }
+      ],
+      "team2_tid": "THR-PATH-98DD5267-005",
+      "confidence": 0.7489830852161004,
+      "validation_status": "escalated_after_retries",
+      "applicability_reason": "This pattern applies to the e-key database because it is accessed through the internal API, which is a known attack reference (CAPEC-41, CAPEC-95).",
+      "citation": "ATT&CK-T1213.006: Databases",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:16:18.220419+00:00"
+    },
+    {
+      "id": "T6",
+      "scenario": "altering the firmware image",
+      "asset_ids": [
+        "AS-2"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "firmware image",
+      "references": [
+        {
+          "source": "CAPEC",
+          "reference_id": "CAPEC-638"
+        }
+      ],
+      "team2_tid": "THR-PATH-1315D9F8-006",
+      "confidence": 0.7481741383127612,
+      "validation_status": "passed",
+      "applicability_reason": "AS-2 firmware image is a data flow from lock to bootloader, which is a known attack reference in CAPEC-184, and tampering with it would give the attacker permanent lock control.",
+      "citation": "CAPEC-638: Altered Component Firmware",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:16:18.220419+00:00"
+    },
+    {
+      "id": "T7",
+      "scenario": "manipulation of API permissions flow",
+      "asset_ids": [
+        "AS-6"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "internal API",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1059.009"
+        }
+      ],
+      "team2_tid": "THR-PATH-6D20C9D6-007",
+      "confidence": 0.7237825907404004,
+      "validation_status": "passed",
+      "applicability_reason": "as a cloud API data flow, it is vulnerable to API permission manipulation and tampering",
+      "citation": "ATT&CK-T1059.009: Cloud API",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:16:18.220419+00:00"
+    },
+    {
+      "id": "T8",
+      "scenario": "forged unlock command",
+      "asset_ids": [
+        "AS-8"
+      ],
+      "stride": [
+        "S"
+      ],
+      "attack_vector": "HTTPS interface of mobile app to Cloud",
+      "references": [
+        {
+          "source": "CAPEC",
+          "reference_id": "CAPEC-389"
+        }
+      ],
+      "team2_tid": "THR-PATH-8B9DD941-008",
+      "confidence": 0.7200101184838943,
+      "validation_status": "passed",
+      "applicability_reason": "The attack pattern applies to this asset because it involves manipulating egress data from the client within the application framework, specifically targeting the HTTPS interface used by the mobile app to communicate with the Cloud.",
+      "citation": "CAPEC-389: Content Spoofing Via Application API Manipulation",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:16:18.220419+00:00"
+    },
+    {
+      "id": "T9",
+      "scenario": "eavesdrop on untrusted API to cloud database flow",
+      "asset_ids": [
+        "AS-5"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "untrusted internal API",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1537"
+        }
+      ],
+      "team2_tid": "THR-PATH-D821BED8-009",
+      "confidence": 0.7173702736276228,
+      "validation_status": "passed",
+      "applicability_reason": "The asset AS-5 is a data flow through the untrusted internal API to the cloud database, making it vulnerable to eavesdropping.",
+      "citation": "ATT&CK-T1537: Transfer Data to Cloud Account (ATT&CK)",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:16:18.220419+00:00"
+    },
+    {
+      "id": "T10",
+      "scenario": "altering internal bus flow",
+      "asset_ids": [
+        "AS-15"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "internal bus",
+      "references": [
+        {
+          "source": "CAPEC",
+          "reference_id": "CAPEC-638"
+        }
+      ],
+      "team2_tid": "THR-PATH-B6624624-010",
+      "confidence": 0.7170533835887909,
+      "validation_status": "passed",
+      "applicability_reason": "The internal bus allows for modification of the bootloader to firmware flow, enabling tampering.",
+      "citation": "CAPEC-638: Altered Component Firmware",
+      "kb_snapshot_version": "kb-2328-51fa6aff8c26",
+      "approved_by": "local:Demo Reviewer (unverified)",
+      "approved_at": "2026-11-27T16:16:18.220419+00:00"
+    }
+  ]
+}

@@ -1,0 +1,3769 @@
+{
+  "id": "AT-03",
+  "assets": [
+    {
+      "id": "AS-1",
+      "name": "e-key database",
+      "source": {
+        "kind": "entity",
+        "diagram": "dfd",
+        "elements": [
+          "DS1"
+        ],
+        "upstream": [
+          "clarification:modelling.data_stores",
+          "clarification:modelling.store_sensitivity"
+        ],
+        "rationale": "The approved model states stated C/I/A: confidentiality Yes, integrity Yes, availability Yes for DS1 \"e-key database\".",
+        "element_id": "DS1",
+        "derived_from": [
+          "diagram.entities[DS1]",
+          "diagram.entities[DS1].sensitivity.confidentiality",
+          "diagram.entities[DS1].sensitivity.integrity",
+          "diagram.entities[DS1].sensitivity.availability"
+        ],
+        "element_name": "e-key database",
+        "element_type": "data_store",
+        "identified_by": "approved_model"
+      },
+      "location": "e-key database",
+      "attributes": [
+        "C",
+        "I",
+        "A"
+      ],
+      "confidence": 0.95,
+      "is_message": false,
+      "source_key": "store:DS1",
+      "unresolved": [],
+      "description": "e-key database rated confidentiality Yes, integrity Yes, availability Yes",
+      "ai_rationale": "The approved model states stated C/I/A: confidentiality Yes, integrity Yes, availability Yes for DS1 \"e-key database\". C/I/A transcribed verdict by verdict from the approved model; a stated 'No' is recorded as an exclusion, not left blank.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/184.html",
+          "source": "CAPEC",
+          "summary": "An attacker initiates a series of events designed to cause a user, program, server, or device to perform actions which undermine the integrity of software code, device data structures, or device firmware, achieving the…",
+          "kb_scopes": [],
+          "rationale": "Software integrity attack can undermine the integrity of the e-key database",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Software Integrity Attack",
+          "selected_by": "model",
+          "reference_id": "CAPEC-184",
+          "validated_at": "2026-11-27T16:03:34.250920Z",
+          "retrieval_query": [
+            "confidentiality",
+            "integrity",
+            "availability",
+            "e-key database"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/330.html",
+          "source": "CAPEC",
+          "summary": "An adversary uses a technique to generate an ICMP Error message (Port Unreachable, Destination Unreachable, Redirect, Source Quench, Time Exceeded, Parameter Problem) from a target and then analyze the integrity of…",
+          "kb_scopes": [
+            "Access Control",
+            "Authorization",
+            "Confidentiality"
+          ],
+          "rationale": "ICMP Error Message Echoing Integrity Probe can be used to analyze the integrity of the e-key database",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "ICMP Error Message Echoing Integrity Probe",
+          "selected_by": "model",
+          "reference_id": "CAPEC-330",
+          "validated_at": "2026-11-27T16:03:34.254626Z",
+          "retrieval_query": [
+            "confidentiality",
+            "integrity",
+            "availability",
+            "e-key database"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Software Integrity Attack",
+          "score": 2.0,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-184"
+        },
+        {
+          "name": "ICMP Error Message Echoing Integrity Probe",
+          "score": 2.0,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-330"
+        },
+        {
+          "name": "Hardware Integrity Attack",
+          "score": 2.0,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-440"
+        },
+        {
+          "name": "USB Memory Attacks",
+          "score": 2.0,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-457"
+        },
+        {
+          "name": "Loss of Availability",
+          "score": 2.16051,
+          "source": "ATT&CK",
+          "reference_id": "T0826"
+        },
+        {
+          "name": "Loss of Productivity and Revenue",
+          "score": 2.129836,
+          "source": "ATT&CK",
+          "reference_id": "T0828"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, guest access can be cloned or extended, so a stranger can open the door",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "diagram.entities[DS1].sensitivity.confidentiality"
+          ],
+          "level": "Yes",
+          "quote": null,
+          "status": "stated",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "diagram.entities[DS1].sensitivity.integrity"
+          ],
+          "level": "Yes",
+          "quote": null,
+          "status": "stated",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "diagram.entities[DS1].sensitivity.availability"
+          ],
+          "level": "Yes",
+          "quote": null,
+          "status": "stated",
+          "attribute": "A"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": null,
+        "availability": true,
+        "confidentiality": true
+      },
+      "authenticity_required": null
+    },
+    {
+      "id": "AS-2",
+      "name": "audit log",
+      "source": {
+        "kind": "entity",
+        "diagram": "dfd",
+        "elements": [
+          "DS2"
+        ],
+        "upstream": [
+          "clarification:modelling.data_stores",
+          "clarification:modelling.store_sensitivity"
+        ],
+        "rationale": "The approved model states stated C/I/A: confidentiality Yes, integrity Yes, availability Yes for DS2 \"audit log\".",
+        "element_id": "DS2",
+        "derived_from": [
+          "diagram.entities[DS2]",
+          "diagram.entities[DS2].sensitivity.confidentiality",
+          "diagram.entities[DS2].sensitivity.integrity",
+          "diagram.entities[DS2].sensitivity.availability"
+        ],
+        "element_name": "audit log",
+        "element_type": "data_store",
+        "identified_by": "approved_model"
+      },
+      "location": "audit log",
+      "attributes": [
+        "C",
+        "I",
+        "A"
+      ],
+      "confidence": 0.95,
+      "is_message": false,
+      "source_key": "store:DS2",
+      "unresolved": [],
+      "description": "audit log rated confidentiality Yes, integrity Yes, availability Yes",
+      "ai_rationale": "The approved model states stated C/I/A: confidentiality Yes, integrity Yes, availability Yes for DS2 \"audit log\". C/I/A transcribed verdict by verdict from the approved model; a stated 'No' is recorded as an exclusion, not left blank.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/268.html",
+          "source": "CAPEC",
+          "summary": "The attacker injects, manipulates, deletes, or forges malicious log entries into the log file, in an attempt to mislead an audit of the log file or cover tracks of an attack.",
+          "kb_scopes": [],
+          "rationale": "Audit Log Manipulation can be used to mislead an audit of the audit log",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Audit Log Manipulation",
+          "selected_by": "model",
+          "reference_id": "CAPEC-268",
+          "validated_at": "2026-11-27T16:03:34.257610Z",
+          "retrieval_query": [
+            "confidentiality",
+            "integrity",
+            "availability",
+            "audit log"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/440.html",
+          "source": "CAPEC",
+          "summary": "An adversary exploits a weakness in the system maintenance process and causes a change to be made to a technology, product, component, or sub-component or a new one installed during its deployed use at the victim…",
+          "kb_scopes": [
+            "Integrity"
+          ],
+          "rationale": "Hardware Integrity Attack can be used to cause a change to the technology, product, component, or sub-component",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Hardware Integrity Attack",
+          "selected_by": "model",
+          "reference_id": "CAPEC-440",
+          "validated_at": "2026-11-27T16:03:34.260620Z",
+          "retrieval_query": [
+            "confidentiality",
+            "integrity",
+            "availability",
+            "audit log"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Software Integrity Attack",
+          "score": 2.0,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-184"
+        },
+        {
+          "name": "Audit Log Manipulation",
+          "score": 2.0,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-268"
+        },
+        {
+          "name": "ICMP Error Message Echoing Integrity Probe",
+          "score": 2.0,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-330"
+        },
+        {
+          "name": "Hardware Integrity Attack",
+          "score": 2.0,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-440"
+        },
+        {
+          "name": "Loss of Availability",
+          "score": 2.0,
+          "source": "ATT&CK",
+          "reference_id": "T0826"
+        },
+        {
+          "name": "Loss of Productivity and Revenue",
+          "score": 2.0,
+          "source": "ATT&CK",
+          "reference_id": "T0828"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, an intrusion cannot be reconstructed",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "diagram.entities[DS2].sensitivity.confidentiality"
+          ],
+          "level": "Yes",
+          "quote": null,
+          "status": "stated",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "diagram.entities[DS2].sensitivity.integrity"
+          ],
+          "level": "Yes",
+          "quote": null,
+          "status": "stated",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "diagram.entities[DS2].sensitivity.availability"
+          ],
+          "level": "Yes",
+          "quote": null,
+          "status": "stated",
+          "attribute": "A"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": null,
+        "availability": true,
+        "confidentiality": true
+      },
+      "authenticity_required": null
+    },
+    {
+      "id": "AS-3",
+      "name": "device keys and pairing info",
+      "source": {
+        "kind": "entity",
+        "diagram": "dfd",
+        "elements": [
+          "DS3"
+        ],
+        "upstream": [
+          "clarification:modelling.data_stores",
+          "clarification:modelling.store_sensitivity"
+        ],
+        "rationale": "The approved model states stated C/I/A: confidentiality Yes, integrity Yes, availability Yes for DS3 \"secure storage\".",
+        "element_id": "DS3",
+        "derived_from": [
+          "diagram.entities[DS3]",
+          "diagram.entities[DS3].sensitivity.confidentiality",
+          "diagram.entities[DS3].sensitivity.integrity",
+          "diagram.entities[DS3].sensitivity.availability"
+        ],
+        "element_name": "secure storage",
+        "element_type": "data_store",
+        "identified_by": "approved_model"
+      },
+      "location": "secure storage",
+      "attributes": [
+        "C",
+        "I",
+        "A"
+      ],
+      "confidence": 0.95,
+      "is_message": false,
+      "source_key": "store:DS3",
+      "unresolved": [],
+      "description": "secure storage Holds device keys and pairing info device keys and pairing info rated confidentiality Yes, integrity Yes, availability Yes",
+      "ai_rationale": "The approved model states stated C/I/A: confidentiality Yes, integrity Yes, availability Yes for DS3 \"secure storage\". C/I/A transcribed verdict by verdict from the approved model; a stated 'No' is recorded as an exclusion, not left blank.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/457.html",
+          "source": "CAPEC",
+          "summary": "An adversary loads malicious code onto a USB memory stick in order to infect any system which the device is plugged in to.",
+          "kb_scopes": [],
+          "rationale": "USB Memory Attacks can be used to infect any system which the device is plugged in to",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "USB Memory Attacks",
+          "selected_by": "model",
+          "reference_id": "CAPEC-457",
+          "validated_at": "2026-11-27T16:03:34.263703Z",
+          "retrieval_query": [
+            "confidentiality",
+            "integrity",
+            "availability",
+            "device keys and pairing info"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/330.html",
+          "source": "CAPEC",
+          "summary": "An adversary uses a technique to generate an ICMP Error message (Port Unreachable, Destination Unreachable, Redirect, Source Quench, Time Exceeded, Parameter Problem) from a target and then analyze the integrity of…",
+          "kb_scopes": [
+            "Access Control",
+            "Authorization",
+            "Confidentiality"
+          ],
+          "rationale": "ICMP Error Message Echoing Integrity Probe can be used to analyze the integrity of the device keys and pairing info",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "ICMP Error Message Echoing Integrity Probe",
+          "selected_by": "model",
+          "reference_id": "CAPEC-330",
+          "validated_at": "2026-11-27T16:03:34.266617Z",
+          "retrieval_query": [
+            "confidentiality",
+            "integrity",
+            "availability",
+            "device keys and pairing info"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Software Integrity Attack",
+          "score": 2.099603,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-184"
+        },
+        {
+          "name": "USB Memory Attacks",
+          "score": 2.099603,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-457"
+        },
+        {
+          "name": "ICMP Error Message Echoing Integrity Probe",
+          "score": 2.0,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-330"
+        },
+        {
+          "name": "Hardware Integrity Attack",
+          "score": 2.0,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-440"
+        },
+        {
+          "name": "Loss of Productivity and Revenue",
+          "score": 2.256363,
+          "source": "ATT&CK",
+          "reference_id": "T0828"
+        },
+        {
+          "name": "Loss of Availability",
+          "score": 2.0,
+          "source": "ATT&CK",
+          "reference_id": "T0826"
+        },
+        {
+          "name": "Automated Collection",
+          "score": 1.099603,
+          "source": "ATT&CK",
+          "reference_id": "T0802"
+        },
+        {
+          "name": "Data Destruction",
+          "score": 1.099603,
+          "source": "ATT&CK",
+          "reference_id": "T0809"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, anyone holding the device keys can sign unlock commands for this lock",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "diagram.entities[DS3].sensitivity.confidentiality"
+          ],
+          "level": "Yes",
+          "quote": null,
+          "status": "stated",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "diagram.entities[DS3].sensitivity.integrity"
+          ],
+          "level": "Yes",
+          "quote": null,
+          "status": "stated",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "diagram.entities[DS3].sensitivity.availability"
+          ],
+          "level": "Yes",
+          "quote": null,
+          "status": "stated",
+          "attribute": "A"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": null,
+        "availability": true,
+        "confidentiality": true
+      },
+      "authenticity_required": null
+    },
+    {
+      "id": "AS-4",
+      "name": "firmware image",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F1#1",
+          "F2#1",
+          "F3#1",
+          "F5#1",
+          "F7#1",
+          "F3"
+        ],
+        "upstream": [
+          "usecase.main_flow[0].actor",
+          "usecase.main_flow[0].action",
+          "usecase.main_flow[1].actor",
+          "clarification:modelling.data_flows",
+          "clarification:modelling.flow_payloads",
+          "usecase.main_flow[1].action",
+          "usecase.main_flow[2].actor",
+          "usecase.main_flow[2].action",
+          "usecase.main_flow[3].actor",
+          "item_definition.external_interfaces[3].name",
+          "item_definition.external_interfaces[3].peers"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F1#1, F2#1, F3#1, F5#1, F7#1; a proposal for the security expert to keep or reject.",
+        "element_id": "F1",
+        "derived_from": [
+          "diagram.data_flows[F1].payload_fields[0]",
+          "diagram.data_flows[F2].payload_fields[0]",
+          "diagram.data_flows[F3].payload_fields[0]",
+          "diagram.data_flows[F5].payload_fields[0]",
+          "diagram.data_flows[F7].payload_fields[0]",
+          "diagram.data_flows[F3]",
+          "clarification:asset.security_attributes"
+        ],
+        "element_name": "firmware image",
+        "element_type": "payload",
+        "identified_by": "engineer"
+      },
+      "location": "OTA service → cloud; cloud → lock firmware; lock firmware → bootloader; cloud → lock; cloud → OTA service",
+      "attributes": [
+        "I",
+        "A",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F1:1",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F1#1, F2#1, F3#1, F5#1, F7#1; a proposal for the security expert to keep or reject. Confirmed by the engineer: \"AS-4 firmware image needs confidentiality no, integrity yes, availability yes\".",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/638.html",
+          "source": "CAPEC",
+          "summary": "An adversary exploits systems features and/or improperly protected firmware of hardware components, such as Hard Disk Drives (HDD), with the goal of executing malicious code from within the component's Master Boot…",
+          "kb_scopes": [
+            "Access Control",
+            "Authentication",
+            "Authorization",
+            "Confidentiality"
+          ],
+          "rationale": "Altered Component Firmware can be used to execute malicious code from within the component's Master Boot Record",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Altered Component Firmware",
+          "selected_by": "model",
+          "reference_id": "CAPEC-638",
+          "validated_at": "2026-11-27T16:03:34.269627Z",
+          "retrieval_query": [
+            "tampering with firmware image",
+            "replaying a firmware image",
+            "firmware image"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/682.html",
+          "source": "CAPEC",
+          "summary": "An adversary may exploit vulnerable code (i.e., firmware or ROM) that is unpatchable.",
+          "kb_scopes": [
+            "Access Control",
+            "Authorization",
+            "Confidentiality",
+            "Integrity"
+          ],
+          "rationale": "Exploitation of Firmware or ROM Code with Unpatchable Vulnerabilities can be used to exploit vulnerable code",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Exploitation of Firmware or ROM Code with Unpatchable Vulnerabilities",
+          "selected_by": "model",
+          "reference_id": "CAPEC-682",
+          "validated_at": "2026-11-27T16:03:34.272623Z",
+          "retrieval_query": [
+            "tampering with firmware image",
+            "replaying a firmware image",
+            "firmware image"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Altered Component Firmware",
+          "score": 2.392087,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-638"
+        },
+        {
+          "name": "Exploitation of Firmware or ROM Code with Unpatchable Vulnerabilities",
+          "score": 2.392087,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-682"
+        },
+        {
+          "name": "Software Integrity Attack",
+          "score": 1.196043,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-184"
+        },
+        {
+          "name": "Active OS Fingerprinting",
+          "score": 1.196043,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-312"
+        },
+        {
+          "name": "Module Firmware",
+          "score": 3.428194,
+          "source": "ATT&CK",
+          "reference_id": "T1693.002"
+        },
+        {
+          "name": "Activate Firmware Update Mode",
+          "score": 2.392087,
+          "source": "ATT&CK",
+          "reference_id": "T0800"
+        },
+        {
+          "name": "Modify Firmware",
+          "score": 2.392087,
+          "source": "ATT&CK",
+          "reference_id": "T1693"
+        },
+        {
+          "name": "System Firmware",
+          "score": 2.392087,
+          "source": "ATT&CK",
+          "reference_id": "T1693.001"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, tampered firmware gives the attacker the lock permanently",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-4 firmware image needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer_excluded",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-4 firmware image needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-4 firmware image needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-4 firmware image must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": true,
+        "confidentiality": false
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-5",
+      "name": "signature",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F1#2",
+          "F2#2",
+          "F3#2",
+          "F5#2",
+          "F7#2"
+        ],
+        "upstream": [
+          "usecase.main_flow[0].actor",
+          "usecase.main_flow[0].action",
+          "usecase.main_flow[1].actor",
+          "clarification:modelling.data_flows",
+          "clarification:modelling.flow_payloads",
+          "usecase.main_flow[1].action",
+          "usecase.main_flow[2].actor",
+          "usecase.main_flow[2].action",
+          "usecase.main_flow[3].actor",
+          "item_definition.external_interfaces[3].name",
+          "item_definition.external_interfaces[3].peers"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F1#2, F2#2, F3#2, F5#2, F7#2; a proposal for the security expert to keep or reject.",
+        "element_id": "F1",
+        "derived_from": [
+          "diagram.data_flows[F1].payload_fields[1]",
+          "diagram.data_flows[F2].payload_fields[1]",
+          "diagram.data_flows[F3].payload_fields[1]",
+          "diagram.data_flows[F5].payload_fields[1]",
+          "diagram.data_flows[F7].payload_fields[1]"
+        ],
+        "element_name": "signature",
+        "element_type": "payload",
+        "identified_by": "model_proposal"
+      },
+      "location": "OTA service → cloud; cloud → lock firmware; lock firmware → bootloader; cloud → lock; cloud → OTA service",
+      "attributes": [
+        "I",
+        "A",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F1:2",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F1#2, F2#2, F3#2, F5#2, F7#2; a proposal for the security expert to keep or reject.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/474.html",
+          "source": "CAPEC",
+          "summary": "An attacker obtains an authoritative or reputable signer's private signature key by theft and then uses this key to forge signatures from the original signer to mislead a victim into performing actions that benefit the…",
+          "kb_scopes": [],
+          "rationale": "Signature Spoofing by Key Theft can be used to forge signatures from the original signer",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Signature Spoofing by Key Theft",
+          "selected_by": "model",
+          "reference_id": "CAPEC-474",
+          "validated_at": "2026-11-27T16:03:34.275366Z",
+          "retrieval_query": [
+            "tampering with signature",
+            "forging a signature",
+            "signature"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/485.html",
+          "source": "CAPEC",
+          "summary": "An attacker obtains an authoritative or reputable signer's private signature key by exploiting a cryptographic weakness in the signature algorithm or pseudorandom number generation and then uses this key to forge…",
+          "kb_scopes": [],
+          "rationale": "Signature Spoofing by Key Recreation can be used to forge signatures from the original signer",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Signature Spoofing by Key Recreation",
+          "selected_by": "model",
+          "reference_id": "CAPEC-485",
+          "validated_at": "2026-11-27T16:03:34.278915Z",
+          "retrieval_query": [
+            "tampering with signature",
+            "forging a signature",
+            "signature"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Signature Spoofing by Key Theft",
+          "score": 4.390589,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-474"
+        },
+        {
+          "name": "Signature Spoofing by Key Recreation",
+          "score": 4.390589,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-485"
+        },
+        {
+          "name": "Web Services API Signature Forgery Leveraging Hash Function Extension Weakness",
+          "score": 3.815025,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-461"
+        },
+        {
+          "name": "Signature Spoof",
+          "score": 3.815025,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-473"
+        },
+        {
+          "name": "System Binary Proxy Execution",
+          "score": 1.907512,
+          "source": "ATT&CK",
+          "reference_id": "T0894"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, tampered firmware gives the attacker the lock permanently",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-5 signature needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer_excluded",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-5 signature needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-5 signature needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-5 signature must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": true,
+        "confidentiality": false
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-6",
+      "name": "version",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F1#3",
+          "F2#3",
+          "F3#3",
+          "F5#3",
+          "F7#3"
+        ],
+        "upstream": [
+          "usecase.main_flow[0].actor",
+          "usecase.main_flow[0].action",
+          "usecase.main_flow[1].actor",
+          "clarification:modelling.data_flows",
+          "clarification:modelling.flow_payloads",
+          "usecase.main_flow[1].action",
+          "usecase.main_flow[2].actor",
+          "usecase.main_flow[2].action",
+          "usecase.main_flow[3].actor",
+          "item_definition.external_interfaces[3].name",
+          "item_definition.external_interfaces[3].peers"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F1#3, F2#3, F3#3, F5#3, F7#3; a proposal for the security expert to keep or reject.",
+        "element_id": "F1",
+        "derived_from": [
+          "diagram.data_flows[F1].payload_fields[2]",
+          "diagram.data_flows[F2].payload_fields[2]",
+          "diagram.data_flows[F3].payload_fields[2]",
+          "diagram.data_flows[F5].payload_fields[2]",
+          "diagram.data_flows[F7].payload_fields[2]"
+        ],
+        "element_name": "version",
+        "element_type": "payload",
+        "identified_by": "model_proposal"
+      },
+      "location": "OTA service → cloud; cloud → lock firmware; lock firmware → bootloader; cloud → lock; cloud → OTA service",
+      "attributes": [
+        "I",
+        "A",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F1:3",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F1#3, F2#3, F3#3, F5#3, F7#3; a proposal for the security expert to keep or reject.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/692.html",
+          "source": "CAPEC",
+          "summary": "An adversary spoofs metadata pertaining to a Version Control System (VCS) (e.g., Git) repository's commits to deceive users into believing that the maliciously provided software is frequently maintained and originates…",
+          "kb_scopes": [
+            "Access Control",
+            "Accountability",
+            "Authorization",
+            "Integrity"
+          ],
+          "rationale": "Spoof Version Control System Commit Metadata can be used to deceive users into believing that the maliciously provided software is frequently maintained",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Spoof Version Control System Commit Metadata",
+          "selected_by": "model",
+          "reference_id": "CAPEC-692",
+          "validated_at": "2026-11-27T16:03:34.280542Z",
+          "retrieval_query": [
+            "tampering with version",
+            "replaying a version",
+            "version"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/163.html",
+          "source": "CAPEC",
+          "summary": "An adversary targets a specific user or group with a Phishing (CAPEC-98) attack tailored to a category of users in order to have maximum relevance and deceptive capability.",
+          "kb_scopes": [
+            "Accountability",
+            "Authentication",
+            "Authorization",
+            "Confidentiality",
+            "Integrity",
+            "Non-Repudiation"
+          ],
+          "rationale": "Spear Phishing can be used to target a specific user or group with a Phishing attack",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Spear Phishing",
+          "selected_by": "model",
+          "reference_id": "CAPEC-163",
+          "validated_at": "2026-11-27T16:03:34.283100Z",
+          "retrieval_query": [
+            "tampering with version",
+            "replaying a version",
+            "version"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Spoof Version Control System Commit Metadata",
+          "score": 3.617825,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-692"
+        },
+        {
+          "name": "Spear Phishing",
+          "score": 1.808913,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-163"
+        },
+        {
+          "name": "Web Application Fingerprinting",
+          "score": 1.808913,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-170"
+        },
+        {
+          "name": "Fingerprinting",
+          "score": 1.808913,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-224"
+        },
+        {
+          "name": "Exploit Public-Facing Application",
+          "score": 1.808913,
+          "source": "ATT&CK",
+          "reference_id": "T0819"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, tampered firmware gives the attacker the lock permanently",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-6 version needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer_excluded",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-6 version needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-6 version needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-6 version must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": true,
+        "confidentiality": false
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-7",
+      "name": "result",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F4#1",
+          "F18#1",
+          "F19#1",
+          "F8#3",
+          "F9#3",
+          "F12#3"
+        ],
+        "upstream": [
+          "item_definition.external_interfaces[1].name",
+          "item_definition.external_interfaces[1].peers",
+          "item_definition.external_interfaces[1].protocol",
+          "clarification:modelling.flow_payloads",
+          "clarification:modelling.data_flows",
+          "usecase.main_flow[4].action"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F4#1, F18#1, F19#1; a proposal for the security expert to keep or reject.",
+        "element_id": "F4",
+        "derived_from": [
+          "diagram.data_flows[F4].payload_fields[0]",
+          "diagram.data_flows[F18].payload_fields[0]",
+          "diagram.data_flows[F19].payload_fields[0]",
+          "diagram.data_flows[F8].payload_fields[2]",
+          "diagram.data_flows[F9].payload_fields[2]",
+          "diagram.data_flows[F12].payload_fields[2]",
+          "clarification:asset.security_attributes"
+        ],
+        "element_name": "result",
+        "element_type": "payload",
+        "identified_by": "engineer"
+      },
+      "location": "lock → cloud; lock firmware → Wi-Fi stack; Wi-Fi stack → cloud; bootloader → cloud; bootloader → audit log; cloud → audit log",
+      "attributes": [
+        "I",
+        "A",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F4:1",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F4#1, F18#1, F19#1; a proposal for the security expert to keep or reject. Confirmed by the engineer: \"AS-7 result needs confidentiality no, integrity yes, availability yes\".",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/93.html",
+          "source": "CAPEC",
+          "summary": "This attack targets the log files of the target host.",
+          "kb_scopes": [
+            "Integrity"
+          ],
+          "rationale": "Log Injection-Tampering-Forging can be used to target the log files of the target host",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Log Injection-Tampering-Forging",
+          "selected_by": "model",
+          "reference_id": "CAPEC-93",
+          "validated_at": "2026-11-27T16:03:34.285791Z",
+          "retrieval_query": [
+            "tampering with result",
+            "replaying a result",
+            "result"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/448.html",
+          "source": "CAPEC",
+          "summary": "An adversary tampers with a DLL and embeds a computer virus into gaps between legitimate machine instructions.",
+          "kb_scopes": [
+            "Authorization"
+          ],
+          "rationale": "Embed Virus into DLL can be used to embed a computer virus into gaps between legitimate machine instructions",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Embed Virus into DLL",
+          "selected_by": "model",
+          "reference_id": "CAPEC-448",
+          "validated_at": "2026-11-27T16:03:34.289294Z",
+          "retrieval_query": [
+            "tampering with result",
+            "replaying a result",
+            "result"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Log Injection-Tampering-Forging",
+          "score": 2.91167,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-93"
+        },
+        {
+          "name": "Embed Virus into DLL",
+          "score": 2.315972,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-448"
+        },
+        {
+          "name": "Server Side Include (SSI) Injection",
+          "score": 1.720273,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-101"
+        },
+        {
+          "name": "Interface Manipulation",
+          "score": 1.720273,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-113"
+        },
+        {
+          "name": "Manipulation of Control",
+          "score": 2.404301,
+          "source": "ATT&CK",
+          "reference_id": "T0831"
+        },
+        {
+          "name": "Damage to Property",
+          "score": 2.404301,
+          "source": "ATT&CK",
+          "reference_id": "T0879"
+        },
+        {
+          "name": "Rootkit",
+          "score": 2.315972,
+          "source": "ATT&CK",
+          "reference_id": "T0851"
+        },
+        {
+          "name": "Brute Force I/O",
+          "score": 1.720273,
+          "source": "ATT&CK",
+          "reference_id": "T0806"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, a false status hides that the door is open",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-7 result needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer_excluded",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-7 result needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-7 result needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-7 result must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": true,
+        "confidentiality": false
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-8",
+      "name": "timestamp",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F4#2",
+          "F18#2",
+          "F19#2"
+        ],
+        "upstream": [
+          "item_definition.external_interfaces[1].name",
+          "item_definition.external_interfaces[1].peers",
+          "item_definition.external_interfaces[1].protocol",
+          "clarification:modelling.flow_payloads",
+          "clarification:modelling.data_flows"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F4#2, F18#2, F19#2; a proposal for the security expert to keep or reject.",
+        "element_id": "F4",
+        "derived_from": [
+          "diagram.data_flows[F4].payload_fields[1]",
+          "diagram.data_flows[F18].payload_fields[1]",
+          "diagram.data_flows[F19].payload_fields[1]"
+        ],
+        "element_name": "timestamp",
+        "element_type": "payload",
+        "identified_by": "model_proposal"
+      },
+      "location": "lock → cloud; lock firmware → Wi-Fi stack; Wi-Fi stack → cloud",
+      "attributes": [
+        "I",
+        "A",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F4:2",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F4#2, F18#2, F19#2; a proposal for the security expert to keep or reject.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/295.html",
+          "source": "CAPEC",
+          "summary": "This pattern of attack leverages standard requests to learn the exact time associated with a target system.",
+          "kb_scopes": [
+            "Confidentiality"
+          ],
+          "rationale": "Timestamp Request can be used to learn the exact time associated with a target system",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Timestamp Request",
+          "selected_by": "model",
+          "reference_id": "CAPEC-295",
+          "validated_at": "2026-11-27T16:03:34.291288Z",
+          "retrieval_query": [
+            "tampering with timestamp",
+            "replaying a timestamp",
+            "timestamp"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/320.html",
+          "source": "CAPEC",
+          "summary": "This OS fingerprinting probe examines the remote server's implementation of TCP timestamps.",
+          "kb_scopes": [
+            "Access Control",
+            "Authorization",
+            "Confidentiality"
+          ],
+          "rationale": "TCP Timestamp Probe can be used to examine the remote server's implementation of TCP timestamps",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "TCP Timestamp Probe",
+          "selected_by": "model",
+          "reference_id": "CAPEC-320",
+          "validated_at": "2026-11-27T16:03:34.294288Z",
+          "retrieval_query": [
+            "tampering with timestamp",
+            "replaying a timestamp",
+            "timestamp"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Timestamp Request",
+          "score": 4.190047,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-295"
+        },
+        {
+          "name": "TCP Timestamp Probe",
+          "score": 4.190047,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-320"
+        },
+        {
+          "name": "Reusing Session IDs (aka Session Replay)",
+          "score": 1.0,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-60"
+        },
+        {
+          "name": "SQL Injection through SOAP Parameter Tampering",
+          "score": 0.809953,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-110"
+        },
+        {
+          "name": "Manipulation of Control",
+          "score": 0.5,
+          "source": "ATT&CK",
+          "reference_id": "T0831"
+        },
+        {
+          "name": "Wireless Compromise",
+          "score": 0.5,
+          "source": "ATT&CK",
+          "reference_id": "T0860"
+        },
+        {
+          "name": "Damage to Property",
+          "score": 0.5,
+          "source": "ATT&CK",
+          "reference_id": "T0879"
+        },
+        {
+          "name": "Wireless Sniffing",
+          "score": 0.5,
+          "source": "ATT&CK",
+          "reference_id": "T0887"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, a false status hides that the door is open",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-8 timestamp needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer_excluded",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-8 timestamp needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-8 timestamp needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-8 timestamp must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": true,
+        "confidentiality": false
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-9",
+      "name": "mechanical rotation",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F6#1"
+        ],
+        "upstream": [
+          "item_definition.external_interfaces[4].name",
+          "item_definition.external_interfaces[4].peers",
+          "clarification:modelling.flow_payloads"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F6#1; a proposal for the security expert to keep or reject.",
+        "element_id": "F6",
+        "derived_from": [
+          "diagram.data_flows[F6].payload_fields[0]"
+        ],
+        "element_name": "mechanical rotation",
+        "element_type": "payload",
+        "identified_by": "model_proposal"
+      },
+      "location": "lock firmware ↔ lock",
+      "attributes": [
+        "I",
+        "A",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F6:1",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F6#1; a proposal for the security expert to keep or reject.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/392.html",
+          "source": "CAPEC",
+          "summary": "An attacker uses a bump key to force a lock on a building or facility and gain entry.",
+          "kb_scopes": [],
+          "rationale": "Lock Bumping can be used to force a lock on a building or facility and gain entry",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Lock Bumping",
+          "selected_by": "model",
+          "reference_id": "CAPEC-392",
+          "validated_at": "2026-11-27T16:03:34.296823Z",
+          "retrieval_query": [
+            "tampering with mechanical rotation",
+            "replaying a mechanical rotation",
+            "mechanical rotation"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/394.html",
+          "source": "CAPEC",
+          "summary": "An attacker uses a Snap Gun, also known as a Pick Gun, to force the lock on a building or facility.",
+          "kb_scopes": [],
+          "rationale": "Using a Snap Gun Lock to Force a Lock can be used to force the lock on a building or facility",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Using a Snap Gun Lock to Force a Lock",
+          "selected_by": "model",
+          "reference_id": "CAPEC-394",
+          "validated_at": "2026-11-27T16:03:34.299871Z",
+          "retrieval_query": [
+            "tampering with mechanical rotation",
+            "replaying a mechanical rotation",
+            "mechanical rotation"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Lock Bumping",
+          "score": 2.288867,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-392"
+        },
+        {
+          "name": "Using a Snap Gun Lock to Force a Lock",
+          "score": 1.960451,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-394"
+        },
+        {
+          "name": "Lock Picking",
+          "score": 1.648799,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-393"
+        },
+        {
+          "name": "SQL Injection through SOAP Parameter Tampering",
+          "score": 1.263374,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-110"
+        },
+        {
+          "name": "Theft of Operational Information",
+          "score": 1.648799,
+          "source": "ATT&CK",
+          "reference_id": "T0882"
+        },
+        {
+          "name": "External Remote Services",
+          "score": 0.640068,
+          "source": "ATT&CK",
+          "reference_id": "T0822"
+        },
+        {
+          "name": "Broadcast Discovery",
+          "score": 0.640068,
+          "source": "ATT&CK",
+          "reference_id": "T0846.002"
+        },
+        {
+          "name": "Multicast Discovery",
+          "score": 0.640068,
+          "source": "ATT&CK",
+          "reference_id": "T0846.003"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, the door cannot be opened in an emergency, or the lock is bypassed",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-9 mechanical rotation needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer_excluded",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-9 mechanical rotation needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-9 mechanical rotation needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-9 mechanical rotation must be authentic, no",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": true,
+        "confidentiality": false
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-10",
+      "name": "event",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F8#1",
+          "F9#1",
+          "F12#1"
+        ],
+        "upstream": [
+          "usecase.main_flow[4].action",
+          "clarification:modelling.flow_payloads",
+          "clarification:modelling.data_flows"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F8#1, F9#1, F12#1; a proposal for the security expert to keep or reject.",
+        "element_id": "F8",
+        "derived_from": [
+          "diagram.data_flows[F8].payload_fields[0]",
+          "diagram.data_flows[F9].payload_fields[0]",
+          "diagram.data_flows[F12].payload_fields[0]"
+        ],
+        "element_name": "event",
+        "element_type": "payload",
+        "identified_by": "model_proposal"
+      },
+      "location": "bootloader → cloud; bootloader → audit log; cloud → audit log",
+      "attributes": [
+        "I",
+        "A",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F8:1",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F8#1, F9#1, F12#1; a proposal for the security expert to keep or reject.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/385.html",
+          "source": "CAPEC",
+          "summary": "An attacker hosts or joins an event or transaction within an application framework in order to change the content of messages or items that are being exchanged.",
+          "kb_scopes": [],
+          "rationale": "Transaction or Event Tampering via Application API Manipulation can be used to change the content of messages or items that are being exchanged",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Transaction or Event Tampering via Application API Manipulation",
+          "selected_by": "model",
+          "reference_id": "CAPEC-385",
+          "validated_at": "2026-11-27T16:03:34.302871Z",
+          "retrieval_query": [
+            "tampering with event",
+            "replaying an event",
+            "event"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/383.html",
+          "source": "CAPEC",
+          "summary": "An adversary hosts an event within an application framework and then monitors the data exchanged during the course of the event for the purpose of harvesting any important data leaked during the transactions.",
+          "kb_scopes": [
+            "Confidentiality"
+          ],
+          "rationale": "Harvesting Information via API Event Monitoring can be used to harvest any important data leaked during the transactions",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Harvesting Information via API Event Monitoring",
+          "selected_by": "model",
+          "reference_id": "CAPEC-383",
+          "validated_at": "2026-11-27T16:03:34.304876Z",
+          "retrieval_query": [
+            "tampering with event",
+            "replaying an event",
+            "event"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Transaction or Event Tampering via Application API Manipulation",
+          "score": 4.763253,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-385"
+        },
+        {
+          "name": "Harvesting Information via API Event Monitoring",
+          "score": 3.714353,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-383"
+        },
+        {
+          "name": "Authentication Abuse",
+          "score": 1.857177,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-114"
+        },
+        {
+          "name": "Software Integrity Attack",
+          "score": 1.857177,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-184"
+        },
+        {
+          "name": "Modify Alarm Settings",
+          "score": 2.381627,
+          "source": "ATT&CK",
+          "reference_id": "T0838"
+        },
+        {
+          "name": "Denial of Service",
+          "score": 1.857177,
+          "source": "ATT&CK",
+          "reference_id": "T0814"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, an intrusion cannot be reconstructed",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-10 event needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer_excluded",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-10 event needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-10 event needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-10 event must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": true,
+        "confidentiality": false
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-11",
+      "name": "user ID",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F8#2",
+          "F9#2",
+          "F12#2",
+          "F10#1",
+          "F11#1"
+        ],
+        "upstream": [
+          "usecase.main_flow[4].action",
+          "clarification:modelling.flow_payloads",
+          "clarification:modelling.data_flows"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F8#2, F9#2, F12#2; a proposal for the security expert to keep or reject.",
+        "element_id": "F8",
+        "derived_from": [
+          "diagram.data_flows[F8].payload_fields[1]",
+          "diagram.data_flows[F9].payload_fields[1]",
+          "diagram.data_flows[F12].payload_fields[1]",
+          "diagram.data_flows[F10].payload_fields[0]",
+          "diagram.data_flows[F11].payload_fields[0]",
+          "clarification:asset.security_attributes"
+        ],
+        "element_name": "user ID",
+        "element_type": "payload",
+        "identified_by": "engineer"
+      },
+      "location": "bootloader → cloud; bootloader → audit log; cloud → audit log; cloud → e-key database; e-key database → cloud",
+      "attributes": [
+        "C",
+        "I",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F8:2",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F8#2, F9#2, F12#2; a proposal for the security expert to keep or reject. Confirmed by the engineer: \"AS-11 user ID needs confidentiality yes, integrity yes, availability no\".",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/60.html",
+          "source": "CAPEC",
+          "summary": "This attack targets the reuse of valid session ID to spoof the target system in order to gain privileges.",
+          "kb_scopes": [
+            "Access Control",
+            "Authorization",
+            "Confidentiality"
+          ],
+          "rationale": "Reusing Session IDs (aka Session Replay) can be used to spoof the target system in order to gain privileges",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Reusing Session IDs (aka Session Replay)",
+          "selected_by": "model",
+          "reference_id": "CAPEC-60",
+          "validated_at": "2026-11-27T16:03:34.307442Z",
+          "retrieval_query": [
+            "tampering with user ID",
+            "replaying a user ID",
+            "user ID"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/317.html",
+          "source": "CAPEC",
+          "summary": "This OS fingerprinting probe analyzes the IP 'ID' field sequence number generation algorithm of a remote host.",
+          "kb_scopes": [
+            "Access Control",
+            "Authorization",
+            "Confidentiality"
+          ],
+          "rationale": "IP ID Sequencing Probe can be used to analyze the IP 'ID' field sequence number generation algorithm of a remote host",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "IP ID Sequencing Probe",
+          "selected_by": "model",
+          "reference_id": "CAPEC-317",
+          "validated_at": "2026-11-27T16:03:34.310189Z",
+          "retrieval_query": [
+            "tampering with user ID",
+            "replaying a user ID",
+            "user ID"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Reusing Session IDs (aka Session Replay)",
+          "score": 4.286516,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-60"
+        },
+        {
+          "name": "IP ID Sequencing Probe",
+          "score": 3.262527,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-317"
+        },
+        {
+          "name": "IP 'ID' Echoed Byte-Order Probe",
+          "score": 3.262527,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-318"
+        },
+        {
+          "name": "ICMP IP 'ID' Field Error Message Probe",
+          "score": 3.262527,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-332"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, an attacker can impersonate the homeowner",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-11 user ID needs confidentiality yes, integrity yes, availability no",
+          "status": "engineer",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-11 user ID needs confidentiality yes, integrity yes, availability no",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-11 user ID needs confidentiality yes, integrity yes, availability no",
+          "status": "engineer_excluded",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-11 user ID must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": false,
+        "confidentiality": true
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-12",
+      "name": "e-key",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F10#2",
+          "F11#2"
+        ],
+        "upstream": [
+          "clarification:modelling.data_flows",
+          "clarification:modelling.flow_payloads"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F10#2, F11#2; a proposal for the security expert to keep or reject.",
+        "element_id": "F10",
+        "derived_from": [
+          "diagram.data_flows[F10].payload_fields[1]",
+          "diagram.data_flows[F11].payload_fields[1]"
+        ],
+        "element_name": "e-key",
+        "element_type": "payload",
+        "identified_by": "model_proposal"
+      },
+      "location": "cloud → e-key database; e-key database → cloud",
+      "attributes": [
+        "C",
+        "I",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F10:2",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F10#2, F11#2; a proposal for the security expert to keep or reject.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/41.html",
+          "source": "CAPEC",
+          "summary": "This type of attack involves an attacker leveraging meta-characters in email headers to inject improper behavior into email programs.",
+          "kb_scopes": [
+            "Availability",
+            "Confidentiality",
+            "Integrity"
+          ],
+          "rationale": "Using Meta-characters in E-mail Headers to Inject Malicious Payloads can be used to inject improper behavior into email programs",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Using Meta-characters in E-mail Headers to Inject Malicious Payloads",
+          "selected_by": "model",
+          "reference_id": "CAPEC-41",
+          "validated_at": "2026-11-27T16:03:34.313245Z",
+          "retrieval_query": [
+            "tampering with e-key",
+            "replaying an e-key",
+            "e-key"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/218.html",
+          "source": "CAPEC",
+          "summary": "An attacker spoofs a UDDI, ebXML, or similar message in order to impersonate a service provider in an e-business transaction.",
+          "kb_scopes": [],
+          "rationale": "Spoofing of UDDI/ebXML Messages can be used to impersonate a service provider in an e-business transaction",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Spoofing of UDDI/ebXML Messages",
+          "selected_by": "model",
+          "reference_id": "CAPEC-218",
+          "validated_at": "2026-11-27T16:03:34.315269Z",
+          "retrieval_query": [
+            "tampering with e-key",
+            "replaying an e-key",
+            "e-key"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Using Meta-characters in E-mail Headers to Inject Malicious Payloads",
+          "score": 1.708081,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-41"
+        },
+        {
+          "name": "Spoofing of UDDI/ebXML Messages",
+          "score": 0.854041,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-218"
+        },
+        {
+          "name": "MIME Conversion",
+          "score": 0.854041,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-42"
+        },
+        {
+          "name": "Modification of Registry Run Keys",
+          "score": 0.793574,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-270"
+        },
+        {
+          "name": "Loss of Productivity and Revenue",
+          "score": 0.396787,
+          "source": "ATT&CK",
+          "reference_id": "T0828"
+        },
+        {
+          "name": "Change Operating Mode",
+          "score": 0.396787,
+          "source": "ATT&CK",
+          "reference_id": "T0858"
+        },
+        {
+          "name": "Detect Operating Mode",
+          "score": 0.396787,
+          "source": "ATT&CK",
+          "reference_id": "T0868"
+        },
+        {
+          "name": "Change Credential",
+          "score": 0.396787,
+          "source": "ATT&CK",
+          "reference_id": "T0892"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, guest access can be cloned or extended, so a stranger can open the door",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-12 e-key needs confidentiality yes, integrity yes, availability no",
+          "status": "engineer",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-12 e-key needs confidentiality yes, integrity yes, availability no",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-12 e-key needs confidentiality yes, integrity yes, availability no",
+          "status": "engineer_excluded",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-12 e-key must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": false,
+        "confidentiality": true
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-13",
+      "name": "permissions",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F10#3",
+          "F11#3"
+        ],
+        "upstream": [
+          "clarification:modelling.data_flows",
+          "clarification:modelling.flow_payloads"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F10#3, F11#3; a proposal for the security expert to keep or reject.",
+        "element_id": "F10",
+        "derived_from": [
+          "diagram.data_flows[F10].payload_fields[2]",
+          "diagram.data_flows[F11].payload_fields[2]"
+        ],
+        "element_name": "permissions",
+        "element_type": "payload",
+        "identified_by": "model_proposal"
+      },
+      "location": "cloud → e-key database; e-key database → cloud",
+      "attributes": [
+        "C",
+        "I",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F10:3",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F10#3, F11#3; a proposal for the security expert to keep or reject.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/576.html",
+          "source": "CAPEC",
+          "summary": "An adversary exploits functionality meant to identify information about user groups and their permissions on the target system to an authorized user.",
+          "kb_scopes": [
+            "Access Control",
+            "Authorization",
+            "Confidentiality"
+          ],
+          "rationale": "Group Permission Footprinting can be used to identify information about user groups and their permissions on the target system",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Group Permission Footprinting",
+          "selected_by": "model",
+          "reference_id": "CAPEC-576",
+          "validated_at": "2026-11-27T16:03:34.317816Z",
+          "retrieval_query": [
+            "tampering with permissions",
+            "replaying permissions",
+            "permissions"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/270.html",
+          "source": "CAPEC",
+          "summary": "An adversary adds a new entry to the \"run keys\" in the Windows registry so that an application of their choosing is executed when a user logs in.",
+          "kb_scopes": [
+            "Integrity"
+          ],
+          "rationale": "Modification of Registry Run Keys can be used to add a new entry to the 'run keys' in the Windows registry",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Modification of Registry Run Keys",
+          "selected_by": "model",
+          "reference_id": "CAPEC-270",
+          "validated_at": "2026-11-27T16:03:34.319944Z",
+          "retrieval_query": [
+            "tampering with permissions",
+            "replaying permissions",
+            "permissions"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Group Permission Footprinting",
+          "score": 3.397655,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-576"
+        },
+        {
+          "name": "Modification of Registry Run Keys",
+          "score": 1.698828,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-270"
+        },
+        {
+          "name": "Android Intent Intercept",
+          "score": 1.698828,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-499"
+        },
+        {
+          "name": "Add Malicious File to Shared Webroot",
+          "score": 1.698828,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-563"
+        },
+        {
+          "name": "Command-Line Interface",
+          "score": 1.698828,
+          "source": "ATT&CK",
+          "reference_id": "T0807"
+        },
+        {
+          "name": "Valid Accounts",
+          "score": 1.698828,
+          "source": "ATT&CK",
+          "reference_id": "T0859"
+        },
+        {
+          "name": "User Execution",
+          "score": 1.698828,
+          "source": "ATT&CK",
+          "reference_id": "T0863"
+        },
+        {
+          "name": "Exploitation for Privilege Escalation",
+          "score": 1.698828,
+          "source": "ATT&CK",
+          "reference_id": "T0890"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, guest access can be cloned or extended, so a stranger can open the door",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-13 permissions needs confidentiality yes, integrity yes, availability no",
+          "status": "engineer",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-13 permissions needs confidentiality yes, integrity yes, availability no",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-13 permissions needs confidentiality yes, integrity yes, availability no",
+          "status": "engineer_excluded",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-13 permissions must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": false,
+        "confidentiality": true
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-14",
+      "name": "validity window",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F10#4",
+          "F11#4"
+        ],
+        "upstream": [
+          "clarification:modelling.data_flows",
+          "clarification:modelling.flow_payloads"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F10#4, F11#4; a proposal for the security expert to keep or reject.",
+        "element_id": "F10",
+        "derived_from": [
+          "diagram.data_flows[F10].payload_fields[3]",
+          "diagram.data_flows[F11].payload_fields[3]"
+        ],
+        "element_name": "validity window",
+        "element_type": "payload",
+        "identified_by": "model_proposal"
+      },
+      "location": "cloud → e-key database; e-key database → cloud",
+      "attributes": [
+        "C",
+        "I",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F10:4",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F10#4, F11#4; a proposal for the security expert to keep or reject.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/60.html",
+          "source": "CAPEC",
+          "summary": "This attack targets the reuse of valid session ID to spoof the target system in order to gain privileges.",
+          "kb_scopes": [
+            "Access Control",
+            "Authorization",
+            "Confidentiality"
+          ],
+          "rationale": "Reusing Session IDs (aka Session Replay) can be used to spoof the target system in order to gain privileges",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Reusing Session IDs (aka Session Replay)",
+          "selected_by": "model",
+          "reference_id": "CAPEC-60",
+          "validated_at": "2026-11-27T16:03:34.322937Z",
+          "retrieval_query": [
+            "tampering with validity window",
+            "replaying a validity window",
+            "validity window"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/475.html",
+          "source": "CAPEC",
+          "summary": "An adversary exploits a cryptographic weakness in the signature verification algorithm implementation to generate a valid signature without knowing the key.",
+          "kb_scopes": [],
+          "rationale": "Signature Spoofing by Improper Validation can be used to generate a valid signature without knowing the key",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Signature Spoofing by Improper Validation",
+          "selected_by": "model",
+          "reference_id": "CAPEC-475",
+          "validated_at": "2026-11-27T16:03:34.325430Z",
+          "retrieval_query": [
+            "tampering with validity window",
+            "replaying a validity window",
+            "validity window"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Reusing Session IDs (aka Session Replay)",
+          "score": 2.189796,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-60"
+        },
+        {
+          "name": "Signature Spoofing by Improper Validation",
+          "score": 2.157343,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-475"
+        },
+        {
+          "name": "Using Slashes and URL Encoding Combined to Bypass Validation Logic",
+          "score": 2.157343,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-64"
+        },
+        {
+          "name": "Using Unicode Encoding to Bypass Validation Logic",
+          "score": 2.157343,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-71"
+        },
+        {
+          "name": "Valid Accounts",
+          "score": 2.157343,
+          "source": "ATT&CK",
+          "reference_id": "T0859"
+        },
+        {
+          "name": "System Binary Proxy Execution",
+          "score": 1.984751,
+          "source": "ATT&CK",
+          "reference_id": "T0894"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, guest access can be cloned or extended, so a stranger can open the door",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-14 validity window needs confidentiality yes, integrity yes, availability no",
+          "status": "engineer",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-14 validity window needs confidentiality yes, integrity yes, availability no",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-14 validity window needs confidentiality yes, integrity yes, availability no",
+          "status": "engineer_excluded",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-14 validity window must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": false,
+        "confidentiality": true
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-15",
+      "name": "nonce",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F13#1",
+          "F15#1",
+          "F16#1",
+          "F17#1"
+        ],
+        "upstream": [
+          "clarification:modelling.data_flows",
+          "clarification:modelling.flow_payloads"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F13#1, F15#1, F16#1, F17#1; a proposal for the security expert to keep or reject.",
+        "element_id": "F13",
+        "derived_from": [
+          "diagram.data_flows[F13].payload_fields[0]",
+          "diagram.data_flows[F15].payload_fields[0]",
+          "diagram.data_flows[F16].payload_fields[0]",
+          "diagram.data_flows[F17].payload_fields[0]"
+        ],
+        "element_name": "nonce",
+        "element_type": "payload",
+        "identified_by": "model_proposal"
+      },
+      "location": "lock firmware → secure element; secure element → lock firmware; mobile app → BLE stack; BLE stack → lock firmware",
+      "attributes": [
+        "I",
+        "A",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F13:1",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F13#1, F15#1, F16#1, F17#1; a proposal for the security expert to keep or reject.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/60.html",
+          "source": "CAPEC",
+          "summary": "This attack targets the reuse of valid session ID to spoof the target system in order to gain privileges.",
+          "kb_scopes": [
+            "Access Control",
+            "Authorization",
+            "Confidentiality"
+          ],
+          "rationale": "Reusing Session IDs (aka Session Replay) can be used to spoof the target system in order to gain privileges",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Reusing Session IDs (aka Session Replay)",
+          "selected_by": "model",
+          "reference_id": "CAPEC-60",
+          "validated_at": "2026-11-27T16:03:34.328194Z",
+          "retrieval_query": [
+            "tampering with nonce",
+            "replaying a nonce",
+            "nonce"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/274.html",
+          "source": "CAPEC",
+          "summary": "An attacker modifies the HTTP Verb (e.g.",
+          "kb_scopes": [],
+          "rationale": "HTTP Verb Tampering can be used to modify the HTTP Verb (e.g. GET, POST, PUT, DELETE) of a request",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "HTTP Verb Tampering",
+          "selected_by": "model",
+          "reference_id": "CAPEC-274",
+          "validated_at": "2026-11-27T16:03:34.330304Z",
+          "retrieval_query": [
+            "tampering with nonce",
+            "replaying a nonce",
+            "nonce"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Reusing Session IDs (aka Session Replay)",
+          "score": 0.787589,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-60"
+        },
+        {
+          "name": "SQL Injection through SOAP Parameter Tampering",
+          "score": 0.613158,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-110"
+        },
+        {
+          "name": "HTTP Verb Tampering",
+          "score": 0.613158,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-274"
+        },
+        {
+          "name": "Transaction or Event Tampering via Application API Manipulation",
+          "score": 0.613158,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-385"
+        },
+        {
+          "name": "Manipulation of Control",
+          "score": 0.393795,
+          "source": "ATT&CK",
+          "reference_id": "T0831"
+        },
+        {
+          "name": "Wireless Compromise",
+          "score": 0.393795,
+          "source": "ATT&CK",
+          "reference_id": "T0860"
+        },
+        {
+          "name": "Damage to Property",
+          "score": 0.393795,
+          "source": "ATT&CK",
+          "reference_id": "T0879"
+        },
+        {
+          "name": "Wireless Sniffing",
+          "score": 0.393795,
+          "source": "ATT&CK",
+          "reference_id": "T0887"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, a forged or replayed unlock command opens the door",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-15 nonce needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer_excluded",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-15 nonce needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-15 nonce needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-15 nonce must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": true,
+        "confidentiality": false
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-16",
+      "name": "MAC verification result",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F13#2",
+          "F15#2"
+        ],
+        "upstream": [
+          "clarification:modelling.data_flows",
+          "clarification:modelling.flow_payloads"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F13#2, F15#2; a proposal for the security expert to keep or reject.",
+        "element_id": "F13",
+        "derived_from": [
+          "diagram.data_flows[F13].payload_fields[1]",
+          "diagram.data_flows[F15].payload_fields[1]"
+        ],
+        "element_name": "MAC verification result",
+        "element_type": "payload",
+        "identified_by": "model_proposal"
+      },
+      "location": "lock firmware → secure element; secure element → lock firmware",
+      "attributes": [
+        "I",
+        "A",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F13:2",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F13#2, F15#2; a proposal for the security expert to keep or reject.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/612.html",
+          "source": "CAPEC",
+          "summary": "In this attack scenario, the attacker passively listens for WiFi messages and logs the associated Media Access Control (MAC) addresses.",
+          "kb_scopes": [],
+          "rationale": "WiFi MAC Address Tracking can be used to passively listen for WiFi messages and log the associated Media Access Control (MAC) addresses",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "WiFi MAC Address Tracking",
+          "selected_by": "model",
+          "reference_id": "CAPEC-612",
+          "validated_at": "2026-11-27T16:03:34.332306Z",
+          "retrieval_query": [
+            "tampering with MAC verification result",
+            "replaying a MAC verification result",
+            "MAC verification result"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/475.html",
+          "source": "CAPEC",
+          "summary": "An adversary exploits a cryptographic weakness in the signature verification algorithm implementation to generate a valid signature without knowing the key.",
+          "kb_scopes": [],
+          "rationale": "Signature Spoofing by Improper Validation can be used to generate a valid signature without knowing the key",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Signature Spoofing by Improper Validation",
+          "selected_by": "model",
+          "reference_id": "CAPEC-475",
+          "validated_at": "2026-11-27T16:03:34.335297Z",
+          "retrieval_query": [
+            "tampering with MAC verification result",
+            "replaying a MAC verification result",
+            "MAC verification result"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "WiFi MAC Address Tracking",
+          "score": 1.843593,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-612"
+        },
+        {
+          "name": "Root/Jailbreak Detection Evasion via Debugging",
+          "score": 1.537625,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-661"
+        },
+        {
+          "name": "Signature Spoofing by Improper Validation",
+          "score": 1.03187,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-475"
+        },
+        {
+          "name": "Exploitation of Thunderbolt Protection Flaws",
+          "score": 1.03187,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-665"
+        },
+        {
+          "name": "Manipulation of Control",
+          "score": 0.813799,
+          "source": "ATT&CK",
+          "reference_id": "T0831"
+        },
+        {
+          "name": "Damage to Property",
+          "score": 0.813799,
+          "source": "ATT&CK",
+          "reference_id": "T0879"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, a failed check reported as ok installs a bad image",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-16 MAC verification result needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer_excluded",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-16 MAC verification result needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-16 MAC verification result needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-16 MAC verification result must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": true,
+        "confidentiality": false
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-17",
+      "name": "MAC",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F16#2",
+          "F17#2"
+        ],
+        "upstream": [
+          "clarification:modelling.data_flows",
+          "clarification:modelling.flow_payloads"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F16#2, F17#2; a proposal for the security expert to keep or reject.",
+        "element_id": "F16",
+        "derived_from": [
+          "diagram.data_flows[F16].payload_fields[1]",
+          "diagram.data_flows[F17].payload_fields[1]"
+        ],
+        "element_name": "MAC",
+        "element_type": "payload",
+        "identified_by": "model_proposal"
+      },
+      "location": "mobile app → BLE stack; BLE stack → lock firmware",
+      "attributes": [
+        "I",
+        "A",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F16:2",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F16#2, F17#2; a proposal for the security expert to keep or reject.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/612.html",
+          "source": "CAPEC",
+          "summary": "In this attack scenario, the attacker passively listens for WiFi messages and logs the associated Media Access Control (MAC) addresses.",
+          "kb_scopes": [],
+          "rationale": "WiFi MAC Address Tracking can be used to passively listen for WiFi messages and log the associated Media Access Control (MAC) addresses",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "WiFi MAC Address Tracking",
+          "selected_by": "model",
+          "reference_id": "CAPEC-612",
+          "validated_at": "2026-11-27T16:03:34.337301Z",
+          "retrieval_query": [
+            "tampering with MAC",
+            "replaying a MAC",
+            "MAC"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/203.html",
+          "source": "CAPEC",
+          "summary": "An adversary exploits a weakness in authorization in order to modify content within a registry (e.g., Windows Registry, Mac plist, application registry).",
+          "kb_scopes": [],
+          "rationale": "Manipulate Registry Information can be used to modify content within a registry (e.g. Windows Registry, Mac plist, application registry)",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Manipulate Registry Information",
+          "selected_by": "model",
+          "reference_id": "CAPEC-203",
+          "validated_at": "2026-11-27T16:03:34.340056Z",
+          "retrieval_query": [
+            "tampering with MAC",
+            "replaying a MAC",
+            "MAC"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "WiFi MAC Address Tracking",
+          "score": 4.020124,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-612"
+        },
+        {
+          "name": "Manipulate Registry Information",
+          "score": 2.010062,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-203"
+        },
+        {
+          "name": "Signal Strength Tracking",
+          "score": 2.010062,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-619"
+        },
+        {
+          "name": "Collect Data from Registries",
+          "score": 2.010062,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-647"
+        },
+        {
+          "name": "Manipulation of Control",
+          "score": 0.542913,
+          "source": "ATT&CK",
+          "reference_id": "T0831"
+        },
+        {
+          "name": "Wireless Compromise",
+          "score": 0.542913,
+          "source": "ATT&CK",
+          "reference_id": "T0860"
+        },
+        {
+          "name": "Damage to Property",
+          "score": 0.542913,
+          "source": "ATT&CK",
+          "reference_id": "T0879"
+        },
+        {
+          "name": "Wireless Sniffing",
+          "score": 0.542913,
+          "source": "ATT&CK",
+          "reference_id": "T0887"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, a forged or replayed unlock command opens the door",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-17 MAC needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer_excluded",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-17 MAC needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-17 MAC needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-17 MAC must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": true,
+        "confidentiality": false
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-18",
+      "name": "ok-or-fail status",
+      "source": {
+        "kind": "payload",
+        "diagram": "dfd",
+        "elements": [
+          "F20#1"
+        ],
+        "upstream": [
+          "clarification:modelling.data_flows",
+          "clarification:modelling.flow_payloads"
+        ],
+        "rationale": "Proposed by the model from candidate(s) F20#1; a proposal for the security expert to keep or reject.",
+        "element_id": "F20",
+        "derived_from": [
+          "diagram.data_flows[F20].payload_fields[0]"
+        ],
+        "element_name": "ok-or-fail status",
+        "element_type": "payload",
+        "identified_by": "model_proposal"
+      },
+      "location": "bootloader → lock firmware",
+      "attributes": [
+        "I",
+        "A",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "payload:F20:1",
+      "unresolved": [],
+      "description": "",
+      "ai_rationale": "Proposed by the model from candidate(s) F20#1; a proposal for the security expert to keep or reject.",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/287.html",
+          "source": "CAPEC",
+          "summary": "An adversary uses a SYN scan to determine the status of ports on the remote target.",
+          "kb_scopes": [
+            "Access Control",
+            "Authorization",
+            "Confidentiality"
+          ],
+          "rationale": "TCP SYN Scan can be used to determine the status of ports on the remote target",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "TCP SYN Scan",
+          "selected_by": "model",
+          "reference_id": "CAPEC-287",
+          "validated_at": "2026-11-27T16:03:34.342592Z",
+          "retrieval_query": [
+            "tampering with ok-or-fail status",
+            "replaying an ok-or-fail status",
+            "ok-or-fail status"
+          ]
+        },
+        {
+          "url": "https://capec.mitre.org/data/definitions/306.html",
+          "source": "CAPEC",
+          "summary": "An adversary engages in TCP Window scanning to analyze port status and operating system type.",
+          "kb_scopes": [
+            "Access Control",
+            "Authorization",
+            "Confidentiality"
+          ],
+          "rationale": "TCP Window Scan can be used to analyze port status and operating system type",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "TCP Window Scan",
+          "selected_by": "model",
+          "reference_id": "CAPEC-306",
+          "validated_at": "2026-11-27T16:03:34.344596Z",
+          "retrieval_query": [
+            "tampering with ok-or-fail status",
+            "replaying an ok-or-fail status",
+            "ok-or-fail status"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "TCP SYN Scan",
+          "score": 0.502398,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-287"
+        },
+        {
+          "name": "TCP Window Scan",
+          "score": 0.502398,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-306"
+        },
+        {
+          "name": "UDP Scan",
+          "score": 0.502398,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-308"
+        },
+        {
+          "name": "Cellular Jamming",
+          "score": 0.502398,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-605"
+        },
+        {
+          "name": "Denial of View",
+          "score": 0.502398,
+          "source": "ATT&CK",
+          "reference_id": "T0815"
+        },
+        {
+          "name": "Manipulate I/O Image",
+          "score": 0.502398,
+          "source": "ATT&CK",
+          "reference_id": "T0835"
+        },
+        {
+          "name": "I/O Image",
+          "score": 0.502398,
+          "source": "ATT&CK",
+          "reference_id": "T0877"
+        },
+        {
+          "name": "Loss of Safety",
+          "score": 0.424871,
+          "source": "ATT&CK",
+          "reference_id": "T0880"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, a false status hides that the door is open",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-18 ok-or-fail status needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer_excluded",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-18 ok-or-fail status needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-18 ok-or-fail status needs confidentiality no, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-18 ok-or-fail status must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": true,
+        "confidentiality": false
+      },
+      "authenticity_required": true
+    },
+    {
+      "id": "AS-19",
+      "name": "device keys",
+      "source": {
+        "kind": "flow",
+        "diagram": "dfd",
+        "elements": [
+          "F14",
+          "F14#1"
+        ],
+        "upstream": [
+          "clarification:modelling.data_flows",
+          "clarification:modelling.flow_payloads"
+        ],
+        "rationale": "Named by the engineer: \"AS-3 device keys and pairing info: if it is compromised, anyone holding the device keys can sign unlock commands for this lock\".",
+        "element_id": "F14",
+        "derived_from": [
+          "diagram.data_flows[F14]",
+          "diagram.data_flows[F14].payload_fields[0]",
+          "clarification:asset.damage_scenarios"
+        ],
+        "element_name": "device keys",
+        "element_type": "flow",
+        "identified_by": "engineer"
+      },
+      "location": "secure storage → secure element",
+      "attributes": [
+        "C",
+        "I",
+        "A",
+        "Auth"
+      ],
+      "confidence": 0.95,
+      "is_message": true,
+      "source_key": "flow:F14",
+      "unresolved": [],
+      "description": "device keys secure storage → secure element device keys secure storage interface",
+      "ai_rationale": "Named by the engineer: \"AS-3 device keys and pairing info: if it is compromised, anyone holding the device keys can sign unlock commands for this lock\".",
+      "kb_citations": [
+        {
+          "url": "https://capec.mitre.org/data/definitions/668.html",
+          "source": "CAPEC",
+          "summary": "An adversary can exploit a flaw in Bluetooth key negotiation allowing them to decrypt information sent between two devices communicating via Bluetooth.",
+          "kb_scopes": [
+            "Access Control",
+            "Authorization",
+            "Confidentiality",
+            "Integrity"
+          ],
+          "rationale": "exploits a flaw in Bluetooth key negotiation",
+          "validated": true,
+          "entry_kind": "attack-pattern",
+          "kb_version": "3.9",
+          "description": "Key Negotiation of Bluetooth Attack (KNOB)",
+          "selected_by": "model",
+          "reference_id": "CAPEC-668",
+          "validated_at": "2026-11-27T16:03:34.346578Z",
+          "retrieval_query": [
+            "device keys",
+            "secure storage interface"
+          ]
+        },
+        {
+          "url": "https://attack.mitre.org/techniques/T0892",
+          "source": "ATT&CK",
+          "summary": "Adversaries may modify software and device credentials to prevent operator and responder access.",
+          "kb_scopes": [],
+          "rationale": "modifies device credentials",
+          "validated": true,
+          "entry_kind": "technique",
+          "kb_version": "19.2",
+          "description": "Change Credential",
+          "selected_by": "model",
+          "reference_id": "T0892",
+          "validated_at": "2026-11-27T16:03:34.349586Z",
+          "retrieval_query": [
+            "device keys",
+            "secure storage interface"
+          ]
+        }
+      ],
+      "needs_review": true,
+      "kb_candidates": [
+        {
+          "name": "Key Negotiation of Bluetooth Attack (KNOB)",
+          "score": 1.611478,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-668"
+        },
+        {
+          "name": "Mobile Device Fault Injection",
+          "score": 1.388522,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-625"
+        },
+        {
+          "name": "Bypassing Physical Locks",
+          "score": 1.238695,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-391"
+        },
+        {
+          "name": "Lock Bumping",
+          "score": 1.238695,
+          "source": "CAPEC",
+          "reference_id": "CAPEC-392"
+        },
+        {
+          "name": "Change Credential",
+          "score": 1.346649,
+          "source": "ATT&CK",
+          "reference_id": "T0892"
+        }
+      ],
+      "damage_scenarios": [
+        {
+          "scenario": "if it is compromised, anyone holding the device keys can sign unlock commands for this lock",
+          "severity": null,
+          "derived_from": [
+            "clarification:asset.damage_scenarios"
+          ],
+          "impact_categories": [],
+          "violated_attribute": null
+        }
+      ],
+      "attribute_evidence": [
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-19 device keys needs confidentiality yes, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "C"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-19 device keys needs confidentiality yes, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "I"
+        },
+        {
+          "basis": [
+            "clarification:asset.security_attributes"
+          ],
+          "level": null,
+          "quote": "AS-19 device keys needs confidentiality yes, integrity yes, availability yes",
+          "status": "engineer",
+          "attribute": "A"
+        },
+        {
+          "basis": [
+            "clarification:asset.authenticity"
+          ],
+          "level": null,
+          "quote": "AS-19 device keys must be authentic, yes",
+          "status": "engineer",
+          "attribute": "Auth"
+        }
+      ],
+      "rejected_citations": [],
+      "security_attributes": {
+        "integrity": true,
+        "authenticity": true,
+        "availability": true,
+        "confidentiality": true
+      },
+      "authenticity_required": true
+    }
+  ],
+  "version": 1,
+  "excluded": [
+    {
+      "name": "signed package",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F1",
+      "derived_from": [
+        "diagram.data_flows[F1]"
+      ]
+    },
+    {
+      "name": "the cloud sends it to the lock over the OTA channel",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F2",
+      "derived_from": [
+        "diagram.data_flows[F2]"
+      ]
+    },
+    {
+      "name": "Wi-Fi",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F4",
+      "derived_from": [
+        "diagram.data_flows[F4]"
+      ]
+    },
+    {
+      "name": "OTA channel",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F5",
+      "derived_from": [
+        "diagram.data_flows[F5]"
+      ]
+    },
+    {
+      "name": "Physical key override",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F6",
+      "derived_from": [
+        "diagram.data_flows[F6]"
+      ]
+    },
+    {
+      "name": "sends it to the lock over the OTA channel",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F7",
+      "derived_from": [
+        "diagram.data_flows[F7]"
+      ]
+    },
+    {
+      "name": "result is reported back to the cloud and logged",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F8",
+      "derived_from": [
+        "diagram.data_flows[F8]"
+      ]
+    },
+    {
+      "name": "result is reported back to the cloud and logged",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F9",
+      "derived_from": [
+        "diagram.data_flows[F9]"
+      ]
+    },
+    {
+      "name": "e-key record",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F10",
+      "derived_from": [
+        "diagram.data_flows[F10]"
+      ]
+    },
+    {
+      "name": "permission record",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F11",
+      "derived_from": [
+        "diagram.data_flows[F11]"
+      ]
+    },
+    {
+      "name": "audit event",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F12",
+      "derived_from": [
+        "diagram.data_flows[F12]"
+      ]
+    },
+    {
+      "name": "crypto request",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F13",
+      "derived_from": [
+        "diagram.data_flows[F13]"
+      ]
+    },
+    {
+      "name": "verification result",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F15",
+      "derived_from": [
+        "diagram.data_flows[F15]"
+      ]
+    },
+    {
+      "name": "BLE unlock",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F16",
+      "derived_from": [
+        "diagram.data_flows[F16]"
+      ]
+    },
+    {
+      "name": "BLE unlock",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F17",
+      "derived_from": [
+        "diagram.data_flows[F17]"
+      ]
+    },
+    {
+      "name": "status update",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F18",
+      "derived_from": [
+        "diagram.data_flows[F18]"
+      ]
+    },
+    {
+      "name": "status update",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F19",
+      "derived_from": [
+        "diagram.data_flows[F19]"
+      ]
+    },
+    {
+      "name": "verification result",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "F20",
+      "derived_from": [
+        "diagram.data_flows[F20]"
+      ]
+    },
+    {
+      "name": "OTA service",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "E1",
+      "derived_from": [
+        "diagram.entities[E1]"
+      ]
+    },
+    {
+      "name": "lock",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "E2",
+      "derived_from": [
+        "diagram.entities[E2]"
+      ]
+    },
+    {
+      "name": "cloud",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "P1",
+      "derived_from": [
+        "diagram.entities[P1]"
+      ]
+    },
+    {
+      "name": "lock firmware",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "P2",
+      "derived_from": [
+        "diagram.entities[P2]"
+      ]
+    },
+    {
+      "name": "bootloader",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "P3",
+      "derived_from": [
+        "diagram.entities[P3]"
+      ]
+    },
+    {
+      "name": "secure element",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "P4",
+      "derived_from": [
+        "diagram.entities[P4]"
+      ]
+    },
+    {
+      "name": "BLE stack",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "P5",
+      "derived_from": [
+        "diagram.entities[P5]"
+      ]
+    },
+    {
+      "name": "Wi-Fi stack",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "P6",
+      "derived_from": [
+        "diagram.entities[P6]"
+      ]
+    },
+    {
+      "name": "mobile app",
+      "reason": "Not identified as an asset: the approved model states no security evidence for it, the model did not propose it and no engineer named it.",
+      "element": "P7",
+      "derived_from": [
+        "diagram.entities[P7]"
+      ]
+    }
+  ],
+  "confidence": 0.95,
+  "created_at": "2026-11-27T16:03:34.471010Z",
+  "diagram_id": "DS-03",
+  "session_id": "4a3ef5b1-43f2-4815-b3bc-f62791c8f695",
+  "usecase_id": "UC-03",
+  "approved_at": null,
+  "approved_by": null,
+  "kb_releases": [
+    {
+      "family": "ATT&CK",
+      "version": "19.2",
+      "release_id": "ATT&CK@19.2"
+    },
+    {
+      "family": "CAPEC",
+      "version": "3.9",
+      "release_id": "CAPEC@3.9"
+    }
+  ],
+  "ai_rationale": "Derived from the approved system model DS-03 v1 only; no asset, attribute, damage scenario or citation was kept without a stated source. 19 asset(s): 3 approved model, 4 engineer, 12 model proposal. 19 of 19 asset(s) carry a citation validated against the local knowledge base (ATT&CK 19.2, CAPEC 3.9). Supplied by engineer clarification: authenticity, damage_scenarios, security_attributes.",
+  "needs_review": true,
+  "open_questions": [],
+  "approval_status": "pending",
+  "diagram_version": 1,
+  "parent_version_id": null
+}

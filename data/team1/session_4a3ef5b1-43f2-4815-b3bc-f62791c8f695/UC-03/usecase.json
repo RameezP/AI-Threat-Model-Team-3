@@ -1,0 +1,58 @@
+{
+  "id": "UC-03",
+  "actor": "OTA service",
+  "title": "OTA firmware update by OTA service",
+  "version": 1,
+  "main_flow": [
+    {
+      "actor": "OTA service",
+      "action": "the OTA service publishes a signed package",
+      "step_number": 1
+    },
+    {
+      "actor": "cloud",
+      "action": "the cloud sends it to the lock over the OTA channel",
+      "step_number": 2
+    },
+    {
+      "actor": "lock firmware",
+      "action": "the lock firmware hands the image to the bootloader",
+      "step_number": 3
+    },
+    {
+      "actor": "bootloader",
+      "action": "the bootloader checks the signature and the anti-rollback version and installs it",
+      "step_number": 4
+    },
+    {
+      "actor": "bootloader",
+      "action": "the result is reported back to the cloud and logged",
+      "step_number": 5
+    }
+  ],
+  "confidence": 0.95,
+  "created_at": "2026-11-27T15:58:41.876688Z",
+  "session_id": "4a3ef5b1-43f2-4815-b3bc-f62791c8f695",
+  "approved_at": null,
+  "approved_by": null,
+  "ai_rationale": "Extracted 5 of 6 required usecase fields from the original description. 1 additional field was provided through engineer clarification: preconditions.",
+  "needs_review": true,
+  "preconditions": [
+    "The lock is online",
+    "The lock is on mains or has sufficient battery",
+    "The package is signed by us"
+  ],
+  "open_questions": [],
+  "postconditions": [
+    "The lock is running the new version",
+    "The update is recorded",
+    "The lock is back in its Locked state"
+  ],
+  "alternate_flows": [
+    "If the signature or the anti-rollback check fails the bootloader refuses the image, the lock goes to Faulted, and the failure is logged and alerted"
+  ],
+  "approval_status": "pending",
+  "parent_version_id": null,
+  "item_definition_id": "ITEM-01",
+  "item_definition_version": 1
+}

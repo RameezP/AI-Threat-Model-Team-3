@@ -1,0 +1,369 @@
+{
+  "session_id": "4a3ef5b1-43f2-4815-b3bc-f62791c8f695",
+  "project_id": "CSDL-100",
+  "usecase_id": "UC-02",
+  "_source": "Team 2 (TRC engine)",
+  "risk_version": 10,
+  "mappings": [
+    {
+      "threat_id": "T1",
+      "required_resistance": "Resistant to Moderate attackers",
+      "jil_attack_potential": "High",
+      "sesip_level": "SESIP 4",
+      "cc_eal": "EAL4+",
+      "assurance_component": "AVA_VAN.4",
+      "attacker_class": "Moderate",
+      "rule_id": "CR-2+CR-4",
+      "overridden": false,
+      "override_reason": null,
+      "asset_criticality": "High",
+      "justification": "Risk Medium (computed) with attack feasibility Low and asset criticality High maps by rule CR-2+CR-4 to attacker class Moderate. Class Moderate requires: Resistant to Moderate attackers; JIL attack potential High; assurance component AVA_VAN.4; SESIP 4; EAL4+.",
+      "citations": [
+        {
+          "standard": "Common Criteria",
+          "doc": "CEM:2022 R1",
+          "locator": "p. 464.1",
+          "supports": "Table B.3: attack potential and the AVA_VAN component that resists it"
+        },
+        {
+          "standard": "JIL",
+          "doc": "JIL Application of Attack Potential to Smartcards v3.2.1",
+          "locator": "p. 30.2",
+          "supports": "Table 14: rating of vulnerabilities and TOE resistance"
+        },
+        {
+          "standard": "SESIP",
+          "doc": "GlobalPlatform SESIP Methodology v1.2 (GP_FST_070)",
+          "locator": "Table B-2, p. 77",
+          "supports": "SESIP level and the AVA_VAN component that it requires and the attack potential it resists"
+        }
+      ],
+      "rules_version": "v2",
+      "confirmed_by": "Demo Reviewer"
+    },
+    {
+      "threat_id": "T2",
+      "required_resistance": "Resistant to Moderate attackers",
+      "jil_attack_potential": "High",
+      "sesip_level": "SESIP 4",
+      "cc_eal": "EAL4+",
+      "assurance_component": "AVA_VAN.4",
+      "attacker_class": "Moderate",
+      "rule_id": "CR-1",
+      "overridden": false,
+      "override_reason": null,
+      "asset_criticality": "High",
+      "justification": "Risk High (computed) with attack feasibility High and asset criticality High maps by rule CR-1 to attacker class Moderate. Class Moderate requires: Resistant to Moderate attackers; JIL attack potential High; assurance component AVA_VAN.4; SESIP 4; EAL4+.",
+      "citations": [
+        {
+          "standard": "Common Criteria",
+          "doc": "CEM:2022 R1",
+          "locator": "p. 464.1",
+          "supports": "Table B.3: attack potential and the AVA_VAN component that resists it"
+        },
+        {
+          "standard": "JIL",
+          "doc": "JIL Application of Attack Potential to Smartcards v3.2.1",
+          "locator": "p. 30.2",
+          "supports": "Table 14: rating of vulnerabilities and TOE resistance"
+        },
+        {
+          "standard": "SESIP",
+          "doc": "GlobalPlatform SESIP Methodology v1.2 (GP_FST_070)",
+          "locator": "Table B-2, p. 77",
+          "supports": "SESIP level and the AVA_VAN component that it requires and the attack potential it resists"
+        }
+      ],
+      "rules_version": "v2",
+      "confirmed_by": "Demo Reviewer"
+    },
+    {
+      "threat_id": "T3",
+      "required_resistance": "Resistant to Moderate attackers",
+      "jil_attack_potential": "High",
+      "sesip_level": "SESIP 4",
+      "cc_eal": "EAL4+",
+      "assurance_component": "AVA_VAN.4",
+      "attacker_class": "Moderate",
+      "rule_id": "CR-1",
+      "overridden": false,
+      "override_reason": null,
+      "asset_criticality": "High",
+      "justification": "Risk High (computed) with attack feasibility High and asset criticality High maps by rule CR-1 to attacker class Moderate. Class Moderate requires: Resistant to Moderate attackers; JIL attack potential High; assurance component AVA_VAN.4; SESIP 4; EAL4+.",
+      "citations": [
+        {
+          "standard": "Common Criteria",
+          "doc": "CEM:2022 R1",
+          "locator": "p. 464.1",
+          "supports": "Table B.3: attack potential and the AVA_VAN component that resists it"
+        },
+        {
+          "standard": "JIL",
+          "doc": "JIL Application of Attack Potential to Smartcards v3.2.1",
+          "locator": "p. 30.2",
+          "supports": "Table 14: rating of vulnerabilities and TOE resistance"
+        },
+        {
+          "standard": "SESIP",
+          "doc": "GlobalPlatform SESIP Methodology v1.2 (GP_FST_070)",
+          "locator": "Table B-2, p. 77",
+          "supports": "SESIP level and the AVA_VAN component that it requires and the attack potential it resists"
+        }
+      ],
+      "rules_version": "v2",
+      "confirmed_by": "Demo Reviewer"
+    },
+    {
+      "threat_id": "T4",
+      "required_resistance": "Resistant to Moderate attackers",
+      "jil_attack_potential": "High",
+      "sesip_level": "SESIP 4",
+      "cc_eal": "EAL4+",
+      "assurance_component": "AVA_VAN.4",
+      "attacker_class": "Moderate",
+      "rule_id": "CR-2+CR-4",
+      "overridden": false,
+      "override_reason": null,
+      "asset_criticality": "High",
+      "justification": "Risk Medium (computed) with attack feasibility Low and asset criticality High maps by rule CR-2+CR-4 to attacker class Moderate. Class Moderate requires: Resistant to Moderate attackers; JIL attack potential High; assurance component AVA_VAN.4; SESIP 4; EAL4+.",
+      "citations": [
+        {
+          "standard": "Common Criteria",
+          "doc": "CEM:2022 R1",
+          "locator": "p. 464.1",
+          "supports": "Table B.3: attack potential and the AVA_VAN component that resists it"
+        },
+        {
+          "standard": "JIL",
+          "doc": "JIL Application of Attack Potential to Smartcards v3.2.1",
+          "locator": "p. 30.2",
+          "supports": "Table 14: rating of vulnerabilities and TOE resistance"
+        },
+        {
+          "standard": "SESIP",
+          "doc": "GlobalPlatform SESIP Methodology v1.2 (GP_FST_070)",
+          "locator": "Table B-2, p. 77",
+          "supports": "SESIP level and the AVA_VAN component that it requires and the attack potential it resists"
+        }
+      ],
+      "rules_version": "v2",
+      "confirmed_by": "Demo Reviewer"
+    },
+    {
+      "threat_id": "T5",
+      "required_resistance": "Resistant to Moderate attackers",
+      "jil_attack_potential": "High",
+      "sesip_level": "SESIP 4",
+      "cc_eal": "EAL4+",
+      "assurance_component": "AVA_VAN.4",
+      "attacker_class": "Moderate",
+      "rule_id": "CR-2+CR-4",
+      "overridden": false,
+      "override_reason": null,
+      "asset_criticality": "High",
+      "justification": "Risk Medium (computed) with attack feasibility Low and asset criticality High maps by rule CR-2+CR-4 to attacker class Moderate. Class Moderate requires: Resistant to Moderate attackers; JIL attack potential High; assurance component AVA_VAN.4; SESIP 4; EAL4+.",
+      "citations": [
+        {
+          "standard": "Common Criteria",
+          "doc": "CEM:2022 R1",
+          "locator": "p. 464.1",
+          "supports": "Table B.3: attack potential and the AVA_VAN component that resists it"
+        },
+        {
+          "standard": "JIL",
+          "doc": "JIL Application of Attack Potential to Smartcards v3.2.1",
+          "locator": "p. 30.2",
+          "supports": "Table 14: rating of vulnerabilities and TOE resistance"
+        },
+        {
+          "standard": "SESIP",
+          "doc": "GlobalPlatform SESIP Methodology v1.2 (GP_FST_070)",
+          "locator": "Table B-2, p. 77",
+          "supports": "SESIP level and the AVA_VAN component that it requires and the attack potential it resists"
+        }
+      ],
+      "rules_version": "v2",
+      "confirmed_by": "Demo Reviewer"
+    },
+    {
+      "threat_id": "T6",
+      "required_resistance": "Resistant to Moderate attackers",
+      "jil_attack_potential": "High",
+      "sesip_level": "SESIP 4",
+      "cc_eal": "EAL4+",
+      "assurance_component": "AVA_VAN.4",
+      "attacker_class": "Moderate",
+      "rule_id": "CR-2+CR-4",
+      "overridden": false,
+      "override_reason": null,
+      "asset_criticality": "High",
+      "justification": "Risk Medium (computed) with attack feasibility Low and asset criticality High maps by rule CR-2+CR-4 to attacker class Moderate. Class Moderate requires: Resistant to Moderate attackers; JIL attack potential High; assurance component AVA_VAN.4; SESIP 4; EAL4+.",
+      "citations": [
+        {
+          "standard": "Common Criteria",
+          "doc": "CEM:2022 R1",
+          "locator": "p. 464.1",
+          "supports": "Table B.3: attack potential and the AVA_VAN component that resists it"
+        },
+        {
+          "standard": "JIL",
+          "doc": "JIL Application of Attack Potential to Smartcards v3.2.1",
+          "locator": "p. 30.2",
+          "supports": "Table 14: rating of vulnerabilities and TOE resistance"
+        },
+        {
+          "standard": "SESIP",
+          "doc": "GlobalPlatform SESIP Methodology v1.2 (GP_FST_070)",
+          "locator": "Table B-2, p. 77",
+          "supports": "SESIP level and the AVA_VAN component that it requires and the attack potential it resists"
+        }
+      ],
+      "rules_version": "v2",
+      "confirmed_by": "Demo Reviewer"
+    },
+    {
+      "threat_id": "T7",
+      "required_resistance": "Resistant to Moderate attackers",
+      "jil_attack_potential": "High",
+      "sesip_level": "SESIP 4",
+      "cc_eal": "EAL4+",
+      "assurance_component": "AVA_VAN.4",
+      "attacker_class": "Moderate",
+      "rule_id": "CR-1",
+      "overridden": false,
+      "override_reason": null,
+      "asset_criticality": "High",
+      "justification": "Risk High (computed) with attack feasibility Medium and asset criticality High maps by rule CR-1 to attacker class Moderate. Class Moderate requires: Resistant to Moderate attackers; JIL attack potential High; assurance component AVA_VAN.4; SESIP 4; EAL4+.",
+      "citations": [
+        {
+          "standard": "Common Criteria",
+          "doc": "CEM:2022 R1",
+          "locator": "p. 464.1",
+          "supports": "Table B.3: attack potential and the AVA_VAN component that resists it"
+        },
+        {
+          "standard": "JIL",
+          "doc": "JIL Application of Attack Potential to Smartcards v3.2.1",
+          "locator": "p. 30.2",
+          "supports": "Table 14: rating of vulnerabilities and TOE resistance"
+        },
+        {
+          "standard": "SESIP",
+          "doc": "GlobalPlatform SESIP Methodology v1.2 (GP_FST_070)",
+          "locator": "Table B-2, p. 77",
+          "supports": "SESIP level and the AVA_VAN component that it requires and the attack potential it resists"
+        }
+      ],
+      "rules_version": "v2",
+      "confirmed_by": "Demo Reviewer"
+    },
+    {
+      "threat_id": "T8",
+      "required_resistance": "Resistant to Moderate attackers",
+      "jil_attack_potential": "High",
+      "sesip_level": "SESIP 4",
+      "cc_eal": "EAL4+",
+      "assurance_component": "AVA_VAN.4",
+      "attacker_class": "Moderate",
+      "rule_id": "CR-1",
+      "overridden": false,
+      "override_reason": null,
+      "asset_criticality": "High",
+      "justification": "Risk High (computed) with attack feasibility High and asset criticality High maps by rule CR-1 to attacker class Moderate. Class Moderate requires: Resistant to Moderate attackers; JIL attack potential High; assurance component AVA_VAN.4; SESIP 4; EAL4+.",
+      "citations": [
+        {
+          "standard": "Common Criteria",
+          "doc": "CEM:2022 R1",
+          "locator": "p. 464.1",
+          "supports": "Table B.3: attack potential and the AVA_VAN component that resists it"
+        },
+        {
+          "standard": "JIL",
+          "doc": "JIL Application of Attack Potential to Smartcards v3.2.1",
+          "locator": "p. 30.2",
+          "supports": "Table 14: rating of vulnerabilities and TOE resistance"
+        },
+        {
+          "standard": "SESIP",
+          "doc": "GlobalPlatform SESIP Methodology v1.2 (GP_FST_070)",
+          "locator": "Table B-2, p. 77",
+          "supports": "SESIP level and the AVA_VAN component that it requires and the attack potential it resists"
+        }
+      ],
+      "rules_version": "v2",
+      "confirmed_by": "Demo Reviewer"
+    },
+    {
+      "threat_id": "T9",
+      "required_resistance": "Resistant to Moderate attackers",
+      "jil_attack_potential": "High",
+      "sesip_level": "SESIP 4",
+      "cc_eal": "EAL4+",
+      "assurance_component": "AVA_VAN.4",
+      "attacker_class": "Moderate",
+      "rule_id": "CR-1",
+      "overridden": false,
+      "override_reason": null,
+      "asset_criticality": "High",
+      "justification": "Risk High (computed) with attack feasibility Medium and asset criticality High maps by rule CR-1 to attacker class Moderate. Class Moderate requires: Resistant to Moderate attackers; JIL attack potential High; assurance component AVA_VAN.4; SESIP 4; EAL4+.",
+      "citations": [
+        {
+          "standard": "Common Criteria",
+          "doc": "CEM:2022 R1",
+          "locator": "p. 464.1",
+          "supports": "Table B.3: attack potential and the AVA_VAN component that resists it"
+        },
+        {
+          "standard": "JIL",
+          "doc": "JIL Application of Attack Potential to Smartcards v3.2.1",
+          "locator": "p. 30.2",
+          "supports": "Table 14: rating of vulnerabilities and TOE resistance"
+        },
+        {
+          "standard": "SESIP",
+          "doc": "GlobalPlatform SESIP Methodology v1.2 (GP_FST_070)",
+          "locator": "Table B-2, p. 77",
+          "supports": "SESIP level and the AVA_VAN component that it requires and the attack potential it resists"
+        }
+      ],
+      "rules_version": "v2",
+      "confirmed_by": "Demo Reviewer"
+    },
+    {
+      "threat_id": "T10",
+      "required_resistance": "Resistant to Moderate attackers",
+      "jil_attack_potential": "High",
+      "sesip_level": "SESIP 4",
+      "cc_eal": "EAL4+",
+      "assurance_component": "AVA_VAN.4",
+      "attacker_class": "Moderate",
+      "rule_id": "CR-2+CR-4",
+      "overridden": false,
+      "override_reason": null,
+      "asset_criticality": "High",
+      "justification": "Risk Medium (computed) with attack feasibility Low and asset criticality High maps by rule CR-2+CR-4 to attacker class Moderate. Class Moderate requires: Resistant to Moderate attackers; JIL attack potential High; assurance component AVA_VAN.4; SESIP 4; EAL4+.",
+      "citations": [
+        {
+          "standard": "Common Criteria",
+          "doc": "CEM:2022 R1",
+          "locator": "p. 464.1",
+          "supports": "Table B.3: attack potential and the AVA_VAN component that resists it"
+        },
+        {
+          "standard": "JIL",
+          "doc": "JIL Application of Attack Potential to Smartcards v3.2.1",
+          "locator": "p. 30.2",
+          "supports": "Table 14: rating of vulnerabilities and TOE resistance"
+        },
+        {
+          "standard": "SESIP",
+          "doc": "GlobalPlatform SESIP Methodology v1.2 (GP_FST_070)",
+          "locator": "Table B-2, p. 77",
+          "supports": "SESIP level and the AVA_VAN component that it requires and the attack potential it resists"
+        }
+      ],
+      "rules_version": "v2",
+      "confirmed_by": "Demo Reviewer"
+    }
+  ]
+}

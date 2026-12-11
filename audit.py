@@ -33,6 +33,7 @@ from typing import Optional
 TEAM3 = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(TEAM3))
 
+from loader.build import resolve_paths  # noqa: E402
 from loader.chains import team2_export_membership, verify_team1, verify_team2  # noqa: E402
 from loader.team2_format import load_state_audit_log  # noqa: E402
 from review import DecisionLog, ReviewError  # noqa: E402
@@ -101,6 +102,7 @@ def team1(in_dir: pathlib.Path, uc: str, session_id: str, show: bool, verbose: b
 
 
 def team2(in_dir: pathlib.Path, cfg: dict, show: bool) -> bool:
+    """`cfg` has its paths already resolved (loader.build.resolve_paths)."""
     doc = json.loads((in_dir / "audit_team2.json").read_text(encoding="utf-8-sig"))
     state = pathlib.Path(cfg["team2"]["state_file"])
     print("\n=== TEAM 2 audit log (Team 2's TRC engine) ===")
@@ -222,7 +224,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--reviews", default=None)
     args = ap.parse_args(argv)
     cfg_path = pathlib.Path(args.config)
-    cfg = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
+    cfg = resolve_paths(json.loads(cfg_path.read_text(encoding="utf-8-sig")), cfg_path.resolve().parent)
     if args.usecase not in cfg["usecases"]:
         print(f"AUDIT ERROR: {args.usecase} is not one of {cfg['usecases']}", file=sys.stderr)
         return 2
