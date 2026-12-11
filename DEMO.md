@@ -7,7 +7,7 @@ Everything runs in PowerShell from the `team3` folder. Allow about 15 minutes in
 
 ```powershell
 ollama list                                   # llama3.1:8b must be listed; if Ollama is not running, start it
-cd E:\Infineon\extracted\ai-threat-modelling-main\team3
+cd AI-Threat-Model-Team-3                     # the cloned folder (on Rameez's machine: ...\team3)
 ```
 
 ## 1. The AI drafts (about 4 minutes)
@@ -116,7 +116,7 @@ Move-Item "$log.bak" $log -Force                   # put the real log back
 .venv\Scripts\python -m pytest tests -q
 ```
 
-`122 passed` in about 4 s, offline. The tests pin code-only mode and replay scripted model answers, so they
+`124 passed` in about 5 s, offline. The tests pin code-only mode and replay scripted model answers, so they
 check our rules, not Llama's mood. What they prove:
 
 | File | Tests | Proves |
@@ -126,8 +126,8 @@ check our rules, not Llama's mood. What they prove:
 | `tests/agents/test_trace_audit_agent.py` | 25 | every link asset → threat → risk → compliance → requirement, every kind of orphan, stale versions, a tampered audit entry is caught, the two teams' chains stay separate, the AI summary is refused when it invents numbers/ids, uses an id range, or claims sign-off |
 | `tests/agents/test_consistency_agent.py` | 24 | each of the 11 checks finds what it should on real and edge-case data (from Team 2), change impact on Team 2's real before/after pair, AI findings need word-for-word quotes |
 | `tests/test_review.py` | 8 | every review choice, quit and resume, no sign-off while requirements are undecided, a tampered decision log is refused, changed outputs are refused |
-| `tests/test_audit.py` | 8 | the audit view verifies all four trails, and shows BROKEN after a Team 1 entry, a review decision or an agent output is changed |
-| `tests/test_run_all.py` | 7 | the full run writes every file, no stale files, clear errors (unknown use case, missing inputs, Ollama down, wrong model) |
+| `tests/test_audit.py` | 9 | the audit view verifies all four trails, and shows BROKEN after a Team 1 entry, a review decision or an agent output is changed |
+| `tests/test_run_all.py` | 8 | the full run writes every file, no stale files, clear errors (unknown use case, missing inputs, Ollama down, wrong model) |
 | `tests/test_contract_on_inputs.py` + `tests/kit/` | 6 | Team 1's contract checker passes on our real inputs and on the kit's sample data |
 
 ## 4. It fits Team 1's contract

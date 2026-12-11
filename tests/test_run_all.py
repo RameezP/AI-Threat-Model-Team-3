@@ -100,3 +100,13 @@ def test_entry_points_default_to_team1_model_settings():
                           "print(b.OLLAMA_MODEL, b.LLM_TIMEOUT_SECONDS)"],
                          cwd=TEAM3, env=env, capture_output=True, text=True, check=True).stdout.split()
     assert out == ["llama3.1:8b", "300.0"]
+
+
+def test_relative_source_paths_resolve_against_sources_json(tmp_path):
+    """A fresh clone run from any folder: data/ paths are relative to sources.json, not the current folder."""
+    from loader.build import resolve_paths
+    cfg = json.loads((TEAM3 / "sources.json").read_text(encoding="utf-8"))
+    got = resolve_paths(cfg, TEAM3)
+    for path in (got["team1"]["session_dir"], got["team2"]["export_root"], got["team2"]["state_file"]):
+        assert pathlib.Path(path).is_absolute() and pathlib.Path(path).exists()
+    assert cfg["team2"]["state_file"] == "data/team2/SCRS_demo.json"           # the file itself stays relative

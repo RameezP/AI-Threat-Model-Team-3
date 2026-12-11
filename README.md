@@ -15,7 +15,22 @@ modified; Team 1 and Team 2 data are only read.
 | 4 | `run_all.py` → `output/smart_door_lock/UC-0x/` + summaries | done |
 | 5 | AI as the default (Llama drafts, code checks, human approves) | done — contract PASSED in AI mode |
 | 6 | `review.py`: human approval in the terminal | done |
-| 7 | `audit.py`: all four audit trails in the terminal, re-verified live | done — 122 tests pass. **Demo walkthrough: [DEMO.md](DEMO.md)** |
+| 7 | `audit.py`: all four audit trails in the terminal, re-verified live | done — 124 tests pass. **Demo walkthrough: [DEMO.md](DEMO.md)** |
+
+## Fresh clone (teammates)
+
+The input data is in the repo (`data/`: unchanged copies of Team 1's approved
+export and Team 2's export + state file), and `sources.json` points to it with
+paths relative to itself. So, after cloning:
+
+```powershell
+cd AI-Threat-Model-Team-3
+py -3.11 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+ollama pull llama3.1:8b
+.venv\Scripts\python run_all.py --no-llm     # 5 s check without the AI
+.venv\Scripts\python run_all.py              # the real run, AI drafts (~4 min)
+```
 
 ## Setup (Windows, Python 3.11)
 
@@ -59,7 +74,7 @@ Needs Ollama running with `llama3.1:8b` (`ollama list` shows it).
 .venv\Scripts\python run_all.py            # AI: load inputs, run the 3 agents for UC-01..03 (~4 min, 36 model calls)
 .venv\Scripts\python review.py UC-01 --reviewer "Your Name"   # the human approves, in the terminal
 .venv\Scripts\python audit.py UC-01        # the audit: Team 1, Team 2, our agents, our human review - re-verified now
-.venv\Scripts\python -m pytest tests       # 122 tests, offline, no database (~4 s)
+.venv\Scripts\python -m pytest tests       # 124 tests, offline, no database (~4 s)
 .venv\Scripts\python check_inputs.py       # Team 1's contract checker, AI mode (~4 min; TEAM3_USE_LLM=0 for ~5 s)
 .venv\Scripts\python tools\untouched.py compare evidence\repo_before.sha256   # proof: nothing outside team3/ changed
 ```
@@ -268,6 +283,7 @@ team3/
   input/             written by the loader (generated, git-ignored)
   output/            written by run_all.py / check_inputs.py (generated, git-ignored)
   reviews/           written by review.py (git-ignored: holds reviewer names)
-  sources.json       where the inputs come from
+  data/              Team 1 and Team 2 inputs (unchanged copies), used by sources.json
+  sources.json       where the inputs come from (paths relative to this file)
   NOTES_FOR_TEAM1_TEAM2.md
 ```

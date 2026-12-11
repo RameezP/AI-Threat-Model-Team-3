@@ -101,7 +101,7 @@ def team1(in_dir: pathlib.Path, uc: str, session_id: str, show: bool, verbose: b
     return res.ok
 
 
-def team2(in_dir: pathlib.Path, cfg: dict, show: bool) -> bool:
+def team2(in_dir: pathlib.Path, cfg: dict, show: bool) -> Optional[bool]:
     """`cfg` has its paths already resolved (loader.build.resolve_paths)."""
     doc = json.loads((in_dir / "audit_team2.json").read_text(encoding="utf-8-sig"))
     state = pathlib.Path(cfg["team2"]["state_file"])
@@ -128,7 +128,7 @@ def team2(in_dir: pathlib.Path, cfg: dict, show: bool) -> bool:
     for e in shown:
         print(_row(e.get("seq"), _short(e.get("created_at")), e.get("event_type"), e.get("actor"),
                    e.get("artefact_type") or "", _detail(e)))
-    return bool(ok)
+    return ok   # None when the state file is not there: shown as not checked, not as broken
 
 
 def agents(out_root: pathlib.Path, uc: str, show: bool) -> bool:

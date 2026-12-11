@@ -21,7 +21,8 @@ needs_input = pytest.mark.skipif(not INPUT.is_dir(), reason="run `python -m load
 def world(tmp_path):
     """A private copy of the loaded inputs, one code-only run and a short review."""
     shutil.copytree(INPUT / "UC-01", tmp_path / "input" / "UC-01")
-    cfg = json.loads((TEAM3 / "sources.json").read_text(encoding="utf-8")) | {"output_root": "input"}
+    from loader.build import resolve_paths
+    cfg = resolve_paths(json.loads((TEAM3 / "sources.json").read_text(encoding="utf-8")), TEAM3) | {"output_root": "input"}
     (tmp_path / "sources.json").write_text(json.dumps(cfg), encoding="utf-8")
     out, rev = tmp_path / "out", tmp_path / "reviews"
     assert run_all.main(["UC-01", "--config", str(tmp_path / "sources.json"), "--no-load", "--no-llm",
@@ -98,3 +99,13 @@ def test_unreadable_log_is_broken_not_a_crash(world, capsys):
     p.write_text("{ not json", encoding="utf-8")
     assert audit.main(world["args"] + ["--review"]) == 1
     assert "not readable JSON" in capsys.readouterr().out
+
+
+@needs_input
+def test_missing_team2_state_is_not_checked_not_broken(world, capsys, tmp_path):
+    cfg_path = pathlib.Path(world["args"][2])
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    cfg["team2"]["state_file"] = str(tmp_path / "nowhere.json")
+    cfg_path.write_text(json.dumps(cfg), encoding="utf-8")
+    assert audit.main(world["args"] + ["--team2"]) == 0
+    assert "state file not found" in capsys.readouterr().out
