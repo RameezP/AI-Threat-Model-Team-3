@@ -1,0 +1,309 @@
+{
+  "session_id": null,
+  "project_id": "CSDL-100",
+  "usecase_id": "UC-01",
+  "_source": "Team 2 (TRC engine)",
+  "asset_version": 1,
+  "threats": [
+    {
+      "id": "T1",
+      "scenario": "eavesdrop on log content",
+      "asset_ids": [
+        "AS-2"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "audit log",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1654"
+        }
+      ],
+      "team2_tid": "THR-PATH-A8F8A45B-001",
+      "confidence": 0.789859699598533,
+      "validation_status": "passed",
+      "applicability_reason": "The cloud-based audit log is accessible over an unspecified protocol, allowing an attacker to potentially intercept and disclose sensitive information.",
+      "citation": "ATT&CK-T1654: Log Enumeration",
+      "kb_snapshot_version": "kb-2300-31033c66edc7",
+      "approved_by": "local:aryan (unverified)",
+      "approved_at": "2026-12-10T04:42:28.473812+00:00"
+    },
+    {
+      "id": "T2",
+      "scenario": "SYNTHETIC EDIT: modification of secure element's storage",
+      "asset_ids": [
+        "AS-3"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "secure storage, device keys",
+      "references": [
+        {
+          "source": "CWE",
+          "reference_id": "CWE-1231"
+        }
+      ],
+      "team2_tid": "THR-PATH-2A10F0DA-002",
+      "confidence": 0.78351014852524,
+      "validation_status": "passed",
+      "applicability_reason": "SYNTHETIC EDIT: device keys are stored in secure element's storage, allowing modification of the lock bit",
+      "citation": "CWE-1231: Improper Prevention of Lock Bit Modification",
+      "kb_snapshot_version": "kb-2300-31033c66edc7",
+      "approved_by": "local:aryan (unverified)",
+      "approved_at": "2026-12-10T04:42:28.473812+00:00"
+    },
+    {
+      "id": "T3",
+      "scenario": "Eavesdropping on data flow from cloud backend to the database",
+      "asset_ids": [
+        "AS-1"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "data flow cloud backend to e-key database",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1213.006"
+        }
+      ],
+      "team2_tid": "THR-PATH-98EFCBA3-003",
+      "confidence": 0.7457172875741395,
+      "validation_status": "passed",
+      "applicability_reason": "This pattern applies to this asset because it has a known attack reference CAPEC-101, which indicates vulnerability to data exfiltration through the cloud backend.",
+      "citation": "ATT&CK-T1213.006: Databases",
+      "kb_snapshot_version": "kb-2300-31033c66edc7",
+      "approved_by": "local:aryan (unverified)",
+      "approved_at": "2026-12-10T04:42:28.473812+00:00"
+    },
+    {
+      "id": "T4",
+      "scenario": "Modifying cloud log data",
+      "asset_ids": [
+        "AS-2"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "cloud to audit log flow",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1685.002"
+        }
+      ],
+      "team2_tid": "THR-PATH-70327108-004",
+      "confidence": 0.7720641574878742,
+      "validation_status": "passed",
+      "applicability_reason": "The attack pattern applies because the asset is an audit log that receives data from the cloud, making it vulnerable to modification.",
+      "citation": "ATT&CK-T1685.002: Disable or Modify Cloud Log",
+      "kb_snapshot_version": "kb-2300-31033c66edc7",
+      "approved_by": "local:aryan (unverified)",
+      "approved_at": "2026-12-10T04:42:28.473812+00:00"
+    },
+    {
+      "id": "T5",
+      "scenario": "modification of device keys stored in secure element's secure storage",
+      "asset_ids": [
+        "AS-3"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "secure storage of device keys",
+      "references": [
+        {
+          "source": "STRIDE",
+          "reference_id": "STRIDE-T-001"
+        }
+      ],
+      "team2_tid": "THR-PATH-639BA24D-005",
+      "confidence": 0.7708063287023507,
+      "validation_status": "passed",
+      "applicability_reason": "Device keys are stored in the secure element's secure storage, which is an unprotected interface for firmware configuration parameters.",
+      "citation": "STRIDE-T-001: Tampering with Firmware Parameters via Unprotected Storage",
+      "kb_snapshot_version": "kb-2300-31033c66edc7",
+      "approved_by": "local:aryan (unverified)",
+      "approved_at": "2026-12-10T04:42:28.473812+00:00"
+    },
+    {
+      "id": "T6",
+      "scenario": "exfiltration of sensitive data from the cloud account",
+      "asset_ids": [
+        "AS-1"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "e-key database, cloud backend to e-key database flow",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1537"
+        }
+      ],
+      "team2_tid": "THR-PATH-9A1C09BF-006",
+      "confidence": 0.7334839572329589,
+      "validation_status": "passed",
+      "applicability_reason": "The cloud backend to e-key database flow exposes the e-key database to unauthorized access and data exfiltration.",
+      "citation": "ATT&CK-T1537: Transfer Data to Cloud Account",
+      "kb_snapshot_version": "kb-2300-31033c66edc7",
+      "approved_by": "local:aryan (unverified)",
+      "approved_at": "2026-12-10T04:42:28.474826+00:00"
+    },
+    {
+      "id": "T7",
+      "scenario": "alter audit log to conceal intrusion",
+      "asset_ids": [
+        "AS-2"
+      ],
+      "stride": [
+        "R"
+      ],
+      "attack_vector": "audit log",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1537"
+        }
+      ],
+      "team2_tid": "THR-PATH-EA4FB48E-007",
+      "confidence": 0.7603696662297746,
+      "validation_status": "escalated_after_retries",
+      "applicability_reason": "This pattern applies to this asset because it is a data store audit log, and the attack involves altering the audit log to conceal an intrusion, which would prevent reconstruction of the event.",
+      "citation": "ATT&CK-T1537: Transfer Data to Cloud Account",
+      "kb_snapshot_version": "kb-2300-31033c66edc7",
+      "approved_by": "local:aryan (unverified)",
+      "approved_at": "2026-12-10T04:42:28.474826+00:00"
+    },
+    {
+      "id": "T8",
+      "scenario": "Unauthorized modification of sensitive secure element storage",
+      "asset_ids": [
+        "AS-3"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "secure element's secure storage",
+      "references": [
+        {
+          "source": "CWE",
+          "reference_id": "CWE-1243"
+        }
+      ],
+      "team2_tid": "THR-PATH-CFB63D8D-008",
+      "confidence": 0.7658620118375432,
+      "validation_status": "passed",
+      "applicability_reason": "This pattern applies due to lack of protection during debug flows, compromising device keys stored in secure element's secure storage.",
+      "citation": "CWE-1243: Sensitive Non-Volatile Information Not Protected During Debug",
+      "kb_snapshot_version": "kb-2300-31033c66edc7",
+      "approved_by": "local:aryan (unverified)",
+      "approved_at": "2026-12-10T04:42:28.474826+00:00"
+    },
+    {
+      "id": "T9",
+      "scenario": "eavesdrop on database",
+      "asset_ids": [
+        "AS-1"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "cloud backend to e-key database flow",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1580"
+        }
+      ],
+      "team2_tid": "THR-PATH-A459461E-009",
+      "confidence": 0.7266611782716317,
+      "validation_status": "passed",
+      "applicability_reason": "The cloud backend exposes the e-key database through a flow that allows an attacker to discover infrastructure and resources, specifically the e-key database, within the IaaS environment.",
+      "citation": "ATT&CK-T1580: Cloud Infrastructure Discovery",
+      "kb_snapshot_version": "kb-2300-31033c66edc7",
+      "approved_by": "local:aryan (unverified)",
+      "approved_at": "2026-12-10T04:42:28.474826+00:00"
+    },
+    {
+      "id": "T10",
+      "scenario": "audit log alteration to evade detection",
+      "asset_ids": [
+        "AS-2"
+      ],
+      "stride": [
+        "R"
+      ],
+      "attack_vector": "audit log",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1211"
+        }
+      ],
+      "team2_tid": "THR-PATH-C9C4934B-010",
+      "confidence": 0.7567128317568551,
+      "validation_status": "escalated_after_retries",
+      "applicability_reason": "The attack applies because the audit log is a critical component for tracking intrusions and the asset's description explicitly mentions protection of the audit log.",
+      "citation": "ATT&CK-T1211: Exploitation for Stealth",
+      "kb_snapshot_version": "kb-2300-31033c66edc7",
+      "approved_by": "local:aryan (unverified)",
+      "approved_at": "2026-12-10T04:42:28.474826+00:00"
+    },
+    {
+      "id": "T12",
+      "scenario": "Data eavesdrop from cloud backend to e-key database",
+      "asset_ids": [
+        "AS-1"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "Data flow cloud backend to e-key database",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1530"
+        }
+      ],
+      "team2_tid": "THR-PATH-061B8B12-012",
+      "confidence": 0.7220044335118954,
+      "validation_status": "passed",
+      "applicability_reason": "The e-key database is directly connected to the cloud backend, allowing potential data disclosure through unauthorised access to this data flow.",
+      "citation": "ATT&CK-T1530: Data from Cloud Storage",
+      "kb_snapshot_version": "kb-2300-31033c66edc7",
+      "approved_by": "local:aryan (unverified)",
+      "approved_at": "2026-12-10T04:42:28.474826+00:00"
+    },
+    {
+      "id": "T13",
+      "scenario": "SYNTHETIC ADD: expert added threat on the key store",
+      "asset_ids": [
+        "AS-1"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "data flow cloud backend to e-key database",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1213.006"
+        }
+      ],
+      "team2_tid": "THR-EXP-5EED0013",
+      "confidence": 0.7457172875741395,
+      "validation_status": "passed",
+      "applicability_reason": "SYNTHETIC ADD: added by the synthetic reviewer to test change-impact analysis",
+      "citation": "ATT&CK-T1213.006: Databases",
+      "kb_snapshot_version": "kb-2300-31033c66edc7",
+      "approved_by": "Synthetic Reviewer (synthetic data)",
+      "approved_at": "2026-12-10T19:07:11.476839+00:00"
+    }
+  ]
+}

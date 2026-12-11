@@ -1,0 +1,46 @@
+{
+  "_provenance": "SRS AI_Assisted_Threat_Modelling_v01.pdf, section 2.2 Use Case (Template). Transcribed verbatim. Main-flow step 5 is passive in the source, so its actor is null rather than guessed.",
+
+  "id": "UC-01",
+  "title": "Remote unlock by homeowner",
+  "actor": "Homeowner",
+
+  "preconditions": [
+    "Lock paired and online",
+    "User authenticated in app with MFA"
+  ],
+
+  "main_flow": [
+    { "step_number": 1, "actor": "Homeowner",     "action": "Taps Unlock" },
+    { "step_number": 2, "actor": "Mobile App",    "action": "Requests command via cloud" },
+    { "step_number": 3, "actor": "Cloud Backend", "action": "Authorises and forwards to lock" },
+    { "step_number": 4, "actor": "Smart Lock",    "action": "Verifies and unlocks" },
+    { "step_number": 5, "actor": null,            "action": "Audit event logged" }
+  ],
+
+  "postconditions": [
+    "Door unlocked",
+    "Event recorded",
+    "User notified"
+  ],
+
+  "alternate_flows": [
+    "Offline BLE unlock when phone is in proximity"
+  ],
+
+  "open_questions": [],
+
+  "item_definition_id": "ITEM-01",
+  "item_definition_version": 1,
+
+  "confidence": 1.0,
+  "needs_review": false,
+  "ai_rationale": "Human-authored ground truth transcribed from SRS 2.2. Not agent output.",
+
+  "session_id": "fixture-csdl100",
+  "version": 1,
+  "parent_version_id": null,
+  "approval_status": "approved",
+  "approved_by": "SRS v01",
+  "approved_at": null
+}

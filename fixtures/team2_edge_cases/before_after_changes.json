@@ -1,0 +1,48 @@
+{
+  "versions_before": {
+    "asset": 1,
+    "usecase": 1,
+    "diagram": 1,
+    "item_definition": 1,
+    "threat": 12,
+    "risk": 12,
+    "compliance": 12
+  },
+  "versions_after": {
+    "asset": 1,
+    "usecase": 1,
+    "diagram": 1,
+    "item_definition": 1,
+    "threat": 17,
+    "risk": 15,
+    "compliance": 15
+  },
+  "threats_added": [
+    [
+      "T13",
+      "THR-EXP-5EED0013"
+    ]
+  ],
+  "threats_removed_or_retired": [
+    [
+      "T11",
+      "THR-PATH-D76D6178-011"
+    ]
+  ],
+  "threats_changed": [
+    [
+      "T2",
+      "THR-PATH-2A10F0DA-002"
+    ]
+  ],
+  "retired_threat_ids_after": [
+    "T11"
+  ],
+  "problems_after": [
+    "T2 (THR-PATH-2A10F0DA-002) has no approved risk assessment yet"
+  ],
+  "audit_entries_before": 49,
+  "audit_entries_after": 60,
+  "audit_chain_before": "chain intact across 147 entries",
+  "audit_chain_after": "chain intact across 158 entries"
+}

@@ -1,0 +1,53 @@
+{
+  "_source": "SRS §2.8 Derived Security Requirements — ground truth, not an input",
+  "requirements": [
+    {
+      "id": "SR-01",
+      "source_threats": [
+        "T1"
+      ],
+      "requirement": "All unlock commands shall be authenticated with a per-session nonce and MAC over command + nonce + timestamp.",
+      "verification": "Test: replay attempt rejected; review crypto design."
+    },
+    {
+      "id": "SR-02",
+      "source_threats": [
+        "T3"
+      ],
+      "requirement": "Firmware updates shall be signed by the OEM key; bootloader shall enforce anti-rollback via monotonic counter in secure storage.",
+      "verification": "Test: downgrade and tampered image rejected."
+    },
+    {
+      "id": "SR-03",
+      "source_threats": [
+        "T2"
+      ],
+      "requirement": "E-key creation and account changes shall require MFA and out-of-band confirmation.",
+      "verification": "Pen-test of cloud auth flows."
+    },
+    {
+      "id": "SR-04",
+      "source_threats": [
+        "T4"
+      ],
+      "requirement": "App↔cloud channel shall use TLS 1.3 with certificate pinning; no fallback.",
+      "verification": "TLS conformance test."
+    },
+    {
+      "id": "SR-05",
+      "source_threats": [
+        "T5"
+      ],
+      "requirement": "Cloud shall rate-limit unlock API per account/device and provide offline BLE fallback.",
+      "verification": "Load test + failover test."
+    },
+    {
+      "id": "SR-06",
+      "source_threats": [
+        "T6"
+      ],
+      "requirement": "Long-term keys shall reside in a certified secure element with side-channel countermeasures.",
+      "verification": "SESIP / CC evaluation evidence."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Python 3.11.x. Same pins as Team 1's starter kit, so nothing shifts at integration.
+# The loader itself uses only the standard library.
+pydantic==2.7.4
+httpx==0.27.0
+pytest==8.2.2

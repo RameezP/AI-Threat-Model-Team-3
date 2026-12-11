@@ -1,0 +1,10 @@
+{
+  "problems": [
+    "T4 (THR-PATH-70327108-004) has no approved risk assessment yet",
+    "risk RISK-THR-PATH-D76D6178-011 belongs to a threat that is no longer approved; left out",
+    "no confirmed resistance level yet for: T5"
+  ],
+  "retired_threat_ids": [
+    "T11"
+  ]
+}

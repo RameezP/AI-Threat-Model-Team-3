@@ -1,0 +1,117 @@
+{
+  "_provisional": "PROVISIONAL FORMAT. Team 2 has not published its schema yet. Values are transcribed from the SRS; the field names are a proposal. When Team 2 publishes, adapt your input parsing and replace this file.",
+  "_source": "SRS §2.5 Threat Scenarios",
+  "session_id": "fixture-csdl100",
+  "usecase_id": "UC-01",
+  "asset_version": 1,
+  "threats": [
+    {
+      "id": "T1",
+      "scenario": "Replay of captured BLE unlock command",
+      "asset_ids": [
+        "AS-1"
+      ],
+      "stride": [
+        "S",
+        "T"
+      ],
+      "attack_vector": "Replay over BLE",
+      "references": [
+        {
+          "source": "CAPEC",
+          "reference_id": "CAPEC-94"
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "scenario": "Cloud account takeover issues unauthorised e-key",
+      "asset_ids": [
+        "AS-2"
+      ],
+      "stride": [
+        "E"
+      ],
+      "attack_vector": "Credential stuffing / phishing",
+      "references": [
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1078"
+        },
+        {
+          "source": "ATT&CK",
+          "reference_id": "T1566"
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "scenario": "Malicious OTA firmware installed on lock",
+      "asset_ids": [
+        "AS-3"
+      ],
+      "stride": [
+        "T"
+      ],
+      "attack_vector": "Supply-chain / unsigned image",
+      "references": [
+        {
+          "source": "CAPEC",
+          "reference_id": "CAPEC-186"
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "scenario": "Eavesdropping on app↔cloud reveals user schedule",
+      "asset_ids": [
+        "AS-5"
+      ],
+      "stride": [
+        "I"
+      ],
+      "attack_vector": "TLS downgrade / MitM",
+      "references": [
+        {
+          "source": "CAPEC",
+          "reference_id": "CAPEC-117"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "scenario": "DoS on cloud blocks legitimate unlock",
+      "asset_ids": [
+        "AS-1"
+      ],
+      "stride": [
+        "D"
+      ],
+      "attack_vector": "Volumetric / API abuse",
+      "references": [
+        {
+          "source": "CAPEC",
+          "reference_id": "CAPEC-125"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "scenario": "Key extraction from lock MCU via side-channel",
+      "asset_ids": [
+        "AS-6"
+      ],
+      "stride": [
+        "I",
+        "T"
+      ],
+      "attack_vector": "Physical / side-channel",
+      "references": [
+        {
+          "source": "CAPEC",
+          "reference_id": "CAPEC-189"
+        }
+      ]
+    }
+  ]
+}

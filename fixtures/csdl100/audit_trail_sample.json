@@ -1,0 +1,83 @@
+{
+  "_sample": "SAMPLE — the shape of orchestrator.get_audit_trail() entries, trimmed to the fields Team 3 needs. Real entries also carry id, artefact_id, llm_provider, llm_model, prompt_template_v, prev_hash and entry_hash.",
+  "audit_chain": "chain intact across 7 entries",
+  "entries": [
+    {
+      "seq": 1,
+      "event_type": "human_approval",
+      "actor": "expert_reviewer",
+      "artefact_type": "item_definition",
+      "detail": {
+        "step": "item_definition",
+        "version": 1
+      },
+      "created_at": "2026-09-20T10:00:00+00:00"
+    },
+    {
+      "seq": 2,
+      "event_type": "human_approval",
+      "actor": "expert_reviewer",
+      "artefact_type": "usecase",
+      "detail": {
+        "step": "usecase",
+        "version": 1
+      },
+      "created_at": "2026-09-20T11:00:00+00:00"
+    },
+    {
+      "seq": 3,
+      "event_type": "human_approval",
+      "actor": "expert_reviewer",
+      "artefact_type": "diagram",
+      "detail": {
+        "step": "modelling",
+        "version": 1
+      },
+      "created_at": "2026-09-20T12:00:00+00:00"
+    },
+    {
+      "seq": 4,
+      "event_type": "human_approval",
+      "actor": "expert_reviewer",
+      "artefact_type": "asset",
+      "detail": {
+        "step": "asset",
+        "version": 1
+      },
+      "created_at": "2026-09-21T13:00:00+00:00"
+    },
+    {
+      "seq": 5,
+      "event_type": "human_approval",
+      "actor": "expert_reviewer",
+      "artefact_type": "threat",
+      "detail": {
+        "step": "threat",
+        "version": 1
+      },
+      "created_at": "2026-09-21T14:00:00+00:00"
+    },
+    {
+      "seq": 6,
+      "event_type": "human_approval",
+      "actor": "expert_reviewer",
+      "artefact_type": "risk",
+      "detail": {
+        "step": "risk",
+        "version": 1
+      },
+      "created_at": "2026-09-21T15:00:00+00:00"
+    },
+    {
+      "seq": 7,
+      "event_type": "human_approval",
+      "actor": "expert_reviewer",
+      "artefact_type": "compliance",
+      "detail": {
+        "step": "compliance",
+        "version": 1
+      },
+      "created_at": "2026-09-22T16:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "_provisional": "PROVISIONAL FORMAT. Team 2 has not published its schema yet. Values are transcribed from the SRS; the field names are a proposal. When Team 2 publishes, adapt your input parsing and replace this file.",
+  "_source": "SRS §2.7 Required Attack Resistance & Mapping. The SRS maps only T1, T3 and T6.",
+  "session_id": "fixture-csdl100",
+  "usecase_id": "UC-01",
+  "risk_version": 1,
+  "mappings": [
+    {
+      "threat_id": "T1",
+      "required_resistance": "Resistant to Enhanced-Basic",
+      "jil_attack_potential": "Moderate",
+      "sesip_level": "SESIP 2",
+      "cc_eal": "EAL2+"
+    },
+    {
+      "threat_id": "T3",
+      "required_resistance": "Resistant to Moderate attackers",
+      "jil_attack_potential": "High",
+      "sesip_level": "SESIP 3",
+      "cc_eal": "EAL4+"
+    },
+    {
+      "threat_id": "T6",
+      "required_resistance": "Resistant to Moderate (side-channel)",
+      "jil_attack_potential": "High",
+      "sesip_level": "SESIP 3 (with HW)",
+      "cc_eal": "EAL4+ AVA_VAN.4"
+    }
+  ]
+}

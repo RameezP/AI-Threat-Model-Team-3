@@ -1,0 +1,219 @@
+{
+  "session_id": "fixture-csdl100",
+  "usecase_id": "UC-01",
+  "diagram_version": 1,
+  "assets": [
+    {
+      "id": "AS-1",
+      "name": "Unlock command",
+      "location": "Cloud↔Lock channel",
+      "description": "",
+      "attributes": [
+        "I",
+        "Auth"
+      ],
+      "damage_scenarios": [
+        {
+          "violated_attribute": "I",
+          "scenario": "Unauthorised entry",
+          "severity": "Severe",
+          "impact_categories": [
+            "Financial",
+            "Operational",
+            "Privacy"
+          ]
+        }
+      ],
+      "kb_citation": {
+        "source": "CAPEC",
+        "reference_id": "CAPEC-94",
+        "description": "Cited by T1: Replay of captured BLE unlock command"
+      },
+      "source": {
+        "kind": "flow",
+        "element_id": "F5",
+        "element_name": "Unlock cmd",
+        "diagram": "dfd"
+      },
+      "confidence": 0.0,
+      "needs_review": false,
+      "ai_rationale": ""
+    },
+    {
+      "id": "AS-2",
+      "name": "E-key credential",
+      "location": "Cloud DB, App, Lock",
+      "description": "",
+      "attributes": [
+        "C",
+        "I"
+      ],
+      "damage_scenarios": [
+        {
+          "violated_attribute": "C",
+          "scenario": "Cloning, unauthorised entry",
+          "severity": "Severe",
+          "impact_categories": [
+            "Financial",
+            "Operational",
+            "Privacy"
+          ]
+        }
+      ],
+      "kb_citation": {
+        "source": "ATT&CK",
+        "reference_id": "T1078",
+        "description": "Cited by T2: Cloud account takeover issues unauthorised e-key"
+      },
+      "source": {
+        "kind": "knowledge_base",
+        "rationale": "Listed in SRS §2.4; the reference DFD has no phone-side store."
+      },
+      "confidence": 0.0,
+      "needs_review": false,
+      "ai_rationale": ""
+    },
+    {
+      "id": "AS-3",
+      "name": "Firmware image",
+      "location": "OTA, Lock flash",
+      "description": "",
+      "attributes": [
+        "I",
+        "Auth"
+      ],
+      "damage_scenarios": [
+        {
+          "violated_attribute": "I",
+          "scenario": "Persistent device compromise",
+          "severity": "Severe",
+          "impact_categories": [
+            "Safety",
+            "Financial",
+            "Operational",
+            "Privacy"
+          ]
+        }
+      ],
+      "kb_citation": {
+        "source": "CAPEC",
+        "reference_id": "CAPEC-186",
+        "description": "Cited by T3: Malicious OTA firmware installed on lock"
+      },
+      "source": {
+        "kind": "flow",
+        "element_id": "F12",
+        "element_name": "OTA package",
+        "diagram": "dfd",
+        "rationale": "The DFD artwork labels this arrow F8; its flow table says F12. Open question with Team 1."
+      },
+      "confidence": 0.0,
+      "needs_review": false,
+      "ai_rationale": ""
+    },
+    {
+      "id": "AS-4",
+      "name": "Audit log",
+      "location": "Lock, Cloud",
+      "description": "",
+      "attributes": [
+        "I",
+        "A"
+      ],
+      "damage_scenarios": [
+        {
+          "violated_attribute": "I",
+          "scenario": "Loss of forensic evidence",
+          "severity": "Moderate",
+          "impact_categories": []
+        }
+      ],
+      "kb_citation": {
+        "source": "INTERNAL",
+        "reference_id": "SRS-2.4",
+        "description": "Listed in the SRS worked example; no threat in §2.5 targets it."
+      },
+      "source": {
+        "kind": "knowledge_base",
+        "rationale": "Listed in SRS §2.4; the reference DFD has no lock-side audit log."
+      },
+      "confidence": 0.0,
+      "needs_review": false,
+      "ai_rationale": "FIXTURE PLACEHOLDER: severity is not derivable from the SRS — no threat in §2.5 targets AS-4. Treat it as unknown."
+    },
+    {
+      "id": "AS-5",
+      "name": "User PII (schedule, address)",
+      "location": "Cloud, App",
+      "description": "",
+      "attributes": [
+        "C"
+      ],
+      "damage_scenarios": [
+        {
+          "violated_attribute": "C",
+          "scenario": "Privacy breach, stalking risk",
+          "severity": "Severe",
+          "impact_categories": [
+            "Financial",
+            "Operational",
+            "Privacy"
+          ]
+        }
+      ],
+      "kb_citation": {
+        "source": "CAPEC",
+        "reference_id": "CAPEC-117",
+        "description": "Cited by T4: Eavesdropping on app↔cloud reveals user schedule"
+      },
+      "source": {
+        "kind": "knowledge_base",
+        "rationale": "Listed in SRS §2.4; user PII appears in no diagram."
+      },
+      "confidence": 0.0,
+      "needs_review": false,
+      "ai_rationale": ""
+    },
+    {
+      "id": "AS-6",
+      "name": "Cryptographic keys",
+      "location": "Secure element",
+      "description": "",
+      "attributes": [
+        "C",
+        "I"
+      ],
+      "damage_scenarios": [
+        {
+          "violated_attribute": "C",
+          "scenario": "Full system compromise",
+          "severity": "Severe",
+          "impact_categories": [
+            "Financial",
+            "Operational",
+            "Privacy"
+          ]
+        }
+      ],
+      "kb_citation": {
+        "source": "CAPEC",
+        "reference_id": "CAPEC-189",
+        "description": "Cited by T6: Key extraction from lock MCU via side-channel"
+      },
+      "source": {
+        "kind": "entity",
+        "element_id": "DS2",
+        "element_name": "Secure element",
+        "diagram": "dfd"
+      },
+      "confidence": 0.0,
+      "needs_review": false,
+      "ai_rationale": ""
+    }
+  ],
+  "confidence": 0.0,
+  "needs_review": false,
+  "ai_rationale": "Transcribed from SRS §2.4 as a Team 3 fixture. See fixtures README for derived fields.",
+  "version": 1,
+  "approval_status": "approved"
+}

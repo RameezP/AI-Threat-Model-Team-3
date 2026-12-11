@@ -1,0 +1,93 @@
+{
+  "_provisional": "PROVISIONAL FORMAT. Team 2 has not published its schema yet. Values are transcribed from the SRS; the field names are a proposal. When Team 2 publishes, adapt your input parsing and replace this file.",
+  "_source": "SRS §2.6 Risk Assessment",
+  "session_id": "fixture-csdl100",
+  "usecase_id": "UC-01",
+  "threat_version": 1,
+  "risks": [
+    {
+      "threat_id": "T1",
+      "impact": {
+        "safety": null,
+        "financial": "Moderate",
+        "operational": "Severe",
+        "privacy": "Moderate"
+      },
+      "overall_impact": "Severe",
+      "attack_feasibility": "Medium",
+      "risk_level": "High",
+      "treatment": "Reduce",
+      "treatment_source": "Not stated in SRS §2.6, which gives the Reduce/Share/Retain/Avoid template but no per-threat decision. Implied by §2.8, which derives a requirement for every threat."
+    },
+    {
+      "threat_id": "T2",
+      "impact": {
+        "safety": null,
+        "financial": "Severe",
+        "operational": "Severe",
+        "privacy": "Severe"
+      },
+      "overall_impact": "Severe",
+      "attack_feasibility": "Medium",
+      "risk_level": "High",
+      "treatment": "Reduce",
+      "treatment_source": "Not stated in SRS §2.6, which gives the Reduce/Share/Retain/Avoid template but no per-threat decision. Implied by §2.8, which derives a requirement for every threat."
+    },
+    {
+      "threat_id": "T3",
+      "impact": {
+        "safety": "Moderate",
+        "financial": "Severe",
+        "operational": "Severe",
+        "privacy": "Severe"
+      },
+      "overall_impact": "Severe",
+      "attack_feasibility": "Medium",
+      "risk_level": "High",
+      "treatment": "Reduce",
+      "treatment_source": "Not stated in SRS §2.6, which gives the Reduce/Share/Retain/Avoid template but no per-threat decision. Implied by §2.8, which derives a requirement for every threat."
+    },
+    {
+      "threat_id": "T4",
+      "impact": {
+        "safety": null,
+        "financial": "Negligible",
+        "operational": "Moderate",
+        "privacy": "Severe"
+      },
+      "overall_impact": "Moderate",
+      "attack_feasibility": "Low",
+      "risk_level": "Medium",
+      "treatment": "Reduce",
+      "treatment_source": "Not stated in SRS §2.6, which gives the Reduce/Share/Retain/Avoid template but no per-threat decision. Implied by §2.8, which derives a requirement for every threat."
+    },
+    {
+      "threat_id": "T5",
+      "impact": {
+        "safety": null,
+        "financial": "Moderate",
+        "operational": "Severe",
+        "privacy": null
+      },
+      "overall_impact": "Moderate",
+      "attack_feasibility": "High",
+      "risk_level": "Medium",
+      "treatment": "Reduce",
+      "treatment_source": "Not stated in SRS §2.6, which gives the Reduce/Share/Retain/Avoid template but no per-threat decision. Implied by §2.8, which derives a requirement for every threat."
+    },
+    {
+      "threat_id": "T6",
+      "impact": {
+        "safety": null,
+        "financial": "Severe",
+        "operational": "Severe",
+        "privacy": "Severe"
+      },
+      "overall_impact": "Severe",
+      "attack_feasibility": "Low",
+      "risk_level": "Medium",
+      "treatment": "Reduce",
+      "treatment_source": "Not stated in SRS §2.6, which gives the Reduce/Share/Retain/Avoid template but no per-threat decision. Implied by §2.8, which derives a requirement for every threat."
+    }
+  ]
+}

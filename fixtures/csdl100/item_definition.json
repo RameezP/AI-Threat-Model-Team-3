@@ -1,0 +1,71 @@
+{
+  "_provenance": "SRS AI_Assisted_Threat_Modelling_v01.pdf, section 2.1 Item Definition (Template). Transcribed verbatim; no protocol versions added.",
+
+  "id": "ITEM-01",
+  "item_name": "Connected Smart Door Lock (CSDL-100)",
+  "description": "Battery-powered smart lock controlled via mobile app through a cloud backend; supports remote unlock, time-bound guest e-keys, and OTA firmware updates.",
+  "operational_environment": "Residential entrance door; home Wi-Fi; public Internet; user smartphone.",
+
+  "external_interfaces": [
+    {
+      "name": "BLE",
+      "protocol": null,
+      "direction": null,
+      "peers": ["Mobile App", "Smart Lock"]
+    },
+    {
+      "name": "Wi-Fi/TLS",
+      "protocol": null,
+      "direction": null,
+      "peers": ["Smart Lock", "Cloud Backend"]
+    },
+    {
+      "name": "HTTPS",
+      "protocol": null,
+      "direction": null,
+      "peers": ["Mobile App", "Cloud Backend"]
+    },
+    {
+      "name": "OTA channel",
+      "protocol": null,
+      "direction": null,
+      "peers": []
+    },
+    {
+      "name": "Physical key override",
+      "protocol": null,
+      "direction": null,
+      "peers": []
+    }
+  ],
+
+  "in_scope": [
+    "Lock firmware",
+    "Secure element",
+    "BLE/Wi-Fi stacks",
+    "Mobile app",
+    "Cloud APIs",
+    "OTA service"
+  ],
+  "out_scope": [
+    "Home Wi-Fi router",
+    "Smartphone OS internals"
+  ],
+  "assumptions": [
+    "Phone OS provides secure storage",
+    "User enrols via verified email + MFA"
+  ],
+
+  "open_questions": [],
+
+  "confidence": 1.0,
+  "needs_review": false,
+  "ai_rationale": "Human-authored ground truth transcribed from SRS 2.1. Not agent output.",
+
+  "session_id": "fixture-csdl100",
+  "version": 1,
+  "parent_version_id": null,
+  "approval_status": "approved",
+  "approved_by": "SRS v01",
+  "approved_at": null
+}

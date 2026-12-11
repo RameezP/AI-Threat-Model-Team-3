@@ -1,0 +1,59 @@
+{
+  "_source": "SRS §2.9 Traceability Matrix — ground truth, not an input",
+  "rows": [
+    {
+      "usecase_id": "UC-01",
+      "asset_id": "AS-1",
+      "threat_id": "T1",
+      "risk_level": "High",
+      "requirement_ids": [
+        "SR-01"
+      ]
+    },
+    {
+      "usecase_id": "UC-01",
+      "asset_id": "AS-3",
+      "threat_id": "T3",
+      "risk_level": "High",
+      "requirement_ids": [
+        "SR-02"
+      ]
+    },
+    {
+      "usecase_id": "UC-01",
+      "asset_id": "AS-2",
+      "threat_id": "T2",
+      "risk_level": "High",
+      "requirement_ids": [
+        "SR-03"
+      ]
+    },
+    {
+      "usecase_id": "UC-01",
+      "asset_id": "AS-5",
+      "threat_id": "T4",
+      "risk_level": "Medium",
+      "requirement_ids": [
+        "SR-04"
+      ]
+    },
+    {
+      "usecase_id": "UC-01",
+      "asset_id": "AS-1",
+      "threat_id": "T5",
+      "risk_level": "Medium",
+      "requirement_ids": [
+        "SR-05"
+      ]
+    },
+    {
+      "usecase_id": "UC-01",
+      "asset_id": "AS-6",
+      "threat_id": "T6",
+      "risk_level": "Medium",
+      "requirement_ids": [
+        "SR-06"
+      ]
+    }
+  ]
+}
