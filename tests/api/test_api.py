@@ -264,3 +264,56 @@ def test_run_all_line_parser():
         "RUN ERROR: AI mode: Ollama not reachable"])
     assert p["usecases"]["UC-01"]["columns"]["is_tara_report"] is True
     assert p["usecases"]["UC-01"]["model_calls"] == 12 and p["error"] == "AI mode: Ollama not reachable"
+
+
+# ── SR Explorer ──
+
+def test_sr_explorer_list_and_every_sr_resolves(world):
+    c = world["client"]
+    lst = c.get("/api/usecases/UC-01/sr").json()["requirements"]
+    assert len(lst) == 10 and all(r["source_threats"] for r in lst)
+    for r in lst:
+        d = c.get(f"/api/usecases/UC-01/sr/{r['id']}").json()
+        assert d["requirement"]["id"] == r["id"] and not d["gaps"]
+        assert [t["id"] for t in d["threats"]] == r["source_threats"]
+        assert d["assets"] and d["risks"] and d["compliance"]          # every UC-01 SR is Reduce with a mapping
+        assert d["trace"]["rows"] and all(r["id"] in row["requirement_ids"] for row in d["trace"]["rows"])
+        assert {"diagram", "asset"} <= {e["artefact_type"] for e in d["trace"]["approvals"]}
+        assert d["diagram"]["available"] and set(d["diagram"]["highlight"]["entities"]) <= {
+            e["id"] for e in d["diagram"]["entities"]}
+        assert all(i["severity"] in ("low", "medium", "high") for i in d["issues"])
+
+
+def test_sr_explorer_sr03_details(world):
+    d = world["client"].get("/api/usecases/UC-01/sr/SR-03").json()
+    assert [a["id"] for a in d["assets"]] == ["AS-21"] and d["threats"][0]["stride"] == ["T"]
+    assert set(d["diagram"]["highlight"]["flows"]) == {"F9", "F11"}         # where the MAC result travels
+    assert d["compliance"][0]["rule_id"] and d["knowledge_base"]["patterns"][0]["id"] == "CAPEC-665"
+    other = {o["usecase_id"] for o in d["other_usecases"]}
+    assert other == {"UC-02"}                                                  # this world has UC-01 and UC-02 only
+    assert d["review"]["status"] == "proposed"
+
+
+def test_sr_explorer_unknown_and_not_run(world):
+    c = world["client"]
+    assert c.get("/api/usecases/UC-01/sr/SR-99").status_code == 404
+    assert c.get("/api/usecases/UC-02/sr").status_code == 404                  # UC-02 not run in this world
+    assert c.get("/api/usecases/UC-09/sr/SR-01").status_code == 404
+
+
+def test_sr_context_reports_missing_links(tmp_path):
+    """A threat with no risk / compliance record still renders and says what is missing."""
+    from api import sr_context
+    uc = tmp_path / "in" / "UC-01"
+    out = tmp_path / "out" / "UC-01"
+    uc.mkdir(parents=True)
+    out.mkdir(parents=True)
+    (uc / "threats.json").write_text(json.dumps({"threats": [{"id": "T1", "scenario": "x", "asset_ids": ["AS-1"]}]}))
+    (uc / "assets.json").write_text(json.dumps({"assets": []}))
+    (out / "requirements.json").write_text(json.dumps({"content": {"requirements": [
+        {"id": "SR-01", "requirement": "", "source_threats": ["T1", "T2"], "assets": ["AS-1"],
+         "wording_source": "failed"}]}}))
+    d = sr_context.build("UC-01", "SR-01", input_root=tmp_path / "in", out_root=tmp_path / "out")
+    assert "threat T2 is not in threats.json" in d["gaps"] and "asset AS-1 is not in assets.json" in d["gaps"]
+    assert "no risk record for T1" in d["gaps"] and d["diagram"] == {"available": False}
+    assert d["knowledge_base"]["available"] is False and d["review"]["status"] is None

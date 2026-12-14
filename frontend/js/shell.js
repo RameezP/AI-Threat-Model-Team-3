@@ -7,6 +7,7 @@ export const ROUTES = [
   { id: 'dashboard', label: 'Dashboard', icon: 'home', group: 'Workspace' },
   { id: 'usecase', label: 'Overview', icon: 'report', group: 'Agents', uc: true, tab: 'overview' },
   { id: 'usecase:requirements', label: 'Requirements', icon: 'check-circle', group: 'Agents', uc: true, routeId: 'usecase', tab: 'requirements' },
+  { id: 'sr', label: 'SR Explorer', icon: 'search', group: 'Agents', uc: true },
   { id: 'usecase:traceability', label: 'Trace/Audit', icon: 'trace', group: 'Agents', uc: true, routeId: 'usecase', tab: 'traceability' },
   { id: 'usecase:consistency', label: 'Consistency', icon: 'alert', group: 'Agents', uc: true, routeId: 'usecase', tab: 'consistency' },
   { id: 'review', label: 'Review & Sign-off', icon: 'compliance', group: 'Agents', uc: true },

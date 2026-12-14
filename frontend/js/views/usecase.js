@@ -159,7 +159,9 @@ function drawRequirements(box, reqDoc) {
           wordingBadge(r.wording_source),
           risk(r.risk_level),
           badge('neutral', r.treatment),
-          badge('neutral', r.status)),
+          badge('neutral', r.status),
+          h('span', { class: 'grow' }),
+          h('a', { class: 'btn', href: `#/sr?uc=${encodeURIComponent(r.usecase_id || "")}&sr=${encodeURIComponent(r.id)}` }, icon("search"), "Open in SR Explorer")),
         h('div', { class: 'diff-pane' },
               h('div', { class: 'diff-pane-head' }, 'Wording', wordingBadge(r.wording_source)),
               h('div', { class: 'diff-text' }, r.wording_source === 'failed'

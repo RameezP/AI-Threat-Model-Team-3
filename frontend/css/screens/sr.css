@@ -1,0 +1,67 @@
+/* SR Explorer — one requirement and everything it is connected to. Colours come from tokens.css (light + dark). */
+.sr-hero .diff-pane { margin-top: var(--s3); }
+.sr-scroll { overflow-x: auto; margin-top: var(--s3); }
+.sr-chain { width: 100%; min-width: 900px; height: auto; display: block; }
+.sr-map { width: 100%; min-width: 900px; height: auto; display: block; }
+.sr-figure { margin: 0; }
+
+.sr-col-title { font: 600 12px var(--font-sans); fill: var(--text-2); letter-spacing: .02em; text-transform: uppercase; }
+.sr-team-tag { font: 500 11px var(--font-sans); fill: var(--text-3); }
+.sr-team-tag.team3 { fill: var(--accent); }
+.sr-team-tag.team2 { fill: var(--notice-icon); }
+
+.sr-node { cursor: pointer; outline: none; }
+.sr-node rect { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.2; transition: stroke var(--t-fast), fill var(--t-fast); }
+.sr-node.team1 rect { stroke: var(--text-3); }
+.sr-node.team2 rect { stroke: var(--notice-icon); fill: var(--notice-bg); }
+.sr-node.team3 rect { stroke: var(--accent); fill: var(--accent-tint); }
+.sr-node.focus rect { stroke-width: 2.4; }
+.sr-node.missing rect { stroke-dasharray: 5 4; fill: var(--danger-tint); stroke: var(--danger); }
+.sr-node.tone-high rect { stroke: var(--risk-high); }
+.sr-node.kb rect { fill: var(--surface-subtle); stroke: var(--hairline); stroke-dasharray: 4 3; }
+.sr-node:hover rect, .sr-node:focus-visible rect { stroke: var(--focus); stroke-width: 2.4; }
+.sr-node-id { font: 600 12px var(--font-mono); fill: var(--text-2); }
+.sr-node-title { font: 500 12.5px var(--font-sans); fill: var(--text); }
+.sr-node-sub { font: 400 11px var(--font-sans); fill: var(--text-3); }
+.sr-link { fill: none; stroke: var(--border-strong); stroke-width: 1.6; }
+.sr-link.kb { stroke-dasharray: 4 4; marker-end: none; }
+.sr-arrowhead { fill: var(--border-strong); }
+.sr-issue-dot circle { fill: var(--risk-low-dot); }
+.sr-issue-dot.medium circle { fill: var(--risk-medium-dot); }
+.sr-issue-dot.high circle { fill: var(--risk-high); }
+.sr-issue-dot text { font: 700 11px var(--font-sans); fill: #fff; }
+
+.sr-zone { fill: var(--surface-subtle); stroke: var(--hairline); stroke-width: 1.2; }
+.sr-zone.external { stroke-dasharray: 6 4; }
+.sr-zone.hot { stroke: var(--accent); stroke-width: 1.8; }
+.sr-zone-title { font: 600 13px var(--font-sans); fill: var(--text); }
+.sr-zone-id { font: 500 11px var(--font-mono); fill: var(--text-3); }
+.sr-ent rect { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.1; opacity: .75; }
+.sr-ent text { opacity: .7; }
+.sr-ent.hot rect { stroke: var(--accent); stroke-width: 2.4; fill: var(--accent-tint); opacity: 1; }
+.sr-ent.hot text { opacity: 1; }
+.sr-ent-name { font: 500 12px var(--font-sans); fill: var(--text); }
+.sr-ent-id { font: 500 10.5px var(--font-mono); fill: var(--text-3); }
+.sr-flow { fill: none; stroke: var(--hairline); stroke-width: 1.3; }
+.sr-flow.crossing { stroke-dasharray: 5 4; }
+.sr-flow.hot { stroke: var(--accent); stroke-width: 3; }
+.sr-flow-label-bg { fill: var(--surface); stroke: var(--accent); stroke-width: 1.2; }
+.sr-flow-label { font: 600 11px var(--font-mono); fill: var(--accent); }
+
+.sr-legend { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; margin-top: var(--s3); color: var(--text-2); }
+.sr-legend .lg::before { content: ""; display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--accent); vertical-align: middle; margin-right: 6px; }
+.sr-legend .lg.crossing::before { border-top: 2px dashed var(--text-3); }
+.sr-legend .lg.faint::before { border-top: 2px solid var(--hairline); }
+
+.sr-sections { display: grid; gap: var(--s3); }
+.sr-section > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: var(--s2); }
+.sr-section > summary::-webkit-details-marker { display: none; }
+.sr-section > summary::before { content: "▸"; color: var(--text-3); transition: transform var(--t-fast); }
+.sr-section[open] > summary::before { transform: rotate(90deg); }
+.sr-section > summary h3 { margin: 0; }
+.sr-section[open] > summary { margin-bottom: var(--s3); }
+.sr-block { border-top: 1px solid var(--hairline); padding: var(--s3) 0; }
+.sr-block:first-child { border-top: 0; padding-top: 0; }
+.sr-block h4 { margin: 0 0 var(--s2); }
+.sr-src { margin-top: var(--s2); display: flex; align-items: center; gap: 4px; }
+.sr-approvals { margin: var(--s2) 0 0; padding-left: var(--s5); display: grid; gap: 6px; }

@@ -30,7 +30,7 @@ from pydantic import BaseModel, Field  # noqa: E402
 
 import audit  # noqa: E402
 import review  # noqa: E402
-from api import parsers  # noqa: E402
+from api import parsers, sr_context  # noqa: E402
 from api.jobs import Job, JobBusy, JobManager  # noqa: E402
 from api.settings import Settings  # noqa: E402
 from app.agents import base_agent  # noqa: E402
@@ -328,6 +328,33 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                 return _read_json(output_file(uc, file))
             return handler
         app.get(f"/api/usecases/{{uc}}/{name}", name=f"usecase_{name}")(_make())
+
+    # ── SR Explorer: everything one requirement is connected to (read-only) ──
+    def kb_path() -> Optional[pathlib.Path]:
+        rel = s.cfg().get("kb_snapshot", "data/kb/kb_snapshot.json")
+        for base in (s.config.resolve().parent, s.root):
+            if (base / rel).is_file():
+                return base / rel
+        return None
+
+    @app.get("/api/usecases/{uc}/sr")
+    def sr_list(uc: str):
+        output_file(uc, "requirements.json")
+        return {"usecase_id": uc, "requirements": sr_context.requirement_ids(s.out_root / uc)}
+
+    @app.get("/api/usecases/{uc}/sr/{sr_id}")
+    def sr_detail(uc: str, sr_id: str):
+        output_file(uc, "requirements.json")
+        try:
+            run, log = review.open_review(s.out_root, s.review_root, uc)
+            state = review.review_state(run, log)
+        except review.ReviewError:
+            state = None
+        try:
+            return sr_context.build(uc, sr_id, input_root=s.input_root, out_root=s.out_root, kb_path=kb_path(),
+                                    usecases=s.usecases, review_state=state)
+        except sr_context.NotFound as exc:
+            raise HTTPException(404, str(exc)) from exc
 
     @app.get("/api/usecases/{uc}/report")
     def report(uc: str):

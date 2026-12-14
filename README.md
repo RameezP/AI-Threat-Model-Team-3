@@ -124,6 +124,14 @@ and `pytest` as background jobs (one at a time, live log). Decisions made in the
 `review.py` go to the same hash-chained `decisions.json`, so `audit.py` and `review.py --status` see
 them. API reference: http://127.0.0.1:8300/api/docs. Backend tests: `tests/api/`.
 
+**SR Explorer** (sidebar, or "Open in SR Explorer" on a requirement): pick any SR and see what it is
+connected to — asset, threat, risk, compliance, knowledge-base patterns and mitigations, trace row,
+the human approvals behind it, open consistency issues, and the same asset in the other use cases.
+Two visuals: the trace chain (asset → threat → risk → compliance → SR → verification, coloured by
+team, issue counts on the boxes) and a data-flow map by trust zone with the SR's asset and flows
+highlighted. `GET /api/usecases/{uc}/sr/{id}` joins it in code (`api/sr_context.py`, read-only,
+every section names its source file); missing links are listed, never invented.
+
 ## Load the inputs
 
 ```powershell
