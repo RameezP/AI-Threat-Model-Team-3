@@ -12,6 +12,7 @@ from app.agents.consistency_agent import CHECKS, CONFIDENCE_CEILING, Consistency
 from app.agents.requirement_agent import RequirementAgent
 from app.agents.trace_audit_agent import TraceAuditAgent
 from loader.team2_format import load_usecase
+from run_all import other_usecases
 
 from .test_trace_audit_agent import INPUT, needs_input, real
 
@@ -58,6 +59,10 @@ def edge_inputs(folder: str = "edge_set") -> dict:
                    "requirements": reqs, "traceability": trace, "versions": versions}
 
 
+def all_ucs() -> dict:
+    return other_usecases(INPUT, ["UC-01", "UC-02", "UC-03"])
+
+
 def run(inp: dict, **kw):
     return ConsistencyAgent(use_llm=False, **kw).run(**inp)
 
@@ -69,18 +74,26 @@ def by_check(rep, check):
 # ── real demo data ──────────────────────────────────────────────────
 
 @needs_input
-@pytest.mark.parametrize("uc,orphans,flows", [("UC-01", 11, 6), ("UC-02", 5, 3), ("UC-03", 9, 5)])
+@pytest.mark.parametrize("uc,orphans,flows", [("UC-01", 1, 5), ("UC-02", 0, 2), ("UC-03", 1, 3)])
 def test_real_usecases(uc, orphans, flows):
-    rep = run(real_inputs(uc))
-    assert all(c.ran for c in rep.checks) and rep.confidence == CONFIDENCE_CEILING
-    assert len(by_check(rep, "C1")) == orphans
-    assert len(by_check(rep, "C5")) == flows
+    rep = run(real_inputs(uc), other_usecases=all_ucs())
+    assert all(c.ran for c in rep.checks)
+    assert rep.confidence_factors["coverage"] == 1.0 and rep.confidence < CONFIDENCE_CEILING
+    expected = CONFIDENCE_CEILING
+    for v in rep.confidence_factors.values():
+        expected *= v
+    assert rep.confidence == round(expected, 4)
+    assert any("damage severity" in r for r in rep.confidence_reasons)      # empty severities lower it, with a reason
+    assert len(by_check(rep, "C1")) == orphans                               # one issue per kind, not per asset
+    assert len(by_check(rep, "C5")) == flows                                 # same crossing + same assets = one issue
+    assert all(i.severity_reason for i in rep.issues)
     assert not by_check(rep, "C4") and not by_check(rep, "C6") and not by_check(rep, "C9") and not by_check(rep, "C10")
     # pitfall 3: severity is empty everywhere -> reported, never invented
     sev = by_check(rep, "C11")
     assert len(sev) == 1 and sev[0].kind == "missing_data" and "severity" in sev[0].evidence
     # every issue cites qualified ids and evidence
-    assert all(i.affected_ids and all(a.startswith(f"{uc}/") for a in i.affected_ids) and i.evidence for i in rep.issues)
+    assert all(i.affected_ids and all("/" in a for a in i.affected_ids) and i.evidence for i in rep.issues)
+    assert all(a.startswith(f"{uc}/") for i in rep.issues if i.check != "C13" for a in i.affected_ids)
     assert [i.id for i in rep.issues] == [f"CI-{n:02d}" for n in range(1, len(rep.issues) + 1)]
 
 
@@ -103,7 +116,7 @@ def test_real_attribute_contradiction_names_both_sides():
 
 def test_edge_set_share_retain_avoid_and_gaps():
     rep = run(edge_inputs())
-    c1 = {(i.affected_ids[0], i.severity) for i in by_check(rep, "C1")}
+    c1 = {(a, i.severity) for i in by_check(rep, "C1") for a in i.affected_ids}
     assert ("UC-01/T4", "high") in c1                                   # threat without risk
     assert ("UC-01/T5", "high") in c1                                   # Reduce without resistance
     assert not [i for i in by_check(rep, "C2")]                         # Share/Retain/Avoid got requirements
@@ -212,8 +225,10 @@ def test_no_diagrams_lowers_confidence_and_says_why():
     inp["diagrams"] = None
     rep = run(inp)
     skipped = {c.id: c.skipped_reason for c in rep.checks if not c.ran}
-    assert set(skipped) == {"C3", "C4", "C5", "C6"} and all("no approved diagrams" in v for v in skipped.values())
-    assert rep.confidence == round(CONFIDENCE_CEILING * (len(CHECKS) - 4) / len(CHECKS), 4)
+    assert {"C3", "C4", "C5", "C6"} <= set(skipped)
+    assert all("no approved diagrams" in skipped[c] for c in ("C3", "C4", "C5", "C6"))
+    assert rep.confidence_factors["coverage"] == round((len(CHECKS) - len(skipped)) / len(CHECKS), 4)
+    assert any("could not run" in r and "C3" in r for r in rep.confidence_reasons)
 
 
 # ── change impact on Team 2's real before/after pair ────────────────
@@ -277,7 +292,7 @@ def test_model_findings_need_verbatim_quotes():
     rep = FakeModel({"findings": [good, invented, wrong_id]}).run(**inp)
     m1 = [i for i in rep.issues if i.source == "model"]
     assert len(m1) == 1 and m1[0].severity == "low" and m1[0].affected_ids == [f"UC-01/{t['id']}"]
-    assert rep.confidence == CONFIDENCE_CEILING                         # model check never adds confidence
+    assert m1[0].confidence == 0.5 and rep.confidence_factors["matching"] < 1    # a model finding is trusted least
 
 
 def test_model_failure_is_reported_not_silent():
@@ -308,3 +323,76 @@ def test_model_findings_on_unrelated_pairs_are_dropped():
                  "threat_id": t["id"], "threat_quote": t["scenario"][:20], "explanation": "x"}
     rep = FakeModel({"findings": [unrelated]}).run(**inp)
     assert not [i for i in rep.issues if i.source == "model"]
+
+
+def test_model_findings_about_another_component_are_dropped():
+    """Seen live: 'Phone OS gives secure storage' paired with a threat on the LOCK's secure storage."""
+    inp = edge_inputs()
+    t = inp["threats"]["threats"][0]
+    t["scenario"], t["attack_vector"] = "Unauthorized access to secure storage of the lock", "secure storage interface"
+    inp["item_definition"] = {"assumptions": ["Phone OS gives secure storage"], "out_scope": []}
+    f = {"statement_id": "assumptions[0]", "statement_quote": "gives secure storage",
+         "threat_id": t["id"], "threat_quote": "secure storage of the lock", "explanation": "x"}
+    assert not [i for i in FakeModel({"findings": [f]}).run(**inp).issues if i.source == "model"]
+    inp["item_definition"] = {"assumptions": ["The lock gives secure storage"], "out_scope": []}
+    f["statement_quote"] = "lock gives secure storage"
+    assert [i for i in FakeModel({"findings": [f]}).run(**inp).issues if i.source == "model"]
+
+
+# ── rework: grouping, severity, requirement quality, cross use case ─
+
+@needs_input
+def test_real_uc01_groups_and_scales_severity():
+    rep = run(real_inputs("UC-01"), other_usecases=all_ucs())
+    c5 = {tuple(i.elements): i for i in by_check(rep, "C5")}
+    in_c5 = {a for i in c5.values() for a in i.affected_ids}
+    c1 = by_check(rep, "C1")[0]
+    assert set(c1.affected_ids) == {"UC-01/AS-15", "UC-01/AS-16", "UC-01/AS-18"} and not set(c1.affected_ids) & in_c5
+    assert c5[("UC-01/F1",)].severity == "high" and "outside the product" in c5[("UC-01/F1",)].severity_reason
+    assert c5[("UC-01/F4", "UC-01/F15")].severity == "medium"                  # same crossing, same assets: merged
+    assert c5[("UC-01/F12",)].severity == "high" and "UC-02" in c5[("UC-01/F12",)].severity_reason
+    c13 = by_check(rep, "C13")
+    assert any("UC-03/AS-1" in i.affected_ids for i in c13) and all(i.confidence == 0.8 for i in c13)
+
+
+def test_requirement_quality_failed_weak_and_duplicates():
+    inp = edge_inputs()
+    reqs = copy.deepcopy(rep_reqs(inp))
+    base = "shall be encrypted by the Cloud over the internal API before it leaves the zone"
+    reqs[0] |= {"requirement": f"The audit log {base}.", "asset_names": ["audit log"], "wording_source": "llm"}
+    reqs[1] |= {"requirement": f"The event {base}.", "asset_names": ["event"], "wording_source": "llm"}
+    reqs[2] |= {"requirement": "", "wording_source": "failed", "wording_note": "every draft refused"}
+    reqs[3] |= {"confidence_factors": {"fits_threat_type": 0.85}, "wording_source": "llm",
+                "requirement": "The lock firmware shall log every unlock attempt in the local journal."}
+    inp["requirements"] = {"requirements": reqs}
+    c12 = by_check(run(inp), "C12")
+    kinds = {(i.kind, i.severity, i.affected_ids[0]) for i in c12}
+    assert ("weak_requirement", "high", f"UC-01/{reqs[2]['id']}") in kinds
+    assert ("weak_requirement", "medium", f"UC-01/{reqs[3]['id']}") in kinds
+    dup = [i for i in c12 if i.kind == "duplicate_requirement"]
+    assert dup and {f"UC-01/{reqs[0]['id']}", f"UC-01/{reqs[1]['id']}"} <= set(dup[0].affected_ids)
+    assert dup[0].confidence == 0.75
+
+
+def test_cross_usecase_attributes_and_ratings():
+    inp = edge_inputs()
+    other = {"assets": copy.deepcopy(inp["assets"]), "threats": copy.deepcopy(inp["threats"]),
+             "risks": copy.deepcopy(inp["risks"])}
+    other["assets"]["assets"][0]["attributes"] = ["C", "I"]                     # AS-1 loses A and Auth
+    t = next(t for t in other["threats"]["threats"] if "AS-1" in t["asset_ids"] and t["id"] in
+             {r["threat_id"] for r in other["risks"]["risks"]})
+    r = next(r for r in other["risks"]["risks"] if r["threat_id"] == t["id"])
+    r["risk_level"] = "Very Low" if str(r["risk_level"]).lower() in ("high", "very high") else "Very High"
+    rep = run(inp, other_usecases={"UC-09": other, "UC-01": other})            # its own use case is ignored
+    c13 = by_check(rep, "C13")
+    attrs = [i for i in c13 if "attributes" in i.description]
+    assert attrs and "UC-09/AS-1" in attrs[0].affected_ids and "UC-09" in attrs[0].evidence
+    ratings = [i for i in c13 if "rated differently" in i.description]
+    assert ratings and ratings[0].severity == "medium" and f"UC-09/{t['id']}" in ratings[0].affected_ids
+    assert not any("UC-01/" in a and a.startswith("UC-01/UC") for i in c13 for a in i.affected_ids)
+
+
+def test_cross_usecase_skipped_without_other_usecases():
+    rep = run(edge_inputs())
+    c13 = next(c for c in rep.checks if c.id == "C13")
+    assert not c13.ran and "no other use cases" in c13.skipped_reason

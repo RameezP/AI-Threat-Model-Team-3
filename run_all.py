@@ -84,7 +84,18 @@ def _persist(step: str, agent, record, usecase_id: str) -> dict:
             "content": out.content}
 
 
-def run_usecase(uc: str, in_dir: pathlib.Path, product: str, use_llm: bool, kb=None) -> dict:
+def other_usecases(input_root: pathlib.Path, usecases: list[str]) -> dict:
+    """Team 1/Team 2 inputs of every use case of the product, for the Consistency Agent's cross-use-case check."""
+    out = {}
+    for uc in usecases:
+        d = input_root / uc
+        if all((d / n).is_file() for n in ("assets.json", "threats.json", "risks.json")):
+            out[uc] = {k: _read(d, f"{k}.json") for k in ("assets", "threats", "risks")}
+    return out
+
+
+def run_usecase(uc: str, in_dir: pathlib.Path, product: str, use_llm: bool, kb=None,
+                others: dict | None = None) -> dict:
     manifest = _read(in_dir, "manifest.json")
     audit1, audit2 = _read(in_dir, "audit_team1.json"), _read(in_dir, "audit_team2.json")
     data = {"session_id": manifest["session_id"], "item_definition": _read(in_dir, "item_definition.json"),
@@ -112,7 +123,7 @@ def run_usecase(uc: str, in_dir: pathlib.Path, product: str, use_llm: bool, kb=N
     trace_rec, trace_row = step("trace_audit", TraceAuditAgent(team2_audit=audit2, product=product,
                                                                use_llm=use_llm),
                                 {"requirements": req_row["content"]})
-    cons_rec, cons_row = step("consistency", ConsistencyAgent(use_llm=use_llm),
+    cons_rec, cons_row = step("consistency", ConsistencyAgent(use_llm=use_llm, other_usecases=others),
                               {"requirements": req_row["content"], "traceability": trace_row["content"]})
     return {"manifest": manifest, "data": data, "records": (req_rec, trace_rec, cons_rec),
             "rows": {"requirements": req_row, "trace_audit": trace_row, "consistency": cons_row}}
@@ -301,7 +312,8 @@ def main(argv: list[str] | None = None) -> int:
             kb_path = cfg_path.parent / cfg.get("kb_snapshot", "data/kb/kb_snapshot.json")
             kb = KnowledgeBase.load(kb_path)
             print(f"Knowledge base: {kb.version() if kb else f'NOT FOUND at {kb_path}: the model gets threat facts only'}")
-        results = {uc: run_usecase(uc, input_root / uc, product, args.llm, kb) for uc in usecases}
+        others = other_usecases(input_root, cfg["usecases"])
+        results = {uc: run_usecase(uc, input_root / uc, product, args.llm, kb, others) for uc in usecases}
     except (LoaderError, RunError) as exc:
         print(f"RUN ERROR: {exc}", file=sys.stderr)
         return 2

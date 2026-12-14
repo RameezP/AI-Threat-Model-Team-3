@@ -11,7 +11,7 @@ modified; Team 1 and Team 2 data are only read.
 | 2 | Starter-kit contract check on the loaded inputs | done — PASSED for UC-01..03 (stub agents) |
 | 3a | Requirements Agent | done — 10 requirements per use case, contract PASSED |
 | 3b | Trace/Audit Agent | done — matrix, orphans, versions, both chains, TARA report; contract PASSED |
-| 3c | Consistency Agent | done — 11 checks in code, change impact, optional model check; contract PASSED |
+| 3c | Consistency Agent | done — 13 checks in code, change impact, optional model check; contract PASSED |
 | 4 | `run_all.py` → `output/smart_door_lock/UC-0x/` + summaries | done |
 | 5 | AI as the default (Llama drafts, code checks, human approves) | done — contract PASSED in AI mode |
 | 6 | `review.py`: human approval in the terminal | done |
@@ -53,7 +53,7 @@ record `needs_review=True`.
 |---|---|---|
 | Requirements | each requirement and its verification, written from the threat facts and the knowledge base (cited attack pattern + its official ATT&CK mitigations), then toned down in a second call | one "shall" sentence, no ids, clause numbers or levels; mitigation ids only from those offered; the tone-down may not overclaim or grow; the first draft is kept (`draft_text`) for the reviewer to compare |
 | Trace/Audit | the TARA report's executive summary | every number and id must be in the facts, no id ranges, no claim of sign-off / certification / compliance / complete traceability that the facts do not support |
-| Consistency | contradictions between item-definition assumptions/scope and threats (M1) | both quotes verbatim, the two sides share a content word; reported as `low`, "expert to confirm" |
+| Consistency | contradictions between item-definition assumptions/scope and threats (M1) | both quotes verbatim, the two sides share a specific word and the same component; reported as `low`, "expert to confirm" |
 
 If a draft fails a check or the model call fails, it is sent back once with the
 reason. Requirements then have no template to fall back on (req-v2): a failed
@@ -274,28 +274,39 @@ found it, qualified `affected_ids`, the exact diagram `elements`, `evidence`
 quoting the input fields, and a proposed fix. All issues start `open`
 (`issues_resolved = 0`); resolving them is the expert's job.
 
+Every issue also says **why** it got its severity (`severity_reason`) and how far it can be
+trusted (`confidence`: exact id match 0.95, asset-name match 0.8, text similarity 0.75, model 0.5).
+
 | Check | Finds | Severity |
 |---|---|---|
-| C1 | orphans from the Trace/Audit matrix | asset: medium, others: high |
+| C1 | orphans from the Trace/Audit matrix — **one issue per kind**; assets already under C5 are not repeated | assets: medium if a command/credential or rated High in another use case, else low; others: high |
 | C2 | Medium/High risks with no requirement | by risk level |
 | C3 | data stores / flow payloads that are neither asset nor excluded | store high; payload medium if it crosses a boundary, else low |
 | C4 | asset sources pointing at diagram elements that do not exist | high |
-| C5 | boundary-crossing flows whose assets have no threat | medium |
+| C5 | boundary-crossing flows whose assets have no threat — same crossing + same assets = one issue | high if it enters from External, carries a command/credential, or another use case rates the data High; else medium |
 | C6 | flow ends, flow boundaries and zone membership disagree | medium / high |
-| C7 | STRIDE category violates a property the asset does not claim | medium |
+| C7 | STRIDE category violates a property the asset does not claim | medium if the threat is High, else low |
 | C8 | residual above risk, unmarked adjustments, resistance without Reduce | high / medium / low |
 | C9 | values a requirement copied no longer match its risk/compliance record | high |
 | C10 | stale baselines, plus an (imprecise) change-impact entry each | high |
 | C11 | empty damage-scenario severities, threats without a catalogue reference | low / medium |
-| M1 | *optional model:* item-definition assumption/scope vs threat contradictions | low |
+| C12 | Team 3's own requirements: no wording (high), measure misses the STRIDE type (medium), near-duplicates (medium), confidence < 70 % (low) | as listed |
+| C13 | the same asset (by name) in the product's other use cases: different C/I/A/Auth, or the same STRIDE type rated / treated differently | attributes medium; ratings low, medium if 2+ levels apart or treatment differs |
+| M1 | *optional model:* item-definition assumption/scope vs threat contradictions — kept only with verbatim quotes, a shared specific word and the **same component** | low |
 
-Demo result: UC-01 20 issues, UC-02 16, UC-03 16 — the orphan assets, boundary
-flows nobody threatened (e.g. UC-01 F12 BLE unlock), UC-02 payloads that are not
-assets (guest ID, OTA signature/version), I-threats on assets without C
-(UC-01 T4/AS-17, T9/AS-9) and the empty severities.
+`run_all.py` passes every use case's Team 1/Team 2 inputs to the agent
+(`other_usecases`) so C13 can run; without them C13 is skipped and says so.
 
-**Confidence** = 0.95 × deterministic checks run ÷ 11; checks that need the
-diagram are skipped (and named) when there is none. M1 never adds confidence.
+Demo result: UC-01 11 issues with Llama wording (was 21; 12 with template wording, which adds a duplicate), UC-02 13, UC-03 10 (template wording). UC-01: the
+unlock tap from outside (F1), the app→cloud command (F2) and the BLE unlock (F12)
+crossing boundaries with no threat are **high**; C12 flags requirements that state the
+same measure for two assets when the model falls back to generic wording; UC-01 and UC-03 disagree on the e-key database's and
+audit log's attributes.
+
+**Confidence** = 0.95 × coverage (checks run ÷ 13) × input_data (lowered by empty
+damage severities / missing catalogue refs) × matching (share of findings that
+rest on names, text or the model) × model (0.9 if the model check could not
+run). Each factor below 1.0 has a reason in `confidence_reasons`.
 
 **Change impact** (SRS step 10): `ConsistencyAgent().change_impact(changed=…,
 before=…, after=…, …)` diffs two versions of an asset table, diagram, threat,

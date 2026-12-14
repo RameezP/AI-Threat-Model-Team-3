@@ -81,7 +81,7 @@ def test_usecases_dashboard_numbers(world):
     d = world["client"].get("/api/usecases").json()
     uc1, uc2 = d["usecases"]
     assert uc1["has_run"] and not uc2["has_run"]
-    assert uc1["requirements_count"] == 10 and uc1["orphans_count"] == 11 and uc1["issues"]["issues"] == 20
+    assert uc1["requirements_count"] == 10 and uc1["orphans_count"] == 11 and uc1["issues"]["issues"] == 12
     assert uc1["chains"] == {"team1": "intact", "team2": "intact"} and uc1["title"]
     assert uc1["review"]["counts"]["undecided"] == 10 and uc1["review"]["signed"] is False
 
@@ -90,7 +90,7 @@ def test_outputs_and_reports(world):
     c = world["client"]
     assert c.get("/api/usecases/UC-01/requirements").json()["content"]["requirements"][0]["id"] == "SR-01"
     assert "rows" in c.get("/api/usecases/UC-01/trace").json()["content"]
-    assert c.get("/api/usecases/UC-01/consistency").json()["extra_columns"]["issues_found"] == 20
+    assert c.get("/api/usecases/UC-01/consistency").json()["extra_columns"]["issues_found"] == 12
     assert c.get("/api/usecases/UC-01/report").json()["markdown"].startswith("#")
     assert c.get("/api/usecases/UC-02/requirements").status_code == 404
     assert c.get("/api/usecases/UC-09/requirements").status_code == 404

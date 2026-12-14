@@ -410,6 +410,8 @@ function drawConsistency(box, consDoc) {
           status(i.status)),
         h('p', {}, i.description),
         h('dl', { class: 'kv' },
+          h('dt', {}, 'Why this severity'), h('dd', {}, i.severity_reason || '—'),
+          h('dt', {}, 'Confidence'), h('dd', {}, i.confidence != null ? `${Math.round(i.confidence * 100)}%` : '—'),
           h('dt', {}, 'Evidence'), h('dd', {}, h('blockquote', { class: 'quote' }, i.evidence)),
           h('dt', {}, 'Affected ids'), h('dd', { class: 'mono small' }, (i.affected_ids || []).join(', ') || '—'),
           h('dt', {}, 'Diagram elements'), h('dd', { class: 'mono small' }, (i.elements || []).join(', ') || '—'),
@@ -453,7 +455,11 @@ function drawConsistency(box, consDoc) {
       h('label', { class: 'check-item small' }, aiCb, 'AI-found only (M1)')),
     tblHolder,
     detailSlot,
-    h('h2', {}, 'Consistency checks (C1–C11 + M1)'),
+    (cc.confidence_reasons || []).length
+      ? h('p', { class: 'small muted mt-2' }, h('strong', {}, `Report confidence ${Math.round((consDoc.confidence || 0) * 100)}%: `),
+          cc.confidence_reasons.join('; '))
+      : null,
+    h('h2', {}, 'Consistency checks (C1–C13 + M1)'),
     table([
       { key: 'id', label: 'Check', nowrap: true, render: (c) => h('span', { class: 'cell-id' }, c.id) },
       { key: 'name', label: 'Name' },

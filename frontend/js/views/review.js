@@ -375,6 +375,7 @@ export default async function render(root, ctx) {
               iss.source === 'model' ? badge('accent', 'Found by AI', 'model') : null),
             dec ? status(dec.decision, `${dec.decision} by ${dec.reviewer}`) : status('open', 'Not decided')),
           h('p', { class: 'mt-2' }, iss.description),
+          iss.severity_reason ? h('p', { class: 'small muted mt-2' }, h('strong', {}, `Why ${iss.severity}: `), iss.severity_reason) : null,
           h('p', { class: 'small muted mt-2' }, h('strong', {}, 'Evidence: '), iss.evidence),
           h('p', { class: 'small muted mt-1' }, h('strong', {}, 'Proposed fix: '), iss.proposed_fix),
           dec && dec.reason ? h('p', { class: 'small mt-2' }, h('strong', {}, 'Resolution note: '), dec.reason) : null,

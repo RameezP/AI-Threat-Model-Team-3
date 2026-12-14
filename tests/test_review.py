@@ -57,7 +57,7 @@ def log_path(tmp_path):
     return next(tmp_path.glob("UC-02/*/decisions.json"))
 
 
-N_ISSUES = 16
+N_ISSUES = 13
 
 
 @needs_input

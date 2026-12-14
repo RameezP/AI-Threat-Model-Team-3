@@ -23,6 +23,9 @@ IssueKind = Literal[
     "broken_reference",    # an id that points at nothing (asset source → diagram element, …)
     "unthreatened_flow",   # a trust-boundary-crossing flow whose data has no approved threat
     "missing_data",        # a value the inputs leave empty (e.g. damage-scenario severity)
+    "duplicate_requirement",  # two Team 3 requirements that say the same thing
+    "weak_requirement",       # a Team 3 requirement with no wording, low confidence, or a measure that misses the threat
+    "cross_usecase",          # the same asset is described or rated differently in another use case
 ]
 
 
@@ -39,6 +42,10 @@ class ConsistencyIssue(BaseModel):
     check: str = Field(default="", description="Which check found it, e.g. 'C3 diagram coverage'")
     elements: list[str] = Field(default_factory=list, description="Exact diagram elements involved (qualified)")
     source: Literal["rule", "model"] = "rule"
+    severity_reason: str = Field(default="", description="Why this severity, in words")
+    confidence: float = Field(default=0.95, ge=0.0, le=1.0,
+                              description="How far the finding can be trusted: exact data match high, "
+                                          "name or text matching lower, model findings lowest")
 
 
 class ChangeImpact(BaseModel):
@@ -67,3 +74,5 @@ class ConsistencyReport(ArtefactRecord):
     # ── Team 3 additions ──
     checks: list[CheckRun] = Field(default_factory=list, description="Every check, whether it ran, and why not")
     counts: dict[str, int] = Field(default_factory=dict)
+    confidence_factors: dict[str, float] = Field(default_factory=dict, description="factor -> value (1.0 = no doubt)")
+    confidence_reasons: list[str] = Field(default_factory=list, description="One line per factor below 1.0")

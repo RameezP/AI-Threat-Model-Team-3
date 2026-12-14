@@ -4,12 +4,6 @@ import { h, clear, badge, empty, notice, selectBox, skeletonRows, status, table,
 import { icon } from '../icons.js';
 import { get, API } from '../api.js';
 
-function verdictBadge(ok) {
-  if (ok === true) return badge('ok', 'OK', 'check-circle');
-  if (ok === false) return badge('bad', 'BROKEN', 'x-circle');
-  return badge('neutral', 'not checked', 'circle');
-}
-
 function teamBadge(teamKey, teamLabel) {
   const tone = teamKey === 'team1' ? 'neutral' : teamKey === 'team2' ? 'warn' : teamKey === 'team3_agents' ? 'accent' : 'ok';
   return badge(tone, teamLabel);
@@ -204,13 +198,6 @@ export default async function render(root, ctx) {
     return ev.teamKey === teamFilter;
   }
 
-  function setTeamFilter(next) {
-    teamFilter = teamFilter === next ? 'all' : next;
-    const sel = document.getElementById('audit-team-filter');
-    if (sel) sel.value = teamFilter;
-    if (lastData) drawTrails(lastData);
-  }
-
   function drawTrails(data) {
     const tr = data.trails || {};
     const t1 = tr.team1 || {};
@@ -219,33 +206,6 @@ export default async function render(root, ctx) {
     const rv = tr.review || {};
 
     clear(content);
-
-    // Compact 4-trail verification status strip (click any card to filter team-wise)
-    const stripCards = [
-      { key: 'team1', title: 'Team 1', info: t1, sub: `${t1.mine_count ?? 0} ${uc} events` },
-      { key: 'team2', title: 'Team 2', info: t2, sub: t2.membership || '' },
-      { key: 'team3_agents', title: 'Team 3 · Agents', info: ag, sub: ag.has_run ? `${ag.mode}${ag.model ? ` · ${ag.model}` : ''}` : 'no run yet' },
-      { key: 'team3_review', title: 'Team 3 · Review', info: rv, sub: `${(rv.runs || []).length} run(s)` },
-    ];
-
-    content.append(
-      h('div', { class: 'audit-summary-strip', 'aria-label': 'Verification status per team' },
-        stripCards.map((c) => {
-          const active = teamFilter === c.key;
-          return h('button', {
-            type: 'button',
-            class: `audit-summary-card${active ? ' active' : ''}`,
-            'aria-pressed': active ? 'true' : 'false',
-            onclick: () => setTeamFilter(c.key),
-          },
-          h('div', { class: 'row' },
-            h('strong', {}, c.title),
-            h('span', { class: 'grow' }),
-            verdictBadge(c.info.ok)),
-          h('div', { class: 'small muted' }, c.info.summary || ''),
-          c.sub ? h('div', { class: 'small faint mono' }, c.sub) : null);
-        })),
-    );
 
     // Surface any integrity problems prominently
     const problems = [];

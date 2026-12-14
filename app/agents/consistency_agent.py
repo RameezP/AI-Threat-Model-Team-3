@@ -4,30 +4,46 @@ Consistency Agent — SRS §3.1, §3.2 steps 9 (consistency & gap check) and 10
 
 Deterministic checks (each listed in `checks`, with whether it ran and why not):
 
-  C1  orphans                 — carried from the Trace/Audit Agent's matrix
+  C1  orphans                 — carried from the Trace/Audit matrix, ONE issue per kind; assets already
+                                reported under C5 (with their boundary flow) are not repeated here
   C2  untreated threats       — Medium/High risks with no requirement
   C3  diagram coverage        — DFD data stores and flow payloads that are neither an asset nor excluded
   C4  broken references       — asset sources pointing at diagram elements that do not exist
-  C5  unthreatened flows      — trust-boundary-crossing flows whose data no approved threat covers
+  C5  unthreatened flows      — trust-boundary-crossing flows whose data no approved threat covers;
+                                flows with the same crossing and the same assets are one issue
   C6  diagram integrity       — flow ends, flow boundaries and trust-boundary membership agree
   C7  attribute vs STRIDE     — a threat violates a property its asset does not claim (e.g. I on an asset without C)
   C8  risk record coherence   — residual above risk, unexplained or unreasoned adjustments, resistance without Reduce
   C9  requirement vs inputs   — values a requirement copied no longer match its risk / compliance record
   C10 stale artefacts         — every recorded baseline against the approved versions (+ change impact)
   C11 missing data            — empty damage-scenario severities, threats without a catalogue reference
+  C12 requirement quality     — Team 3's own requirements: duplicates, no wording, low confidence, a measure
+                                that does not fit the threat type
+  C13 across use cases        — the same asset (by name) in the other use cases of the product: different
+                                security attributes, different risk or treatment for the same STRIDE type.
+                                Needs `other_usecases`; skipped (and said so) without it.
+
+Severity is not flat. Every issue says why in `severity_reason`. For gaps (C1, C5) it rises when the data
+crosses in from outside the product, carries a command or a credential, or another use case rates a
+threat on the same asset High.
 
 Model check (on by DEFAULT, see `llm_mode.py`; ``use_llm=False`` / ``TEAM3_USE_LLM=0`` turns it off):
 
   M1  prose contradictions    — between the item definition's assumptions/scope and the approved threats.
-      Code keeps a finding only if both quotes are verbatim and the two sides share a content word.
+      Code keeps a finding only if both quotes are verbatim, the two sides share a specific (not generic
+      security) word, and they are about the same component (the phone's storage is not the lock's).
 
 Change impact (step 10): `change_impact(...)` diffs two versions of one artefact and walks the
 link graph (diagram element → asset → threat → risk → compliance → requirement). `run()` adds an
 imprecise impact entry for every stale baseline it finds, because without the old content only the
 versions are known.
 
-Confidence = 0.95 × (deterministic checks that ran ÷ checks possible). A check that cannot run
-(e.g. no diagrams) lowers it and says why. The model check is not counted.
+Confidence — how far the report can be trusted, as 0.95 × factors (each with a reason):
+  coverage       checks that ran ÷ checks possible
+  input_data     lowered when inputs the checks weigh by are empty (damage severities, catalogue refs)
+  matching       lowered by findings that rest on name or text matching rather than exact ids
+  model          lowered when the model check was on but could not run
+Each issue carries its own `confidence` too (exact id match 0.95, name/text match 0.75–0.8, model 0.5).
 """
 
 from __future__ import annotations
@@ -47,13 +63,44 @@ CHECKS = [
     ("C1", "orphans"), ("C2", "untreated threats"), ("C3", "diagram coverage"), ("C4", "broken references"),
     ("C5", "unthreatened boundary flows"), ("C6", "diagram integrity"), ("C7", "attribute vs STRIDE"),
     ("C8", "risk record coherence"), ("C9", "requirement vs inputs"), ("C10", "stale artefacts"),
-    ("C11", "missing data"),
+    ("C11", "missing data"), ("C12", "requirement quality"), ("C13", "across use cases"),
 ]
 NEEDS_DIAGRAMS = {"C3", "C4", "C5", "C6"}
 #: STRIDE category -> the security property a threat of that category violates.
 STRIDE_ATTRIBUTE = {"S": "Auth", "T": "I", "I": "C", "D": "A"}
 RISK_ORDER = {"very low": 1, "low": 2, "medium": 3, "high": 4, "very high": 5}
 WORD = re.compile(r"[a-z0-9]{4,}")
+#: Words that say nothing about WHICH thing a statement is about (M1 relevance rule).
+GENERIC = {"secure", "security", "unauthorized", "unauthorised", "attacker", "attack", "threat", "sensitive",
+           "protect", "protected", "protection", "information", "system", "manipulation", "leak"}
+#: Component head words; a statement and a threat about different ones are unrelated (M1).
+COMPONENT_WORDS = {"phone": "phone", "smartphone": "phone", "router": "router", "mobile": "app", "app": "app",
+                   "cloud": "cloud", "lock": "lock", "element": "secure element", "bootloader": "lock",
+                   "firmware": "lock", "ota": "ota", "ble": "ble", "wi-fi": "wifi", "wifi": "wifi", "email": "email"}
+#: Data that makes an unthreatened crossing serious: it carries a command or a credential.
+CRITICAL = re.compile(r"\b(unlock|lock command|command|key|keys|e-key|token|credential|password|secret|nonce|mac|"
+                      r"signature|firmware|permission|permissions)\b", re.I)
+#: Issue confidence by how the finding was made.
+ISSUE_CONF = {"exact": 0.95, "name": 0.8, "text": 0.75, "model": 0.5}
+LOW_REQ_CONFIDENCE = 0.7
+#: Severity reasons for checks whose severity follows directly from the data.
+DEFAULT_WHY = {
+    ("C2", "high"): "the untreated threat is rated High or above",
+    ("C2", "medium"): "the untreated threat is rated Medium",
+    ("C3", "high"): "a whole data store is missing from the asset table",
+    ("C3", "medium"): "the payload crosses a trust boundary",
+    ("C3", "low"): "the payload stays inside one trust zone",
+    "C4": "a broken id hides what the asset really is",
+    ("C6", "high"): "a flow end that does not exist breaks every check that walks the diagram",
+    ("C6", "medium"): "the zone of an element is ambiguous, so boundary checks may be wrong",
+    ("C8", "high"): "the residual risk is above the risk it should reduce",
+    "C8": "the risk record contradicts itself",
+    "C9": "the requirement rests on values that changed",
+    "C10": "an artefact was built on an older approved version",
+    ("C11", "medium"): "threats without a catalogue reference cannot be checked against the knowledge base",
+    ("C11", "low"): "missing input, not a finding about the product",
+}
+DUPLICATE_JACCARD = 0.7
 STOPWORDS = {"with", "from", "that", "this", "into", "through", "there", "their", "data", "have", "user",
              "access", "only", "will", "shall", "gives", "provides", "via"}
 PAYLOAD_REF = re.compile(r"^(?P<el>[A-Za-z]+\d+)(?:#(?P<idx>\d+))?$")
@@ -74,9 +121,14 @@ class ConsistencyAgent(BaseAgent):
     artefact_type = "consistency"
     prompt_template_version = CONSISTENCY_PROMPT_VERSION
 
-    def __init__(self, use_llm: Optional[bool] = None) -> None:
+    def __init__(self, use_llm: Optional[bool] = None, other_usecases: Optional[dict] = None) -> None:
+        """
+        other_usecases: {usecase_id: {"assets": …, "threats": …, "risks": …}} for the product's other use
+        cases (Team 1/Team 2 inputs). Used by C13 only; the current use case is ignored if present.
+        """
         super().__init__()
         self.use_llm = use_llm_default() if use_llm is None else use_llm
+        self.other_usecases = other_usecases or {}
 
     def run(
         self,
@@ -97,6 +149,9 @@ class ConsistencyAgent(BaseAgent):
         self._uc = uc
         self._issues: list[ConsistencyIssue] = []
         ctx = self._context(assets, threats, risks, compliance, requirements)
+        ctx["others"] = {k: self._context(v.get("assets") or {}, v.get("threats") or {}, v.get("risks") or {}, {},
+                                          {}) for k, v in sorted(self.other_usecases.items()) if k != uc}
+        ctx["flow_gaps"] = self._flow_gaps(diagrams, ctx) if diagrams else []
         runs: list[CheckRun] = []
         impacts: list[ChangeImpact] = []
 
@@ -104,15 +159,19 @@ class ConsistencyAgent(BaseAgent):
             if cid in NEEDS_DIAGRAMS and not diagrams:
                 runs.append(CheckRun(id=cid, name=name, ran=False, skipped_reason="no approved diagrams supplied"))
                 return
+            if cid == "C13" and not ctx["others"]:
+                runs.append(CheckRun(id=cid, name=name, ran=False,
+                                     skipped_reason="no other use cases of the product supplied"))
+                return
             before = len(self._issues)
             fn()
             runs.append(CheckRun(id=cid, name=name, ran=True, issues=len(self._issues) - before))
 
-        do("C1", "orphans", lambda: self._c1_orphans(traceability))
+        do("C1", "orphans", lambda: self._c1_orphans(traceability, ctx))
         do("C2", "untreated threats", lambda: self._c2_untreated(ctx))
         do("C3", "diagram coverage", lambda: self._c3_coverage(diagrams, assets))
         do("C4", "broken references", lambda: self._c4_references(diagrams, assets))
-        do("C5", "unthreatened boundary flows", lambda: self._c5_flows(diagrams, ctx))
+        do("C5", "unthreatened boundary flows", lambda: self._c5_flows(ctx))
         do("C6", "diagram integrity", lambda: self._c6_diagram(diagrams))
         do("C7", "attribute vs STRIDE", lambda: self._c7_attributes(ctx))
         do("C8", "risk record coherence", lambda: self._c8_risks(ctx))
@@ -121,14 +180,20 @@ class ConsistencyAgent(BaseAgent):
             self._c10_stale(item_definition, usecase, diagrams, assets, threats, risks, compliance,
                             requirements, traceability, versions, ctx)))
         do("C11", "missing data", lambda: self._c11_missing(ctx))
+        do("C12", "requirement quality", lambda: self._c12_requirement_quality(ctx))
+        do("C13", "across use cases", lambda: self._c13_cross_usecase(ctx))
+        m1_note = None
         if self.use_llm:
             before = len(self._issues)
-            note = self._m1_prose(item_definition, ctx)
-            runs.append(CheckRun(id="M1", name="prose contradictions (model)", ran=note is None,
-                                 issues=len(self._issues) - before, skipped_reason=note))
+            m1_note = self._m1_prose(item_definition, ctx, diagrams)
+            runs.append(CheckRun(id="M1", name="prose contradictions (model)", ran=m1_note is None,
+                                 issues=len(self._issues) - before, skipped_reason=m1_note))
 
         ran = sum(1 for r in runs if r.ran and r.id.startswith("C"))
-        confidence = CONFIDENCE_CEILING * ran / len(CHECKS)
+        factors, reasons = self._confidence(runs, ran, ctx, m1_note)
+        confidence = CONFIDENCE_CEILING
+        for v in factors.values():
+            confidence *= v
         sev = defaultdict(int)
         for i in self._issues:
             sev[i.severity] += 1
@@ -137,7 +202,7 @@ class ConsistencyAgent(BaseAgent):
             id="CONS-01", session_id=session_id, usecase_id=uc, issues=self._issues, change_impact=impacts,
             checks=runs, counts={"issues": len(self._issues), "high": sev["high"], "medium": sev["medium"],
                                  "low": sev["low"], "checks_run": ran, "checks_possible": len(CHECKS)},
-            confidence=round(confidence, 4),
+            confidence=round(confidence, 4), confidence_factors=factors, confidence_reasons=reasons,
             ai_rationale=(f"{ran}/{len(CHECKS)} deterministic checks ran; {len(self._issues)} issue(s) "
                           f"({sev['high']} high, {sev['medium']} medium, {sev['low']} low); "
                           f"{len(impacts)} change-impact entr(y/ies)."
@@ -145,17 +210,90 @@ class ConsistencyAgent(BaseAgent):
                           + (" Model prose check on." if self.use_llm else " No model used.")),
         )
 
+    def _confidence(self, runs: list[CheckRun], ran: int, ctx: dict, m1_note: Optional[str]):
+        """Report confidence factors (1.0 = no doubt), each below 1.0 with a reason."""
+        f: dict[str, float] = {}
+        why: list[str] = []
+        f["coverage"] = round(ran / len(CHECKS), 4)
+        if ran < len(CHECKS):
+            why.append(f"coverage {f['coverage']:.2f}: {len(CHECKS) - ran} of {len(CHECKS)} checks could not run ("
+                       + ", ".join(r.id for r in runs if not r.ran and r.id.startswith("C")) + ")")
+        data = 1.0
+        assets = ctx["assets"]
+        if assets:
+            no_sev = sum(1 for a in assets.values()
+                         if not any(d.get("severity") for d in a.get("damage_scenarios") or []))
+            if no_sev:
+                data -= 0.1 * no_sev / len(assets)
+                why.append(f"input_data: {no_sev}/{len(assets)} assets have no damage severity, so severity is "
+                           "weighed by data type and boundary only")
+        threats = ctx["threat_list"]
+        if threats:
+            no_ref = sum(1 for t in threats if not t.get("references"))
+            if no_ref:
+                data -= 0.05 * no_ref / len(threats)
+                why.append(f"input_data: {no_ref}/{len(threats)} threats cite no catalogue entry")
+        f["input_data"] = round(data, 4)
+        if self._issues:
+            fuzzy = [i for i in self._issues if i.confidence < ISSUE_CONF["exact"]]
+            f["matching"] = round(1 - 0.2 * len(fuzzy) / len(self._issues), 4)
+            if fuzzy:
+                why.append(f"matching: {len(fuzzy)} of {len(self._issues)} findings rest on name, text or model "
+                           "matching rather than exact ids (" + ", ".join(i.id for i in fuzzy) + ")")
+        else:
+            f["matching"] = 1.0
+        f["model"] = 0.9 if (self.use_llm and m1_note) else 1.0
+        if f["model"] < 1:
+            why.append(f"model: the prose check could not run ({m1_note})")
+        return f, why
+
     # ── helpers ─────────────────────────────────────────────────────
 
     def _q(self, local: str) -> str:
         return f"{self._uc}/{local}"
 
     def _add(self, check: str, kind: str, severity: str, affected: list[str], description: str, evidence: str,
-             fix: str, elements: Optional[list[str]] = None, source: str = "rule") -> None:
+             fix: str, elements: Optional[list[str]] = None, source: str = "rule", why: str = "",
+             conf: str = "exact") -> None:
         self._issues.append(ConsistencyIssue(
             id=f"CI-{len(self._issues) + 1:02d}", check=check, kind=kind, severity=severity,
             affected_ids=[self._q(a) if "/" not in a else a for a in affected], description=description,
-            evidence=evidence, proposed_fix=fix, elements=[self._q(e) for e in (elements or [])], source=source))
+            evidence=evidence, proposed_fix=fix, elements=[self._q(e) for e in (elements or [])], source=source,
+            severity_reason=why or DEFAULT_WHY.get((check, severity), DEFAULT_WHY.get(check, "")),
+            confidence=ISSUE_CONF[conf]))
+
+    @staticmethod
+    def _norm(name: str) -> str:
+        return re.sub(r"\s+", " ", str(name or "").strip().lower())
+
+    def _other_high(self, ctx: dict, aid: str) -> list[str]:
+        """Threats another use case rates High (or above) on an asset with the same name."""
+        name = self._norm(ctx["assets"].get(aid, {}).get("name"))
+        out = []
+        for ouc, octx in ctx["others"].items():
+            for oa in octx["assets"].values():
+                if self._norm(oa.get("name")) != name:
+                    continue
+                for t in octx["threat_list"]:
+                    lvl = str(octx["risks"].get(t["id"], {}).get("risk_level", ""))
+                    if oa["id"] in t.get("asset_ids", []) and RISK_ORDER.get(lvl.lower(), 0) >= RISK_ORDER["high"]:
+                        out.append(f"{ouc} rates {t['id']} ({'/'.join(t.get('stride') or [])}) on "
+                                   f"'{oa.get('name')}' {lvl}")
+        return out
+
+    def _aggravating(self, ctx: dict, asset_ids: list[str], outer: Optional[str] = None) -> list[str]:
+        """Reasons an unthreatened item is serious, in words."""
+        out = []
+        if outer:
+            out.append(f"it enters from outside the product ({outer})")
+        crit = [f"{a} '{ctx['assets'][a].get('name')}'" for a in asset_ids
+                if a in ctx["assets"] and CRITICAL.search(str(ctx["assets"][a].get("name", "")))]
+        if crit:
+            out.append("it carries a command or credential: " + ", ".join(crit))
+        hot = [h for a in asset_ids for h in self._other_high(ctx, a)]
+        if hot:
+            out.append("another use case rates a threat on the same data High: " + "; ".join(hot[:3]))
+        return out
 
     @staticmethod
     def _context(assets, threats, risks, compliance, requirements) -> dict:
@@ -186,13 +324,34 @@ class ConsistencyAgent(BaseAgent):
 
     # ── C1–C11 ──────────────────────────────────────────────────────
 
-    def _c1_orphans(self, traceability: dict) -> None:
+    def _c1_orphans(self, traceability: dict, ctx: dict) -> None:
+        in_c5 = {a for g in ctx["flow_gaps"] for a in g["carried"]}
+        by_kind: dict[str, list] = defaultdict(list)
+        skipped = []
         for o in traceability.get("orphans", []):
-            sev = "medium" if o["kind"] == "asset" else "high"
-            self._add("C1", "orphan", sev, [o["id"]], f"{o['kind'].capitalize()} {o['id']} is not fully traced.",
-                      f"Trace/Audit: {o['reason']}",
-                      "Link it, or record why it needs no link." if o["kind"] != "asset" else
-                      "Add a threat for this asset, or record why none applies.")
+            if o["kind"] == "asset" and o["id"] in in_c5:
+                skipped.append(o["id"])
+                continue
+            by_kind[o["kind"]].append(o)
+        for kind, items in by_kind.items():
+            ids = [o["id"] for o in items]
+            evidence = "Trace/Audit orphans: " + "; ".join(f"{o['id']}: {o['reason']}" for o in items)
+            if kind == "asset":
+                reasons = self._aggravating(ctx, ids)
+                sev = "medium" if reasons else "low"
+                named = ", ".join(f"{a} '{ctx['assets'].get(a, {}).get('name', '?')}'" for a in ids)
+                self._add("C1", "orphan", sev, ids,
+                          f"{len(ids)} asset(s) have no approved threat and no requirement: {named}."
+                          + (f" (Assets {', '.join(skipped)} are reported under C5 with their boundary flow.)"
+                             if skipped else ""),
+                          evidence, "Add a threat for each asset, or record why none applies.",
+                          why=("; ".join(reasons) if reasons else
+                               "no command or credential, no boundary crossing, no High rating elsewhere"))
+            else:
+                self._add("C1", "orphan", "high", ids,
+                          f"{len(ids)} {kind}(s) not fully traced: {', '.join(ids)}.", evidence,
+                          "Link each one, or record why it needs no link.",
+                          why=f"a {kind} without its links breaks the trace chain the audit relies on")
 
     def _c2_untreated(self, ctx: dict) -> None:
         for tid, risk in ctx["risks"].items():
@@ -255,24 +414,43 @@ class ConsistencyAgent(BaseAgent):
                           "Correct the asset's source, or re-run the Asset Agent on the approved diagram.",
                           elements=[b.split('#')[0] for b in bad])
 
-    def _c5_flows(self, diagrams: dict, ctx: dict) -> None:
+    def _flow_gaps(self, diagrams: dict, ctx: dict) -> list[dict]:
+        """Boundary-crossing flows whose assets no threat targets; same crossing + same assets = one group."""
         on_flow = defaultdict(set)
         for a in ctx["assets"].values():
             for el in self._source_elements(a):
                 on_flow[el.split("#")[0]].add(a["id"])
+        groups: dict[tuple, dict] = {}
         for f in diagrams.get("data_flows", []):
             fb, tb = f.get("from_boundary"), f.get("to_boundary")
             if fb is None or tb is None or fb == tb:
                 continue
             carried = sorted(on_flow.get(f["id"], set()), key=lambda s: int(s.split("-")[1]))
             if carried and not (set(carried) & ctx["targeted"]):
-                self._add("C5", "unthreatened_flow", "medium", carried,
-                          f"Flow {f['id']} ({f.get('name')}) crosses {fb}→{tb}, but none of its assets has an "
-                          "approved threat.",
-                          f"diagram.data_flows[{f['id']}] {f.get('source')}→{f.get('destination')} carries "
-                          f"{carried}; threats target none of them",
-                          "Ask Team 2 to analyse this boundary crossing, or record why it is out of scope.",
-                          elements=[f["id"]])
+                g = groups.setdefault((fb, tb, tuple(carried)), {"from": fb, "to": tb, "carried": carried,
+                                                                 "flows": []})
+                g["flows"].append(f)
+        return list(groups.values())
+
+    def _c5_flows(self, ctx: dict) -> None:
+        for g in ctx["flow_gaps"]:
+            fb, tb, carried, flows = g["from"], g["to"], g["carried"], g["flows"]
+            outer = fb if fb.lower() == "external" else (tb if tb.lower() == "external" else None)
+            reasons = self._aggravating(ctx, carried, outer)
+            names = ", ".join(f"{f['id']} ({f.get('name')})" for f in flows)
+            what = ", ".join(f"{a} {ctx['assets'][a].get('name')!r}" for a in carried)
+            label = "Flow" if len(flows) == 1 else "Flows"
+            self._add("C5", "unthreatened_flow", "high" if reasons else "medium", carried,
+                      f"{label} {names} cross{'es' if len(flows) == 1 else ''} {fb}→{tb}, but none of the assets "
+                      f"carried ({what}) has an "
+                      "approved threat.",
+                      "; ".join(f"diagram.data_flows[{f['id']}] {f.get('source')}→{f.get('destination')}"
+                                for f in flows) + f" carry {carried}; threats target none of them",
+                      "Ask Team 2 to analyse this boundary crossing, or record why it is out of scope.",
+                      elements=[f["id"] for f in flows],
+                      why=("; ".join(reasons) if reasons else
+                           "crosses a trust boundary, but carries no command or credential and no other use case "
+                           "rates a High threat on it"))
 
     def _c6_diagram(self, diagrams: dict) -> None:
         ents = {e["id"]: e for e in diagrams.get("entities", [])}
@@ -313,12 +491,16 @@ class ConsistencyAgent(BaseAgent):
                 for s in t.get("stride") or []:
                     need = STRIDE_ATTRIBUTE.get(str(s).upper()[:1])
                     if need and need not in attrs:
-                        self._add("C7", "contradiction", "medium", [t["id"], aid],
+                        lvl = str(ctx["risks"].get(t["id"], {}).get("risk_level") or "unrated")
+                        high = RISK_ORDER.get(lvl.lower(), 0) >= RISK_ORDER["high"]
+                        self._add("C7", "contradiction", "medium" if high else "low", [t["id"], aid],
                                   f"{t['id']} is a STRIDE-{s} threat (violates {need}) on {aid} '{a.get('name')}', "
                                   f"but the asset table does not list {need} for it.",
                                   f"threats[{t['id']}].stride={t.get('stride')}; assets[{aid}].attributes={sorted(attrs)}",
                                   f"Either add {need} to {aid}'s security attributes (Team 1), or re-classify the "
-                                  "threat (Team 2).")
+                                  "threat (Team 2).",
+                                  why=f"{t['id']} is rated {lvl}: " + ("a High risk rests on a property the asset "
+                                      "does not claim" if high else "the mismatch matters less below High"))
 
     def _c8_risks(self, ctx: dict) -> None:
         for tid, r in ctx["risks"].items():
@@ -408,9 +590,130 @@ class ConsistencyAgent(BaseAgent):
             self._add("C11", "missing_data", "medium", no_ref, "Threats without a catalogue reference (SRS §3.4 citations).",
                       f"threats[{', '.join(no_ref)}].references empty", "Team 2 to cite a CAPEC/ATT&CK/CWE entry.")
 
+    # ── C12: Team 3's own requirements ──────────────────────────────
+
+    def _req_core(self, req: dict) -> set:
+        """Content words of the requirement sentence, without the resistance clause and the asset's own name."""
+        text = re.split(r"\bThe protection shall be resistant\b", str(req.get("requirement") or ""))[0]
+        own = set()
+        for n in req.get("asset_names") or []:
+            own |= self._content_words(str(n))
+        return self._content_words(text) - own
+
+    def _c12_requirement_quality(self, ctx: dict) -> None:
+        reqs = ctx["reqs"]
+        for r in reqs:
+            if r.get("wording_source") == "failed" or not str(r.get("requirement") or "").strip():
+                self._add("C12", "weak_requirement", "high", [r["id"]] + list(r.get("source_threats") or []),
+                          f"{r['id']} has no usable wording: every model draft was refused.",
+                          f"requirements[{r['id']}].wording_source={r.get('wording_source')!r}; "
+                          f"note: {str(r.get('wording_note') or '')[:200]}",
+                          "A reviewer writes the requirement, or rejects it with a reason.",
+                          why="the threat has no requirement anyone can approve until a human writes one")
+                continue
+            factors = r.get("confidence_factors") or {}
+            misses = [k for k in ("protective_action", "fits_threat_type") if factors.get(k, 1.0) < 1.0]
+            if misses:
+                stride = "/".join(s for t in r.get("source_threats") or []
+                                  for s in (ctx["threats"].get(t, {}).get("stride") or []))
+                self._add("C12", "weak_requirement", "medium", [r["id"]] + list(r.get("source_threats") or []),
+                          f"{r['id']}'s measure may not address its STRIDE-{stride or '?'} threat.",
+                          f"requirements[{r['id']}].confidence_factors: "
+                          + ", ".join(f"{k}={factors[k]}" for k in misses)
+                          + f"; text: \"{str(r.get('requirement'))[:160]}\"",
+                          "Reword it so the measure stops the threat (e.g. authenticate for spoofing, verify "
+                          "integrity for tampering, encrypt or restrict access for disclosure).",
+                          why="a requirement that does not stop its threat leaves the risk untreated", conf="text")
+            elif r.get("confidence") is not None and float(r["confidence"]) < LOW_REQ_CONFIDENCE:
+                self._add("C12", "weak_requirement", "low", [r["id"]],
+                          f"{r['id']} has low confidence ({float(r['confidence']):.0%}).",
+                          f"requirements[{r['id']}].confidence={r['confidence']}; reasons: "
+                          + "; ".join(r.get("confidence_reasons") or ["none recorded"]),
+                          "Review the wording closely before approving it.",
+                          why=f"below {LOW_REQ_CONFIDENCE:.0%}; the requirement agent's own checks raised doubts")
+        # duplicates: the same sentence for different assets says nothing specific about either
+        cores = [(r, self._req_core(r)) for r in reqs if r.get("wording_source") != "failed"]
+        seen: set = set()
+        for i, (a, wa) in enumerate(cores):
+            if a["id"] in seen or len(wa) < 4:
+                continue
+            group = [a]
+            for b, wb in cores[i + 1:]:
+                if b["id"] not in seen and len(wb) >= 4 and len(wa & wb) / len(wa | wb) >= DUPLICATE_JACCARD:
+                    group.append(b)
+            if len(group) < 2:
+                continue
+            seen |= {g["id"] for g in group}
+            ids = [g["id"] for g in group]
+            self._add("C12", "duplicate_requirement", "medium",
+                      ids + sorted({t for g in group for t in g.get("source_threats") or []}, key=_tkey),
+                      f"{', '.join(ids)} state the same measure for different assets, so none says what is "
+                      "specific to its threat.",
+                      " | ".join(f"{g['id']}: \"{str(g.get('requirement')).split('. The protection')[0][:140]}\""
+                                 for g in group),
+                      "Make each one specific to its asset and threat, or merge them into one requirement "
+                      "that names every asset.",
+                      why="near-identical wording usually means the model fell back to a generic measure",
+                      conf="text")
+
+    # ── C13: across the product's use cases ─────────────────────────
+
+    def _c13_cross_usecase(self, ctx: dict) -> None:
+        attr_rows, attr_ids, risk_rows, risk_ids, worst = [], [], [], [], 0
+        treat_diff = False
+        for aid, a in ctx["assets"].items():
+            name, attrs = self._norm(a.get("name")), sorted(a.get("attributes") or [])
+            mine = {s: t for t in ctx["threat_list"] if aid in t.get("asset_ids", [])
+                    for s in (t.get("stride") or [])}
+            for ouc, octx in ctx["others"].items():
+                for oa in octx["assets"].values():
+                    if self._norm(oa.get("name")) != name:
+                        continue
+                    oattrs = sorted(oa.get("attributes") or [])
+                    if oattrs != attrs:
+                        attr_rows.append(f"{aid} '{a.get('name')}' is {','.join(attrs)} here but "
+                                         f"{','.join(oattrs)} in {ouc} ({oa['id']})")
+                        attr_ids += [aid, f"{ouc}/{oa['id']}"]
+                    for ot in octx["threat_list"]:
+                        if oa["id"] not in ot.get("asset_ids", []):
+                            continue
+                        for s in ot.get("stride") or []:
+                            t = mine.get(s)
+                            if not t:
+                                continue
+                            r1, r2 = ctx["risks"].get(t["id"], {}), octx["risks"].get(ot["id"], {})
+                            l1, l2 = str(r1.get("risk_level", "")), str(r2.get("risk_level", ""))
+                            gap = abs(RISK_ORDER.get(l1.lower(), 0) - RISK_ORDER.get(l2.lower(), 0))
+                            tdiff = r1.get("treatment") != r2.get("treatment")
+                            if gap or tdiff:
+                                worst, treat_diff = max(worst, gap), treat_diff or tdiff
+                                risk_rows.append(f"{aid} '{a.get('name')}' STRIDE-{s}: {t['id']} {l1}/"
+                                                 f"{r1.get('treatment')} here, {ouc} {ot['id']} {l2}/"
+                                                 f"{r2.get('treatment')}")
+                                risk_ids += [t["id"], f"{ouc}/{ot['id']}"]
+        if attr_rows:
+            self._add("C13", "cross_usecase", "medium", list(dict.fromkeys(attr_ids)),
+                      f"{len(attr_rows)} asset(s) have different security attributes in another use case.",
+                      "; ".join(attr_rows),
+                      "Team 1 to agree one set of attributes per asset across the product, or record why the "
+                      "use case changes them.",
+                      why="the same data cannot need a property in one use case and not in another without a "
+                          "reason; C7 and severity depend on it", conf="name")
+        if risk_rows:
+            sev = "medium" if worst >= 2 or treat_diff else "low"
+            self._add("C13", "cross_usecase", sev, list(dict.fromkeys(risk_ids)),
+                      f"{len(risk_rows)} threat(s) of the same STRIDE type on the same asset are rated differently "
+                      "in another use case.",
+                      "; ".join(risk_rows),
+                      "Team 2 to confirm each difference is intended (different attack path or feasibility), "
+                      "or align the ratings.",
+                      why=("a treatment differs, or ratings are two or more levels apart" if sev == "medium" else
+                           "one level apart; can be a real difference in feasibility between use cases"),
+                      conf="name")
+
     # ── M1: the optional model check ────────────────────────────────
 
-    def _m1_prose(self, item_definition: dict, ctx: dict) -> Optional[str]:
+    def _m1_prose(self, item_definition: dict, ctx: dict, diagrams: Optional[dict] = None) -> Optional[str]:
         statements = {f"assumptions[{i}]": s for i, s in enumerate(item_definition.get("assumptions") or [])}
         statements |= {f"out_scope[{i}]": s for i, s in enumerate(item_definition.get("out_scope") or [])}
         statements = {k: (v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)) for k, v in statements.items()}
@@ -431,15 +734,34 @@ class ConsistencyAgent(BaseAgent):
             if (sid not in statements or tid not in threat_text or len(sq) < 8 or len(tq) < 8
                     or sq.lower() not in statements[sid].lower() or tq.lower() not in threat_text[tid].lower()):
                 continue
-            # Relevance rule: the statement and the threat must share a content word, else the pair is unrelated.
-            if not self._content_words(statements[sid]) & self._content_words(threat_text[tid]):
+            if not self._m1_related(statements[sid], ctx["threats"][tid], threat_text[tid], ctx):
                 continue
             self._add("M1", "stale_assumption", "low", [tid],
                       f"The item definition's {sid} may contradict {tid}: {str(f.get('explanation', ''))[:300]}",
                       f'item_definition.{sid}: "{sq}" | {tid}: "{tq}"',
                       "Expert to confirm: revise the assumption, or explain why the threat is still in scope.",
-                      source="model")
+                      source="model", conf="model",
+                      why="a model finding; code confirmed the quotes and that both sides name the same component")
         return None
+
+    def _m1_related(self, statement: str, threat: dict, threat_text: str, ctx: dict) -> bool:
+        """
+        Relevance rule: the two sides must share a specific word (generic security words do not count) and,
+        when the statement names a component, the threat side must name the same one. "Phone OS gives secure
+        storage" is about the phone; a threat on the lock's secure storage is not related to it.
+        """
+        shared = (self._content_words(statement) & self._content_words(threat_text)) - GENERIC
+        if not shared:
+            return False
+        side = " ".join([threat_text] + [f"{ctx['assets'].get(a, {}).get('name', '')} "
+                                         f"{ctx['assets'].get(a, {}).get('location', '')}"
+                                         for a in threat.get("asset_ids", [])])
+        mine, theirs = self._components(statement), self._components(side)
+        return not mine or bool(mine & theirs)
+
+    @staticmethod
+    def _components(text: str) -> set:
+        return {COMPONENT_WORDS[w] for w in re.findall(r"[a-z][a-z0-9-]*", text.lower()) if w in COMPONENT_WORDS}
 
     @staticmethod
     def _content_words(text: str) -> set:
