@@ -21,5 +21,6 @@
     "project_id": "CSDL-100",
     "state_file": "data/team2/SCRS_demo.json"
   },
+  "kb_snapshot": "data/kb/kb_snapshot.json",
   "_data_note": "Paths are relative to this file. data/ holds unchanged copies of Team 1's approved export (handover Option A) and Team 2's export + state file, so a fresh clone runs as is."
 }

@@ -148,3 +148,16 @@ def test_hash_chain_detects_reordering(tmp_path):
     assert log.verify() is None
     log.entries.reverse()
     assert "seq" in log.verify()
+
+
+def test_requirement_without_ai_wording_cannot_be_approved_only_written_or_rejected(tmp_path):
+    run = {"requirements": {"requirements": [
+        {"id": "SR-01", "requirement": "", "wording_source": "failed", "template_text": "", "verification": ""}]}}
+    log = review.DecisionLog(tmp_path / "d.json", "run", "UC-01")
+    with pytest.raises(review.ReviewError, match="no wording to approve"):
+        review.decide_requirement(run, log, "Dana Reviewer", "SR-01", "approve")
+    with pytest.raises(review.ReviewError, match="no code template"):
+        review.decide_requirement(run, log, "Dana Reviewer", "SR-01", "template")
+    e = review.decide_requirement(run, log, "Dana Reviewer", "SR-01", "edit",
+                                  text="The cloud API shall authenticate every unlock request with a session token.")
+    assert e["decision"] == "approved" and e["wording_source"] == "human"

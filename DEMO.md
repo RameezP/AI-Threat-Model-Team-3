@@ -37,18 +37,18 @@ Without Ollama: `.venv\Scripts\python run_all.py --no-llm` (code only, 5 s).
 ```
 
 **Part 1 — each requirement.** The screen shows the threat, asset, risk, resistance level, the AI's
-wording, the code template beside it, the verification and the computed confidence:
+wording, its first (longer) draft, the knowledge-base entries it used, the verification and the
+computed confidence:
 
 | Key | Does |
 |---|---|
 | `a` | approve the AI wording |
-| `t` | approve the code template instead (e.g. when the AI dropped something) |
 | `e` | type your own wording (must contain "shall") |
 | `r` | reject (a reason of at least 3 words is required) |
 | `s` / `q` | skip / save and quit — every decision is already saved; run the same command to resume |
 
-Good moment for the audience: **SR-01** — the AI wording dropped "disclosed only to authorised
-entities"; press `t` to approve the template instead.
+A requirement the AI could not word has no `a`: write it with `e`, or reject it. Runs made before
+req-v2 still offer `t` (the old code template).
 
 **Part 2 — each consistency issue** (high first): `Enter` keeps it open, `r` marks it resolved (with a note),
 `s` skips the rest.

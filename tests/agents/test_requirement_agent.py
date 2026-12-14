@@ -8,6 +8,7 @@ import pathlib
 
 import pytest
 
+from app.agents.kb_context import KnowledgeBase
 from app.agents.requirement_agent import CONFIDENCE_CEILING, RequirementAgent
 
 TEAM3 = pathlib.Path(__file__).resolve().parents[2]
@@ -148,44 +149,117 @@ def test_unknown_treatment_is_refused():
 
 # ── the model boundary, with a scripted model ───────────────────────
 
-def scripted(reply):
+KB = KnowledgeBase({"releases": [{"family": "CAPEC", "version": "3.9"}], "patterns_sha256": "ab" * 32,
+                    "patterns": {"CAPEC-94": {
+                        "id": "CAPEC-94", "family": "CAPEC", "name": "Adversary in the Middle",
+                        "description": "An adversary sits between two parties and relays or changes messages.",
+                        "details": {"prerequisites": ["radio range"]},
+                        "mitigations": [{"id": "M1041", "name": "Encrypt Sensitive Information",
+                                         "description": "Encrypt data in transit."},
+                                        {"id": "M0802", "name": "Communication Authenticity",
+                                         "description": "Authenticate every message."}]}}})
+
+GOOD_WRITE = {"requirement": "The asset 1 shall accept a BLE command only after verifying a per-message "
+                             "authentication code bound to a fresh session key, so that a relayed or altered "
+                             "command is completely rejected.",
+              "verification": "Test: relay and alter commands over the BLE link; each must be rejected.",
+              "mitigations_used": ["M0802", "M9999"]}
+GOOD_TONE = {"requirement": "The asset 1 shall accept a BLE command only after verifying its message "
+                            "authentication code under a fresh session key.",
+             "verification": "Test: relay and alter commands over the BLE link and check that each is rejected."}
+
+
+def scripted(*replies, kb=KB):
+    """Replies are consumed in order: the write call, then the tone call (plus retries)."""
+    queue = list(replies)
+
     class Scripted(RequirementAgent):
-        def _json(self, *args, **kwargs):
+        prompts: list = []
+
+        def _json(self, user_prompt, system_prompt="", **kwargs):
+            self.prompts.append((kwargs.get("purpose"), user_prompt))
+            reply = queue.pop(0) if queue else RuntimeError("no more scripted replies")
             if isinstance(reply, Exception):
                 raise reply
             return reply
-    a = Scripted(use_llm=True)
+    a = Scripted(use_llm=True, kb=kb)
+    a.prompts = []
     a.reset_calls()
     return a
 
 
-def test_model_wording_used_and_resistance_still_appended_by_code():
-    a = scripted({"requirement": "The asset 1 firmware shall be signature-checked before every boot.",
-                  "verification": "Test: boot a modified image over the BLE link; boot must be refused."})
-    r = a.run(**mini(("Reduce",))).requirements[0]
-    assert r.wording_source == "llm"
-    assert r.requirement.startswith("The asset 1 firmware shall")
-    assert r.requirement.endswith("assurance: SESIP 4, EAL4+, AVA_VAN.4).")
+def test_model_writes_from_kb_then_tones_down_and_code_appends_resistance():
+    a = scripted(GOOD_WRITE, GOOD_TONE)
+    rec = a.run(**mini(("Reduce",)))
+    r = rec.requirements[0]
+    assert [p for p, _ in a.prompts] == ["write", "tone"]
+    write_prompt = a.prompts[0][1]
+    assert "Adversary in the Middle" in write_prompt and "M0802 Communication Authenticity" in write_prompt
+    assert "asset 1" in write_prompt and "BLE link" in write_prompt
+    assert r.wording_source == "llm" and r.template_text == ""
+    assert r.requirement.startswith(GOOD_TONE["requirement"])
+    assert r.requirement.endswith("assurance: SESIP 4, EAL4+, AVA_VAN.4).")       # resistance: code, not model
+    assert r.draft_text == GOOD_WRITE["requirement"]                               # the full draft is kept
+    assert r.kb_patterns == ["CAPEC-94"] and r.kb_mitigations == ["M0802"]         # M9999 was never offered
+    assert "M9999" in r.wording_note and "kb:M0802" in r.evidence
+    assert rec.kb_version.startswith("CAPEC 3.9")
 
 
 @pytest.mark.parametrize("reply,reason", [
     ({"requirement": "Block CAPEC-999 attacks on the asset; it shall be safe.", "verification": "Test."},
-     "identifiers not in the facts"),
+     "identifiers"),
+    ({"requirement": "The asset shall apply mitigation M0802 to every message.", "verification": "Test."},
+     "identifiers"),
     ({"requirement": "The asset should be protected against tampering always.", "verification": "Test."},
      "no 'shall'"),
     ({"requirement": "The asset shall comply with clause 9.5 of the standard here.", "verification": "Test."},
      "clause"),
     ({"requirement": "", "verification": ""}, "empty"),
 ])
-def test_bad_model_wording_falls_back_to_template_with_reason(reply, reason):
-    r = scripted(reply).run(**mini(("Reduce",))).requirements[0]
-    assert r.wording_source == "template" and reason in r.wording_note
-    assert r.requirement.startswith("The integrity and authenticity of the asset 1 shall")
+def test_bad_draft_is_retried_once_then_left_for_a_human(reply, reason):
+    a = scripted(reply, reply)
+    r = a.run(**mini(("Reduce",))).requirements[0]
+    assert [p for p, _ in a.prompts] == ["write", "write"]
+    assert "refused by the checks" in a.prompts[1][1] and reason in a.prompts[1][1]
+    assert r.wording_source == "failed" and reason in r.wording_note
+    assert r.requirement == "" and r.template_text == ""                           # no template fallback
+    assert r.completeness["verification_present"] is False
 
 
-def test_model_failure_keeps_the_requirement():
-    r = scripted(RuntimeError("ollama down")).run(**mini(("Reduce",))).requirements[0]
-    assert r.wording_source == "template" and "RuntimeError" in r.wording_note
+def test_retry_can_fix_a_bad_draft():
+    bad = {"requirement": "The asset should be fine.", "verification": "Test."}
+    a = scripted(bad, GOOD_WRITE, GOOD_TONE)
+    r = a.run(**mini(("Reduce",))).requirements[0]
+    assert [p for p, _ in a.prompts] == ["write", "write", "tone"] and r.wording_source == "llm"
+
+
+def test_tone_down_that_overclaims_or_fails_keeps_the_first_draft():
+    overclaim = {"requirement": "The asset 1 shall guarantee that relayed commands are completely rejected.",
+                 "verification": "Test it."}
+    r = scripted(GOOD_WRITE, overclaim, RuntimeError("ollama down")).run(**mini(("Reduce",))).requirements[0]
+    assert r.wording_source == "llm" and "tone-down refused" in r.wording_note
+    assert r.requirement.startswith(GOOD_WRITE["requirement"])
+
+
+def test_model_down_leaves_the_requirement_for_a_human():
+    r = scripted(RuntimeError("down"), RuntimeError("down")).run(**mini(("Reduce",))).requirements[0]
+    assert r.wording_source == "failed" and "RuntimeError" in r.wording_note
+    assert r.source_threats == ["T1"] and r.required_resistance        # links and levels are still there
+
+
+def test_threat_whose_pattern_is_not_in_the_kb_says_so():
+    a = scripted(GOOD_WRITE, GOOD_TONE, kb=KnowledgeBase({"patterns": {}}))
+    r = a.run(**mini(("Reduce",))).requirements[0]
+    assert "CAPEC-94 are not in the knowledge base" in a.prompts[0][1]
+    assert r.kb_patterns == [] and r.kb_mitigations == []
+
+
+def test_each_treatment_asks_for_its_own_goal():
+    a = scripted(*[GOOD_WRITE, GOOD_TONE] * 4)
+    a.run(**mini(("Reduce", "Share", "Retain", "Avoid")))
+    writes = [u for p, u in a.prompts if p == "write"]
+    assert "technical security control" in writes[0] and "who takes responsibility" in writes[1]
+    assert "accept this risk" in writes[2] and "removed or permanently disabled" in writes[3]
 
 
 def test_ai_is_the_default_and_can_be_switched_off(monkeypatch):
@@ -202,12 +276,59 @@ def test_input_dicts_not_mutated():
     assert inp == before
 
 
-def test_template_kept_next_to_ai_wording():
-    good = {"requirement": "Asset 1 shall reject any modified message received over the BLE link.",
-            "verification": "Send modified messages over the BLE link and check each one is rejected."}
-    ai = scripted(good).run(**mini(("Reduce",))).requirements[0]
-    assert ai.wording_source == "llm", ai.wording_note
-    assert ai.requirement.startswith(good["requirement"]) and ai.template_text
-    assert ai.template_text != ai.requirement and "resistant to" in ai.template_text   # same resistance clause
-    plain = RequirementAgent(use_llm=False).run(**mini(("Reduce",))).requirements[0]
-    assert plain.template_text == "" and ai.template_text == plain.requirement
+@needs_input
+def test_kb_snapshot_covers_the_demo_threats():
+    kb = KnowledgeBase.load(TEAM3 / "data" / "kb" / "kb_snapshot.json")
+    assert kb is not None, "run `python tools/export_kb.py`"
+    for uc in ("UC-01", "UC-02", "UC-03"):
+        for t in load(uc)["threats"]["threats"]:
+            k = kb.for_threat(t)
+            assert k.found or k.missing                       # every citation is either found or reported
+            assert len(k.text) < 3000                         # keeps the prompt small for an 8B model
+
+
+def test_prompt_carries_diagram_flows_item_definition_and_the_owners_reasoning():
+    inp = mini(("Reduce",))
+    inp["assets"]["assets"][0] |= {"source": {"elements": ["F1#2"]},
+                                   "damage_scenarios": [{"scenario": "the door opens"}, {"scenario": "keys leak"}]}
+    inp["threats"]["threats"][0]["applicability_reason"] = "Applies because AS-1 relays BLE frames (CAPEC-94)."
+    inp["risks"]["risks"][0]["treatment_source"] = "Decided by Dana: add a control on the BLE link."
+    diagrams = {"entities": [{"id": "E1", "name": "phone"}, {"id": "P3", "name": "lock firmware"}],
+                "data_flows": [{"id": "F1", "source": "E1", "destination": "P3", "protocol": "BLE",
+                                "payload_fields": ["unlock command"], "crosses_trust_boundary": True,
+                                "security_controls": []}]}
+    item = {"in_scope": ["lock firmware", "secure element"], "out_scope": ["home router"],
+            "assumptions": ["Phone OS gives secure storage"]}
+    a = scripted(GOOD_WRITE, GOOD_TONE)
+    a.diagrams, a.item_definition = diagrams, item
+    a.run(**inp)
+    prompt = a.prompts[0][1]
+    assert "phone -> lock firmware over BLE, carries unlock command, crosses a trust boundary" in prompt
+    assert "the product contains: lock firmware, secure element" in prompt and "home router" in prompt
+    assert "Phone OS gives secure storage" in prompt
+    assert "the door opens" in prompt and "keys leak" in prompt
+    assert "Applies because relays BLE frames." in prompt and "add a control on the BLE link" in prompt
+    assert "AS-1" not in prompt.split("Knowledge base:")[0] and "F1" not in prompt   # ids stripped from facts
+
+
+def test_requirement_that_does_not_name_its_asset_is_sent_back():
+    off = {"requirement": "The smart door lock shall use network segmentation between the cloud and the lock.",
+           "verification": "Review the network configuration.", "mitigations_used": []}
+    a = scripted(off, GOOD_WRITE, GOOD_TONE)
+    r = a.run(**mini(("Reduce",))).requirements[0]
+    assert "does not name its asset (asset 1)" in a.prompts[1][1] and r.wording_source == "llm"
+
+
+def test_prompt_says_mitigations_are_optional_and_gives_the_threat_type_hint():
+    a = scripted(GOOD_WRITE, GOOD_TONE)
+    a.run(**mini(("Reduce",)))
+    assert 'It must name the asset "asset 1"' in a.prompts[0][1]
+    assert "For tampering, the usual kind of measure is integrity and authenticity" in a.prompts[0][1]
+    from app.agents import team3_prompts as P
+    assert "options, not orders" in P.REQ_WRITE_SYSTEM
+
+
+def test_mitigation_written_with_its_name_is_read_by_id():
+    write = dict(GOOD_WRITE, mitigations_used=["M0802 Communication Authenticity"])
+    r = scripted(write, GOOD_TONE).run(**mini(("Reduce",))).requirements[0]
+    assert r.kb_mitigations == ["M0802"] and "ignored" not in r.wording_note

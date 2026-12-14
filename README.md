@@ -51,12 +51,15 @@ record `needs_review=True`.
 
 | Agent | What the AI drafts | What code checks before keeping it |
 |---|---|---|
-| Requirements | wording and verification of each requirement | one "shall" sentence, no ids or clause numbers not in the facts; the code template is stored next to it (`template_text`) for the reviewer to compare |
+| Requirements | each requirement and its verification, written from the threat facts and the knowledge base (cited attack pattern + its official ATT&CK mitigations), then toned down in a second call | one "shall" sentence, no ids, clause numbers or levels; mitigation ids only from those offered; the tone-down may not overclaim or grow; the first draft is kept (`draft_text`) for the reviewer to compare |
 | Trace/Audit | the TARA report's executive summary | every number and id must be in the facts, no id ranges, no claim of sign-off / certification / compliance / complete traceability that the facts do not support |
 | Consistency | contradictions between item-definition assumptions/scope and threats (M1) | both quotes verbatim, the two sides share a content word; reported as `low`, "expert to confirm" |
 
-If a draft fails a check or the model call fails, the code-written version is
-kept and the reason is recorded on the item (`wording_note`, `summary_note`,
+If a draft fails a check or the model call fails, it is sent back once with the
+reason. Requirements then have no template to fall back on (req-v2): a failed
+tone-down keeps the first draft, and a requirement with no passing draft is
+marked `wording_source: "failed"`, for the reviewer to write or reject. For the
+summary and M1, the code-written version is kept. The reason is recorded on the item (`wording_note`, `summary_note`,
 M1's `skipped_reason`) and shown in the summary. The AI never changes a
 link, a finding, a version check or a confidence value.
 
@@ -106,6 +109,21 @@ an orphan. The id-range rule was added for exactly that, so UC-01 uses the
 code-written summary and says why. The AI wording sometimes loses meaning
 (SR-01 dropped "disclosed only to authorised entities"), which is why the
 template is shown next to it for the approver.
+
+## Web console (buttons instead of the terminal)
+
+```powershell
+.venv\Scripts\python -m pip install -r requirements.txt     # once: adds fastapi + uvicorn
+.venv\Scripts\python serve.py                                # API on 8300 + frontend on 8090
+```
+
+Open http://127.0.0.1:8090. Everything the terminal does is a button: run tests, run the
+agents (AI or code-only, per use case), human review and sign-off, the audit (re-verified on every
+click), the contract check. The browser computes nothing: `api/` calls the same functions as the
+scripts (`review.decide_requirement`, `audit.collect`, ...) and runs `run_all.py`, `check_inputs.py`
+and `pytest` as background jobs (one at a time, live log). Decisions made in the browser and in
+`review.py` go to the same hash-chained `decisions.json`, so `audit.py` and `review.py --status` see
+them. API reference: http://127.0.0.1:8300/api/docs. Backend tests: `tests/api/`.
 
 ## Load the inputs
 
@@ -175,12 +193,46 @@ because the same ids repeat in every use case.
   (JIL / SESIP / EAL / AVA_VAN) copied verbatim from Team 2 and appended by code;
   numbering `SR-01…` in threat order; per-requirement `completeness` and the
   computed `confidence` (≤ 0.95). Every requirement is `status: "proposed"`.
-* **Wording:** code builds a STRIDE/treatment template from the facts; the
-  model (default) rewrites the control sentence and the verification; code
-  refuses replies without "shall", with identifiers or clause numbers not in the
-  facts, or more than one sentence, and keeps the template with the reason in
-  `wording_note`. When the model's wording is kept, the template is stored in
-  `template_text` for comparison.
+* **Wording (req-v2, AI mode):** two model calls per requirement.
+  1. *Write*: the prompt has the threat facts (asset, where it is, the
+     properties it must keep, the damage scenario, the attack, entry point,
+     STRIDE type, risk and Team 2's treatment decision) and the knowledge base:
+     the attack pattern the threat cites and its official ATT&CK mitigations
+     (`data/kb/kb_snapshot.json`, see below). The model returns the requirement,
+     its verification and the mitigation ids it used.
+  2. *Tone down*: the model rewrites its own draft as one plain sentence of at
+     most 45 words, without absolute claims.
+
+  Code refuses replies without "shall", with any identifier, clause number or
+  level, or with more than one sentence, and sends them back once with the
+  reason. Only mitigation ids that were offered are kept (`kb_mitigations`).
+  The first draft is kept in `draft_text`, and the resistance clause is still
+  appended by code. There is no template in AI mode: when nothing passes, the
+  requirement is `wording_source: "failed"` and the reviewer writes it or
+  rejects it. `--no-llm` (tests, offline) still uses the deterministic
+  templates.
+* **Knowledge base:** `python tools/export_kb.py` reads Team 1's KB
+  (`kb_entries`, `kb_relationships`, read-only transaction through
+  `docker exec threat_postgres psql`) and freezes what the threats cite into
+  `data/kb/kb_snapshot.json`, together with the ATT&CK and CAPEC releases and a
+  SHA-256. The snapshot is committed, so a fresh clone runs without Team 1's
+  database. Re-run the export after Team 1 re-imports the KB. Of the 15 patterns
+  cited by UC-01..03, 13 are in the KB; CWE-1193 and CWE-1231 are not, and the
+  prompt says so.
+* **What else the model is given:** the item definition (what is in and out of
+  scope, the assumptions), the asset's data flows from Team 1's diagrams
+  (endpoints, protocol, payload, trust-boundary crossing, controls in place), up
+  to three damage scenarios, why the attack pattern applies, and the risk
+  owner's decision text. Ids are removed from this free text. The KB
+  mitigations are offered as options, not orders, with a hint for the STRIDE
+  type. Code sends back a requirement that does not name its asset.
+* **Live result (req-v2, 2026-12-14, llama3.1:8b, UC-01):** 26 calls, about
+  3 min, 10/10 passed the checks, and every requirement names its asset with a
+  measure that fits the threat type (e.g. SR-07: the signature is verified
+  before the firmware update). The earlier req-v2 trials, without the
+  asset check and the "options, not orders" rule, picked network segmentation
+  for three threats because their cited ATT&CK technique only lists network
+  mitigations.
 * **Live measurement** (`tools/live_requirements.py`, llama3.1:8b via Ollama,
   UC-01, one run, 2026-12-11): 10/10 model wordings passed the checks, 63 s.
   One run of ten is a small sample; in it the model sometimes dropped the

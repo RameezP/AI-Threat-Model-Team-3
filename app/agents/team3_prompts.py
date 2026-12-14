@@ -9,13 +9,15 @@ start inventing a field it was never asked about (0 of 4 clean runs, against
 """
 
 # req-v1: deterministic STRIDE/treatment templates + optional model rephrasing.
-REQUIREMENT_PROMPT_VERSION = "req-v1"
+# req-v2: the model writes each requirement from the threat facts and the knowledge base (cited attack
+#         pattern + its official mitigations), then a second call tones it down. No template in AI mode.
+REQUIREMENT_PROMPT_VERSION = "req-v2"
 # trace-v2: matrix, orphans, versions and chains in code; the model drafts the report's executive summary.
 TRACE_AUDIT_PROMPT_VERSION = "trace-v2"
 # cons-v1: checks C1-C11 in code; the optional model check M1 uses the two prompts below.
 CONSISTENCY_PROMPT_VERSION = "cons-v1"
 
-# ── Requirements Agent: deterministic wording (the default, no model) ──────
+# ── Requirements Agent: deterministic wording (offline / --no-llm mode only) ──────
 # {asset}, {scenario}, {vector} are filled from the approved threat and asset.
 
 REDUCE_CONTROL = {
@@ -58,20 +60,67 @@ AVOID_TEXT = ("The {vector} enabling {scenario} on the {asset} shall be removed 
               "released product.")
 AVOID_VERIFY = "Review and test: the {vector} is absent or disabled in the released configuration."
 
-# ── Requirements Agent: optional model rephrasing (--llm) ──────────────────
+# ── Requirements Agent, AI mode (req-v2): write from the KB, then tone down ──
 
-REQUIREMENT_SYSTEM = (
-    "You write security requirements for an ISO/SAE 21434 TARA. Reply with JSON only: "
-    '{"requirement": "...", "verification": "..."}. '
-    "The requirement is ONE testable sentence containing 'shall'. "
-    "Do not add identifiers, standards, clause numbers or levels that are not in the facts."
+#: What a requirement must achieve, by Team 2's treatment decision.
+TREATMENT_GOAL = {
+    "Reduce": "a technical security control on the asset that stops or detects this attack",
+    "Share": "who takes responsibility for this risk (for example the cloud provider or the installer) and what "
+             "they must do, written as an obligation in the cybersecurity interface agreement",
+    "Retain": "that the decision to accept this risk is recorded with its rationale, the approver and when it is "
+              "re-assessed",
+    "Avoid": "that the feature or interface that enables this attack is removed or permanently disabled",
+}
+
+REQ_WRITE_SYSTEM = (
+    "You are a cybersecurity engineer writing ISO/SAE 21434 cybersecurity requirements for a connected product. "
+    "Use the threat facts and the knowledge-base entries you are given; do not invent other facts. "
+    'Reply with JSON only: {"requirement": "...", "verification": "...", "mitigations_used": ["..."]}. '
+    "requirement: ONE sentence containing 'shall' that names the asset exactly as given and states the concrete "
+    "measure that stops THIS attack on THIS asset, matching the threat type. "
+    "The official mitigations are options, not orders: use one only if it directly stops this attack on this "
+    "asset; otherwise ignore them all and derive the measure from the threat type and the data flow. "
+    "verification: how a tester proves the requirement is met (a test, an analysis or a review). "
+    "mitigations_used: the ids of the official mitigations you used, or an empty list. "
+    "Never write identifiers (threat, asset, CAPEC, ATT&CK or mitigation ids), standards, clause numbers or "
+    "assurance levels in the requirement or the verification."
 )
-REQUIREMENT_USER = (
-    "Facts:\n{facts}\n\n"
-    "Draft requirement: {draft}\n"
-    "Draft verification: {draft_verify}\n\n"
-    "Rewrite both so they are specific to the asset and the attack, keep them testable, and keep the meaning."
+REQ_WRITE_USER = """Product: {product}. Use case: {usecase}.
+
+Threat facts:
+{facts}
+
+Knowledge base:
+{kb}
+
+The requirement must state {goal}.
+It must name the asset "{asset}". For {threat_type}, the usual kind of measure is {type_hint}."""
+
+#: The kind of measure that answers each STRIDE type (a hint, not a template).
+STRIDE_HINT = {
+    "S": "authentication of the sender or device (for example a cryptographic challenge-response)",
+    "T": "integrity and authenticity protection (for example a signature or MAC check before use)",
+    "R": "tamper-evident logging of who did what and when",
+    "I": "confidentiality: access control and encryption",
+    "D": "availability: rate limiting, resource limits and recovery",
+    "E": "authorisation: least privilege and checks before privileged actions",
+}
+
+REQ_TONE_SYSTEM = (
+    "You edit cybersecurity requirements so they read as plain, measured engineering text. "
+    'Reply with JSON only: {"requirement": "...", "verification": "..."}. '
+    "requirement: ONE sentence containing 'shall', at most 45 words. Keep the asset name exactly, the measure "
+    "and the meaning. "
+    "Remove exaggeration and absolute claims (completely, fully, guarantee, impossible, any and all, robust, "
+    "state-of-the-art), filler and repetition. Add nothing new. "
+    "verification: one or two short sentences, concrete and checkable. "
+    "Never add identifiers, standards, clause numbers or assurance levels."
 )
+REQ_TONE_USER = """Requirement: {requirement}
+Verification: {verification}"""
+
+#: Sent back once when a reply fails the code checks.
+REQ_RETRY = "\n\nYour previous reply was refused by the checks: {problem}. Write it again and fix that."
 
 
 # ── Consistency Agent, optional model check M1 (prose contradictions) ──

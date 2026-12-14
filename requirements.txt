@@ -3,3 +3,6 @@
 pydantic==2.7.4
 httpx==0.27.0
 pytest==8.2.2
+# Web console backend (api/). Not needed for the terminal scripts.
+fastapi==0.111.0
+uvicorn==0.30.1

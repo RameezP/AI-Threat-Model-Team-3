@@ -60,7 +60,27 @@ export function badge(tone, label, icName) {
 export function wordingBadge(source) {
   if (source === 'llm') return badge('accent', 'AI draft', 'model');
   if (source === 'human') return badge('ok', 'edited by human', 'expert');
+  if (source === 'draft') return badge('neutral', 'first AI draft', 'model');
+  if (source === 'failed') return badge('warn', 'needs human wording', 'edit');
   return badge('neutral', 'template', 'rule');
+}
+
+// What the final wording is compared with: the first AI draft (req-v2), or the old code template (req-v1 runs).
+export function wordingCompare(r) {
+  if (r.wording_source === 'llm' && r.template_text) {
+    return { text: r.template_text, label: 'Code template', source: 'template' };
+  }
+  if (r.wording_source === 'llm' && r.draft_text && !String(r.requirement || '').startsWith(r.draft_text)) {
+    return { text: r.draft_text, label: 'First AI draft (before toning down)', source: 'draft' };
+  }
+  return null;
+}
+
+export function kbLine(r) {
+  const p = r.kb_patterns || [];
+  const m = r.kb_mitigations || [];
+  if (!p.length && !m.length) return '';
+  return `${p.join(', ') || 'none'} · mitigations used: ${m.join(', ') || 'none'}`;
 }
 
 export function risk(level) {
@@ -179,7 +199,7 @@ export function openModal(titleText, content, actions, { onSubmit } = {}) {
   });
 }
 
-// Word-level diff between code template (a) and AI wording (b)
+// Word-level diff between the comparison text (a: first draft or old template) and the AI wording (b)
 export function diffWords(aText, bText) {
   const a = String(aText || '').split(/(\s+)/);
   const b = String(bText || '').split(/(\s+)/);

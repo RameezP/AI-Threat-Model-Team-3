@@ -24,6 +24,7 @@ Each run's console output is saved to output/contract_check/<UC>.txt.
 
 from __future__ import annotations
 
+import argparse
 import contextlib
 import io
 import json
@@ -79,10 +80,20 @@ def check(uc: str, input_root: pathlib.Path, report_dir: pathlib.Path) -> int:
 
 
 def main(argv: list[str]) -> int:
-    cfg = json.loads((TEAM3 / "sources.json").read_text(encoding="utf-8"))
-    usecases = argv or cfg["usecases"]
-    input_root = TEAM3 / cfg["output_root"]
-    report_dir = TEAM3 / "output" / "contract_check"
+    ap = argparse.ArgumentParser(description="Team 1's contract checker on the loaded inputs.")
+    ap.add_argument("usecases", nargs="*", help="default: all in sources.json")
+    ap.add_argument("--config", default=str(TEAM3 / "sources.json"))
+    ap.add_argument("--reports", default=str(TEAM3 / "output" / "contract_check"), help="where <UC>.txt goes")
+    args = ap.parse_args(argv)
+    cfg_path = pathlib.Path(args.config).resolve()
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    usecases = args.usecases or cfg["usecases"]
+    unknown = [u for u in usecases if u not in cfg["usecases"]]
+    if unknown:
+        print(f"CONTRACT ERROR: {unknown} not in {cfg_path.name} usecases {cfg['usecases']}", file=sys.stderr)
+        return 2
+    input_root = cfg_path.parent / cfg["output_root"]
+    report_dir = pathlib.Path(args.reports)
     results = {uc: check(uc, input_root, report_dir) for uc in usecases}
     print("SUMMARY: " + ", ".join(f"{uc} {'PASSED' if c == 0 else 'FAILED'}" for uc, c in results.items()))
     return 0 if all(c == 0 for c in results.values()) else 1

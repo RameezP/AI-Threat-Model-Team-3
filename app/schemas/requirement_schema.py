@@ -59,10 +59,18 @@ class SecurityRequirement(BaseModel):
     cc_eal: Optional[str] = None
     assurance_component: Optional[str] = None
     compliance_rule_id: Optional[str] = None
-    wording_source: Literal["template", "llm", "human"] = "template"
-    wording_note: str = Field(default="", description="Why the model's wording was not used, if it was not")
-    template_text: str = Field(default="", description="The code-built wording, kept when the model's is used, "
-                                                       "so the reviewer can compare")
+    # "llm": written by the model and passed the checks; "failed": the model could not produce wording that
+    # passes them, so a human must write it (edit) or reject it; "template": offline / --no-llm mode only.
+    wording_source: Literal["template", "llm", "human", "failed"] = "template"
+    wording_note: str = Field(default="", description="What went wrong with the model's wording, if anything")
+    template_text: str = Field(default="", description="Legacy (req-v1): the code template kept next to the "
+                                                       "model's rephrasing. Empty from req-v2 on")
+    draft_text: str = Field(default="", description="The model's first, full wording, before it was toned down")
+    draft_verification: str = Field(default="", description="The verification of that first draft")
+    kb_patterns: list[str] = Field(default_factory=list,
+                                   description="KB attack patterns given to the model (the threat's citations)")
+    kb_mitigations: list[str] = Field(default_factory=list,
+                                      description="Official KB mitigations the model used (only ids it was given)")
     evidence: list[str] = Field(default_factory=list, description="Input fields the requirement was built from")
     completeness: dict[str, bool] = Field(default_factory=dict, description="The checks behind `confidence`")
 
@@ -90,3 +98,4 @@ class RequirementSet(ArtefactRecord):
     rejected: list[RejectedRequirement] = Field(
         default_factory=list, description="Requirements refused because a cited id does not exist")
     wording_mode: Literal["template", "llm"] = "template"
+    kb_version: str = Field(default="", description="KB releases and snapshot hash the model was given (AI mode)")

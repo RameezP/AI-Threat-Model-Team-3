@@ -1,7 +1,7 @@
 // Section 6.4 — Human-in-the-loop Review page (replaces review.py).
 import {
   h, clear, badge, wordingBadge, notice, empty, meter, risk, status, segbar,
-  table, toast, when, download, diffWords,
+  table, toast, when, download, diffWords, wordingCompare, kbLine,
 } from '../ui.js';
 import { icon } from '../icons.js';
 import { get, post, API, ApiError } from '../api.js';
@@ -191,10 +191,10 @@ export default async function render(root, ctx) {
     const reqSection = h('section', { class: 'section' },
       h('header', {},
         h('h2', {}, `Step 1 · Requirements (${state.counts.approved + state.counts.rejected}/${state.requirements.length})`),
-        h('p', {}, 'Compare the AI wording with the code template. Every requirement must be approved or rejected before sign-off.')),
+        h('p', {}, 'The AI wrote each requirement from the threat and the knowledge base, then toned it down. Compare it with its first draft. Every requirement must be approved or rejected before sign-off.')),
       notice('info',
         h('strong', {}, 'Immutable hash-chain log: '),
-        'Once you approve, switch to template, edit, or reject an item, that decision is SHA-256 hashed into the audit chain (decisions.json) and cannot be changed.'));
+        'Once you approve, edit, or reject an item, that decision is SHA-256 hashed into the audit chain (decisions.json) and cannot be changed.'));
 
     const reqs = state.requirements.filter((r) =>
       !q || `${r.id} ${(r.source_threats || []).join(' ')} ${(r.assets || []).join(' ')} ${r.requirement}`.toLowerCase().includes(q));
@@ -204,7 +204,9 @@ export default async function render(root, ctx) {
       const isDecided = Boolean(dec);
       const showControls = !isDecided;
       const hasTemplate = r.wording_source === 'llm' && Boolean(r.template_text);
-      const diff = hasTemplate ? diffWords(r.template_text, r.requirement) : null;
+      const failed = r.wording_source === 'failed';
+      const cmp = wordingCompare(r);
+      const diff = cmp ? diffWords(cmp.text, r.requirement) : null;
 
       const cardCls = ['review-card'];
       if (dec) cardCls.push(dec.decision === 'rejected' ? 'rejected-card' : 'decided');
@@ -236,18 +238,21 @@ export default async function render(root, ctx) {
               h('div', { class: 'diff-pane-head' }, 'AI wording', wordingBadge('llm')),
               h('div', { class: 'diff-text' }, diff.right)),
             h('div', { class: 'diff-pane' },
-              h('div', { class: 'diff-pane-head' }, 'Code template', wordingBadge('template')),
+              h('div', { class: 'diff-pane-head' }, cmp.label, wordingBadge(cmp.source)),
               h('div', { class: 'diff-text' }, diff.left))));
       } else {
         card.append(
           h('div', { class: 'diff-pane mt-3' },
             h('div', { class: 'diff-pane-head' }, 'Wording', wordingBadge(r.wording_source)),
-            h('div', { class: 'diff-text' }, r.requirement)));
+            h('div', { class: 'diff-text' }, failed
+              ? 'No wording: the AI could not write one that passes the checks. Write it with Edit, or reject it.'
+              : r.requirement)));
       }
 
       card.append(
         ...[
-          h('p', { class: 'small muted mt-2' }, h('strong', {}, 'Verification: '), r.verification),
+          failed ? null : h('p', { class: 'small muted mt-2' }, h('strong', {}, 'Verification: '), r.verification),
+          kbLine(r) ? h('p', { class: 'small muted mt-1' }, h('strong', {}, 'Knowledge base: '), kbLine(r)) : null,
           r.wording_note ? h('p', { class: 'small faint mt-1' }, `Note: ${r.wording_note}`) : null,
         ].filter(Boolean),
       );
@@ -267,7 +272,7 @@ export default async function render(root, ctx) {
       if (showControls) {
         const approveLbl = r.wording_source === 'llm' ? 'Approve AI wording' : 'Approve';
         const actions = h('div', { class: 'review-actions' },
-          h('button', { class: 'btn primary sm', type: 'button', onclick: () => submitReq(r.id, { action: 'approve' }) },
+          failed ? null : h('button', { class: 'btn primary sm', type: 'button', onclick: () => submitReq(r.id, { action: 'approve' }) },
             icon('check'), approveLbl),
           hasTemplate
             ? h('button', { class: 'btn sm', type: 'button', onclick: () => submitReq(r.id, { action: 'template' }) },

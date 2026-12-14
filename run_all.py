@@ -4,7 +4,7 @@ Phase 4 — run the whole Team 3 chain for every use case.
     python run_all.py                 # AI (default): load inputs, run Requirement -> Trace/Audit -> Consistency
     python run_all.py UC-02           # one use case
     python run_all.py --no-load       # reuse team3/input/ as it is
-    python run_all.py --no-llm        # deterministic templates only (offline, ~5 s)
+    python run_all.py --no-llm        # deterministic templates only (offline / tests, ~5 s)
 
 AI is the default: llama3.1:8b (Team 1's settings, see llm_defaults.py) drafts the requirement wording,
 the TARA report's executive summary and the contradiction check; code checks every draft against the
@@ -43,6 +43,7 @@ llm_defaults.apply()  # before any app.agents import: Team 1's shim reads OLLAMA
 
 from app.agents import base_agent  # noqa: E402  (Team 1's shim: reads OLLAMA_* once, at import)
 from app.agents.consistency_agent import ConsistencyAgent  # noqa: E402
+from app.agents.kb_context import KnowledgeBase  # noqa: E402
 from app.agents.requirement_agent import RequirementAgent  # noqa: E402
 from app.agents.trace_audit_agent import TraceAuditAgent  # noqa: E402
 from contract.agent_output import AgentOutput  # noqa: E402  (Team 1's, unedited)
@@ -83,7 +84,7 @@ def _persist(step: str, agent, record, usecase_id: str) -> dict:
             "content": out.content}
 
 
-def run_usecase(uc: str, in_dir: pathlib.Path, product: str, use_llm: bool) -> dict:
+def run_usecase(uc: str, in_dir: pathlib.Path, product: str, use_llm: bool, kb=None) -> dict:
     manifest = _read(in_dir, "manifest.json")
     audit1, audit2 = _read(in_dir, "audit_team1.json"), _read(in_dir, "audit_team2.json")
     data = {"session_id": manifest["session_id"], "item_definition": _read(in_dir, "item_definition.json"),
@@ -103,7 +104,10 @@ def run_usecase(uc: str, in_dir: pathlib.Path, product: str, use_llm: bool) -> d
             raise RunError(f"{uc} / {name}: {type(exc).__name__}: {exc}") from exc
         return record, _persist(name, agent, record, uc)
 
-    req_rec, req_row = step("requirement", RequirementAgent(use_llm=use_llm), {})
+    req_rec, req_row = step("requirement", RequirementAgent(use_llm=use_llm, kb=kb,
+                                                         product=product.replace("_", " "),
+                                                         diagrams=data["diagrams"],
+                                                         item_definition=data["item_definition"]), {})
     data["versions"] = dict(data["versions"]) | {"requirement": REQUIREMENT_VERSION}
     trace_rec, trace_row = step("trace_audit", TraceAuditAgent(team2_audit=audit2, product=product,
                                                                use_llm=use_llm),
@@ -130,6 +134,7 @@ def check_model() -> None:
 def model_failures(res: dict) -> dict:
     req, trace, cons = res["records"]
     return {"requirement_wording": sum(1 for r in req.requirements if "model call failed" in (r.wording_note or "")),
+            "requirement_needs_human_wording": sum(1 for r in req.requirements if r.wording_source == "failed"),
             "trace_summary": int("model call failed" in (trace.summary_note or "")),
             "consistency_m1": sum(1 for c in cons.checks if c.id == "M1" and not c.ran
                                   and "model call failed" in (c.skipped_reason or ""))}
@@ -170,14 +175,26 @@ def summary_md(uc: str, product: str, res: dict, use_llm: bool) -> str:
         L.append(f"| {r.id} | {', '.join(r.source_threats)} | {', '.join(r.assets)} | {_cell(r.risk_level)} | "
                  f"{_cell(r.treatment)} | {_cell(r.required_resistance)} | {r.wording_source} |")
     ai = [r for r in req.requirements if r.wording_source == "llm"]
-    fell_back = [r for r in req.requirements if r.wording_note]
+    failed = [r for r in req.requirements if r.wording_source == "failed"]
+    noted = [r for r in req.requirements if r.wording_note and r.wording_source == "llm"]
     if use_llm:
-        L += ["", f"AI wording kept for {len(ai)} of {len(req.requirements)}; template used for "
-              f"{len(fell_back)}" + (": " + "; ".join(f"{r.id} ({r.wording_note})" for r in fell_back)
-                                     if fell_back else "") + "."]
+        L += ["", f"AI wording (written from the threat and the knowledge base, then toned down) for {len(ai)} of "
+              f"{len(req.requirements)}; KB: {req.kb_version}."]
+        if failed:
+            L += [f"**{len(failed)} need human wording:** " + "; ".join(f"{r.id} ({r.wording_note})" for r in failed)]
+        if noted:
+            L += ["Notes: " + "; ".join(f"{r.id}: {r.wording_note}" for r in noted)]
     L += ["", "### Wording to approve", ""]
     for r in req.requirements:
+        if r.wording_source == "failed":
+            L += [f"**{r.id}** (needs human wording) {_cell(r.wording_note)}", ""]
+            continue
         L += [f"**{r.id}** ({r.wording_source}) {_cell(r.requirement)}  ", f"*Verification:* {_cell(r.verification)}"]
+        if r.kb_patterns or r.kb_mitigations:
+            L += [f"*Knowledge base:* {', '.join(r.kb_patterns) or 'none'}; mitigations used: "
+                  f"{', '.join(r.kb_mitigations) or 'none'}  "]
+        if r.draft_text and r.draft_text not in r.requirement:
+            L += [f"*First AI draft, before toning down:* {_cell(r.draft_text)}"]
         if r.template_text:
             L += [f"*Code template, for comparison:* {_cell(r.template_text)}"]
         L.append("")
@@ -233,6 +250,31 @@ def index_md(product: str, results: dict, stamp: str) -> str:
 
 # ── main ────────────────────────────────────────────────────────────
 
+def kept_usecases(out_root: pathlib.Path, rerun: set[str]) -> dict:
+    """Use cases from the previous run_manifest.json that this run does not redo.
+
+    Running one use case must not make the others look un-run, so their entries are carried over, but
+    only while every output file still has the SHA-256 recorded for it. An entry from before use cases
+    carried their own run time and mode gets the old manifest's values."""
+    path = out_root / "run_manifest.json"
+    if not path.is_file():
+        return {}
+    try:
+        old = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return {}
+    kept = {}
+    for uc, info in (old.get("usecases") or {}).items():
+        if uc in rerun:
+            continue
+        files = info.get("output_files_sha256") or {}
+        if files and all((out_root / uc / n).is_file()
+                         and hashlib.sha256((out_root / uc / n).read_bytes()).hexdigest() == h
+                         for n, h in files.items()):
+            kept[uc] = {"run_at": old.get("run_at"), "mode": old.get("mode"), "model": old.get("model")} | info
+    return kept
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Run the Team 3 agents on every use case.")
     ap.add_argument("usecases", nargs="*", help="default: all in sources.json")
@@ -258,15 +300,21 @@ def main(argv: list[str] | None = None) -> int:
             check_model()
         if not args.no_load:
             build(cfg, base_dir=cfg_path.parent)
-        results = {uc: run_usecase(uc, input_root / uc, product, args.llm) for uc in usecases}
+        kb = None
+        if args.llm:
+            kb_path = cfg_path.parent / cfg.get("kb_snapshot", "data/kb/kb_snapshot.json")
+            kb = KnowledgeBase.load(kb_path)
+            print(f"Knowledge base: {kb.version() if kb else f'NOT FOUND at {kb_path}: the model gets threat facts only'}")
+        results = {uc: run_usecase(uc, input_root / uc, product, args.llm, kb) for uc in usecases}
     except (LoaderError, RunError) as exc:
         print(f"RUN ERROR: {exc}", file=sys.stderr)
         return 2
 
     stamp = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-    run_manifest = {"product": product, "run_at": stamp, "mode": "llm" if args.llm else "deterministic",
-                    "model": base_agent.OLLAMA_MODEL if args.llm else None,
-                    "requirement_version_assumed": REQUIREMENT_VERSION, "usecases": {}}
+    mode, model = ("llm" if args.llm else "deterministic"), (base_agent.OLLAMA_MODEL if args.llm else None)
+    run_manifest = {"product": product, "run_at": stamp, "mode": mode, "model": model,
+                    "requirement_version_assumed": REQUIREMENT_VERSION,
+                    "usecases": kept_usecases(out_root, set(results))}
     for uc, res in results.items():
         d = out_root / uc
         if d.exists():
@@ -279,6 +327,7 @@ def main(argv: list[str] | None = None) -> int:
         files["summary.md"] = _write(d / "summary.md", summary_md(uc, product, res, args.llm))
         man = res["manifest"]
         run_manifest["usecases"][uc] = {
+            "run_at": stamp, "mode": mode, "model": model,
             "session_id": man["session_id"], "input_files_sha256": man["files_sha256"],
             "versions": res["data"]["versions"], "chains": {c.team: c.status for c in trace.chains},
             "extra_columns": {k: r["extra_columns"] for k, r in res["rows"].items()},
@@ -289,13 +338,15 @@ def main(argv: list[str] | None = None) -> int:
     _write(out_root / "summary.md", index_md(product, results, stamp))
     _write(out_root / "run_manifest.json", json.dumps(run_manifest, indent=2, ensure_ascii=False))
 
-    for uc, info in run_manifest["usecases"].items():
-        cols = {k: v for row in info["extra_columns"].values() for k, v in row.items()}
+    for uc in results:
+        info = run_manifest["usecases"][uc]
+        cols ={k: v for row in info["extra_columns"].values() for k, v in row.items()}
         print(f"{uc}: {cols} | chains {info['chains']} | model calls {sum(info['llm_calls'].values())}")
     print(f"-> {out_root}")
     if args.llm:
-        failed = {uc: f for uc, i in run_manifest["usecases"].items() if any((f := i["model_failures"]).values())}
-        calls = sum(sum(i["llm_calls"].values()) for i in run_manifest["usecases"].values())
+        this_run = {uc: run_manifest["usecases"][uc] for uc in results}
+        failed = {uc: f for uc, i in this_run.items() if any((f := i["model_failures"]).values())}
+        calls = sum(sum(i["llm_calls"].values()) for i in this_run.values())
         if failed:
             print(f"MODEL FAILURES (code draft kept instead, reason recorded per item): {failed}", file=sys.stderr)
         if calls == 0:

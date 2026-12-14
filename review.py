@@ -6,11 +6,12 @@ Human-in-the-loop review in the terminal: the step where a person approves what 
 
 Three parts, in order:
 
-  1. Requirements   each AI-drafted requirement is shown with the code template beside it, its threat,
-                    risk and resistance level. You choose:
-                      a  approve the AI wording          t  approve the code template instead
-                      e  edit: type your own wording      r  reject (a reason is required)
-                      s  skip for now                     q  save and quit
+  1. Requirements   each AI-written requirement is shown with its first, longer draft, the knowledge-base
+                    entries it used, its threat, risk and resistance level. You choose:
+                      a  approve the AI wording           e  edit: type your own wording
+                      r  reject (a reason is required)    s  skip for now      q  save and quit
+                    (a requirement the AI could not word has no [a]: write it with e, or reject it;
+                     runs made before req-v2 also offer t, the old code template)
   2. Issues         each consistency issue (high first). Enter keeps it open; r marks it resolved
                     (a note is required); s skips the rest.
   3. Sign-off       only when every requirement is decided: type your name to sign the TARA report.
@@ -128,8 +129,8 @@ def load_run(out_root: pathlib.Path, uc: str) -> dict:
             raise ReviewError(f"{d / name} differs from what run_all.py wrote (run_manifest.json) - re-run it")
         files[name] = raw
     run_id = hashlib.sha256(b"".join(files[n] for n in sorted(files))).hexdigest()[:16]
-    return {"dir": d, "run_id": run_id, "run_at": manifest["run_at"], "mode": manifest.get("mode"),
-            "model": manifest.get("model"),
+    return {"dir": d, "run_id": run_id, "run_at": info.get("run_at", manifest["run_at"]),
+            "mode": info.get("mode", manifest.get("mode")), "model": info.get("model", manifest.get("model")),
             "requirements": json.loads(files["requirements.json"])["content"],
             "trace": json.loads(files["trace_audit.json"])["content"],
             "consistency": json.loads(files["consistency.json"])["content"],
@@ -174,7 +175,138 @@ def _shall(s: str) -> Optional[str]:
     return None if len(s) >= 30 else "too short for a requirement"
 
 
-# ── the three parts ─────────────────────────────────────────────────
+# ── decisions (one rule set, used by the terminal and by the web API) ──
+
+def _clean(s: Optional[str]) -> str:
+    return " ".join((s or "").split())
+
+
+def _reviewer(name: Optional[str]) -> str:
+    name = _clean(name)
+    if len(name) < 2:
+        raise ReviewError("a reviewer name of at least 2 characters is required - every decision is recorded with it")
+    return name
+
+
+def _open_for_decisions(log: DecisionLog) -> None:
+    if log.latest("signoff"):
+        raise ReviewError("the TARA report is already signed for this run; its decisions are closed")
+
+
+def decide_requirement(run: dict, log: DecisionLog, reviewer: str, req_id: str, action: str,
+                       text: Optional[str] = None, reason: Optional[str] = None) -> dict:
+    """action: approve (the drafted wording) | template | edit (text) | reject (reason). One decision per requirement."""
+    reviewer = _reviewer(reviewer)
+    _open_for_decisions(log)
+    r = next((x for x in run["requirements"]["requirements"] if x["id"] == req_id), None)
+    if r is None:
+        raise ReviewError(f"{req_id} is not a requirement of this run")
+    if req_id in log.latest("requirement"):
+        e = log.latest("requirement")[req_id]
+        raise ReviewError(f"{req_id} is already decided ({e['decision']} by {e['reviewer']}, entry {e['seq']}); "
+                          "decisions are append-only")
+    if action == "approve":
+        if r["wording_source"] == "failed" or not r["requirement"].strip():
+            raise ReviewError(f"{req_id} has no wording to approve (the AI could not write one): "
+                              "write it with edit, or reject it")
+        return log.add("requirement", req_id, "approved", reviewer, wording_source=r["wording_source"],
+                       text=r["requirement"])
+    if action == "template":
+        if r["wording_source"] != "llm" or not r.get("template_text"):
+            raise ReviewError(f"{req_id} has no code template (templates are not used from req-v2 on)")
+        return log.add("requirement", req_id, "approved", reviewer, wording_source="template", text=r["template_text"])
+    if action == "edit":
+        text = _clean(text)
+        problem = _shall(text)
+        if problem:
+            raise ReviewError(f"wording not accepted: {problem}")
+        return log.add("requirement", req_id, "approved", reviewer, wording_source="human", text=text)
+    if action == "reject":
+        reason = _clean(reason)
+        problem = _need_words(3)(reason)
+        if problem:
+            raise ReviewError(f"reason not accepted: {problem}")
+        return log.add("requirement", req_id, "rejected", reviewer, reason=reason)
+    raise ReviewError(f"unknown action {action!r}: use approve, template, edit or reject")
+
+
+def decide_issue(run: dict, log: DecisionLog, reviewer: str, issue_id: str, action: str,
+                 note: Optional[str] = None) -> dict:
+    """action: open (keep it open) | resolve (note of at least 3 words). One decision per issue."""
+    reviewer = _reviewer(reviewer)
+    _open_for_decisions(log)
+    if not any(i["id"] == issue_id for i in run["consistency"]["issues"]):
+        raise ReviewError(f"{issue_id} is not a consistency issue of this run")
+    if issue_id in log.latest("issue"):
+        e = log.latest("issue")[issue_id]
+        raise ReviewError(f"{issue_id} is already decided ({e['decision']} by {e['reviewer']}, entry {e['seq']})")
+    if action == "open":
+        return log.add("issue", issue_id, "open", reviewer)
+    if action == "resolve":
+        note = _clean(note)
+        problem = _need_words(3)(note)
+        if problem:
+            raise ReviewError(f"note not accepted: {problem}")
+        return log.add("issue", issue_id, "resolved", reviewer, reason=note)
+    raise ReviewError(f"unknown action {action!r}: use open or resolve")
+
+
+def signoff_facts(run: dict, log: DecisionLog) -> dict:
+    trace = run["trace"]
+    open_high = [i["id"] for i in run["consistency"]["issues"] if i["severity"] == "high"
+                 and log.latest("issue").get(i["id"], {}).get("decision") != "resolved"]
+    undecided = [r["id"] for r in run["requirements"]["requirements"] if r["id"] not in log.latest("requirement")]
+    return {"orphans": len(trace["orphans"]), "trace_complete": trace["trace_complete"],
+            "open_high_issues": open_high, "undecided": undecided,
+            "chains": [{"team": c["team"], "status": c["status"]} for c in trace["chains"]]}
+
+
+def why_not_sign(run: dict, log: DecisionLog) -> Optional[str]:
+    if log.latest("signoff"):
+        e = list(log.latest("signoff").values())[-1]
+        return f"already {e['decision']} by {e['reviewer']} at {e['at']}"
+    undecided = signoff_facts(run, log)["undecided"]
+    if undecided:
+        return f"{len(undecided)} requirement(s) undecided ({', '.join(undecided)})"
+    return None
+
+
+def sign_off(run: dict, log: DecisionLog, reviewer: str, typed_name: str, comment: str = "") -> dict:
+    reviewer = _reviewer(reviewer)
+    problem = why_not_sign(run, log)
+    if problem:
+        raise ReviewError(f"cannot sign: {problem}")
+    if _clean(typed_name) != reviewer:
+        raise ReviewError(f"not signed: the name typed does not match the reviewer ({reviewer})")
+    facts = signoff_facts(run, log)
+    return log.add("signoff", "TARA", "signed", reviewer, reason=_clean(comment),
+                   open_findings={"orphans": facts["orphans"], "open_high_issues": len(facts["open_high_issues"])})
+
+
+def review_state(run: dict, log: DecisionLog) -> dict:
+    """Everything a review screen shows, computed here (never in the browser)."""
+    req_dec, issue_dec = log.latest("requirement"), log.latest("issue")
+    _reqs, _cons, counts = merged(run, log)
+    issues = sorted(run["consistency"]["issues"], key=lambda i: (SEV_ORDER[i["severity"]], i["id"]))
+    sign = list(log.latest("signoff").values())
+    why = why_not_sign(run, log)
+    return {"usecase_id": log.usecase_id, "run_id": log.run_id, "run_at": run["run_at"], "mode": run["mode"],
+            "model": run.get("model"),
+            "requirements": [r | {"decision": req_dec.get(r["id"])} for r in run["requirements"]["requirements"]],
+            "issues": [i | {"decision": issue_dec.get(i["id"])} for i in issues],
+            "counts": counts | {"issues_decided": len(issue_dec)},
+            "can_sign": why is None, "why_not": why, "signed": sign[-1] if sign else None,
+            "signoff_summary": signoff_facts(run, log), "chain_ok": log.verify() is None,
+            "decisions": len(log.entries)}
+
+
+def open_review(out_root: pathlib.Path, review_root: pathlib.Path, uc: str) -> tuple[dict, DecisionLog]:
+    run = load_run(out_root, uc)
+    log = DecisionLog(review_root / uc / run["run_id"] / "decisions.json", run["run_id"], uc)
+    return run, log
+
+
+# ── the three parts (terminal) ──────────────────────────────────────
 
 def review_requirements(run: dict, log: DecisionLog, reviewer: str, ask) -> bool:
     """Returns False if the reviewer quit."""
@@ -190,37 +322,48 @@ def review_requirements(run: dict, log: DecisionLog, reviewer: str, ask) -> bool
               + (f" / {r['required_resistance']} ({r.get('sesip_level')}, {r.get('cc_eal')})"
                  if r.get("required_resistance") else ""))
         ai = r["wording_source"] == "llm"
-        print(_wrap("AI wording:" if ai else "Wording:", r["requirement"]))
+        failed = r["wording_source"] == "failed"
+        if failed:
+            print(_wrap("Wording:", "(none - the AI could not write one that passes the checks)"))
+        else:
+            print(_wrap("AI wording:" if ai else "Wording:", r["requirement"]))
+        if r.get("draft_text") and r["draft_text"] not in r["requirement"]:
+            print(_wrap("First draft:", r["draft_text"]))
         if ai and r.get("template_text"):
             print(_wrap("Template:", r["template_text"]))
+        if r.get("kb_patterns") or r.get("kb_mitigations"):
+            print(_wrap("Knowledge base:", f"{', '.join(r.get('kb_patterns') or []) or 'none'}; mitigations used: "
+                                           f"{', '.join(r.get('kb_mitigations') or []) or 'none'}"))
         if r.get("wording_note"):
             print(_wrap("Note:", r["wording_note"]))
-        print(_wrap("Verification:", r["verification"]))
+        if not failed:
+            print(_wrap("Verification:", r["verification"]))
         print(f"  confidence {r['confidence']} (computed)")
-        choices = {"a", "e", "r", "s", "q"} | ({"t"} if ai and r.get("template_text") else set())
-        menu = "[a]pprove" + (" | use [t]emplate" if "t" in choices else "") + " | [e]dit | [r]eject | [s]kip | [q]uit"
+        choices = ({"e", "r", "s", "q"} | ({"a"} if not failed else set())
+                   | ({"t"} if ai and r.get("template_text") else set()))
+        menu = (("[a]pprove | " if "a" in choices else "") + ("use [t]emplate | " if "t" in choices else "")
+                + "[e]dit | [r]eject | [s]kip | [q]uit")
         c = _ask(ask, f"  {menu}: ", choices)
         if c == "q":
             return False
         if c == "s":
             continue
         if c == "a":
-            log.add("requirement", r["id"], "approved", reviewer, wording_source=r["wording_source"],
-                    text=r["requirement"])
+            decide_requirement(run, log, reviewer, r["id"], "approve")
         elif c == "t":
-            log.add("requirement", r["id"], "approved", reviewer, wording_source="template", text=r["template_text"])
+            decide_requirement(run, log, reviewer, r["id"], "template")
         elif c == "e":
             text = _ask_text(ask, "  your wording (Enter to cancel): ", _shall)
             if text is None:
                 print("  cancelled - not decided")
                 continue
-            log.add("requirement", r["id"], "approved", reviewer, wording_source="human", text=text)
+            decide_requirement(run, log, reviewer, r["id"], "edit", text=text)
         elif c == "r":
             why = _ask_text(ask, "  reason for rejecting (Enter to cancel): ", _need_words(3))
             if why is None:
                 print("  cancelled - not decided")
                 continue
-            log.add("requirement", r["id"], "rejected", reviewer, reason=why)
+            decide_requirement(run, log, reviewer, r["id"], "reject", reason=why)
         print(f"  saved: {r['id']} {log.entries[-1]['decision']} by {reviewer}")
     return True
 
@@ -244,13 +387,13 @@ def review_issues(run: dict, log: DecisionLog, reviewer: str, ask) -> bool:
         if c == "s":
             break
         if c == "o":
-            log.add("issue", i["id"], "open", reviewer)
+            decide_issue(run, log, reviewer, i["id"], "open")
         else:
             note = _ask_text(ask, "  how was it resolved? (Enter to cancel): ", _need_words(3))
             if note is None:
                 print("  cancelled - not decided")
                 continue
-            log.add("issue", i["id"], "resolved", reviewer, reason=note)
+            decide_issue(run, log, reviewer, i["id"], "resolve", note=note)
     return True
 
 
@@ -260,18 +403,14 @@ def review_signoff(run: dict, log: DecisionLog, reviewer: str, ask) -> None:
         e = list(log.latest("signoff").values())[-1]
         print(f"  already {e['decision']} by {e['reviewer']} at {e['at']}")
         return
-    reqs = run["requirements"]["requirements"]
-    undecided = [r["id"] for r in reqs if r["id"] not in log.latest("requirement")]
-    if undecided:
-        print(f"  not possible yet: {len(undecided)} requirement(s) undecided ({', '.join(undecided)})")
+    facts = signoff_facts(run, log)
+    if facts["undecided"]:
+        print(f"  not possible yet: {len(facts['undecided'])} requirement(s) undecided ({', '.join(facts['undecided'])})")
         return
-    trace = run["trace"]
-    open_high = [i["id"] for i in run["consistency"]["issues"] if i["severity"] == "high"
-                 and log.latest("issue").get(i["id"], {}).get("decision") != "resolved"]
-    print(f"  orphans: {len(trace['orphans'])} | traceability complete: {trace['trace_complete']} | "
-          f"open high issues: {len(open_high)} | audit chains: "
-          + ", ".join(f"{c['team']} {c['status']}" for c in trace["chains"]))
-    if trace["orphans"] or open_high:
+    print(f"  orphans: {facts['orphans']} | traceability complete: {facts['trace_complete']} | "
+          f"open high issues: {len(facts['open_high_issues'])} | audit chains: "
+          + ", ".join(f"{c['team']} {c['status']}" for c in facts["chains"]))
+    if facts["orphans"] or facts["open_high_issues"]:
         print("  note: signing records that you accept the report with these findings open.")
     name = ask("  type your name to SIGN the TARA report, or press Enter to leave it unsigned: ").strip()
     if not name:
@@ -281,14 +420,14 @@ def review_signoff(run: dict, log: DecisionLog, reviewer: str, ask) -> None:
         print(f"  not signed: the name typed does not match the reviewer ({reviewer})")
         return
     comment = " ".join(ask("  comment for the record (optional): ").split())
-    log.add("signoff", "TARA", "signed", reviewer, reason=comment,
-            open_findings={"orphans": len(trace["orphans"]), "open_high_issues": len(open_high)})
+    sign_off(run, log, reviewer, name, comment)
     print(f"  signed by {reviewer}")
 
 
 # ── results ─────────────────────────────────────────────────────────
 
-def write_results(run: dict, log: DecisionLog, folder: pathlib.Path) -> dict:
+def merged(run: dict, log: DecisionLog) -> tuple[dict, dict, dict]:
+    """The run's requirements and issues with the decisions applied, and the counts. Writes nothing."""
     req_dec, issue_dec, sign = log.latest("requirement"), log.latest("issue"), log.latest("signoff")
     reqs = copy.deepcopy(run["requirements"])
     for r in reqs["requirements"]:
@@ -318,6 +457,12 @@ def write_results(run: dict, log: DecisionLog, folder: pathlib.Path) -> dict:
               "issues_found": len(cons["issues"]),
               "issues_resolved": sum(1 for i in cons["issues"] if i["status"] == "resolved"),
               "signed": bool(sign)}
+    return reqs, cons, counts
+
+
+def write_results(run: dict, log: DecisionLog, folder: pathlib.Path) -> dict:
+    reqs, cons, counts = merged(run, log)
+    sign = log.latest("signoff")
     folder.mkdir(parents=True, exist_ok=True)
     meta = {"usecase_id": log.usecase_id, "run_id": log.run_id, "run_at": run["run_at"],
             "decision_log": "decisions.json", "counts": counts}
@@ -393,7 +538,12 @@ def main(argv: Optional[list[str]] = None, ask: Callable[[str], str] = input) ->
         print(f"  decisions are saved immediately to {log_path}")
         if log.entries:
             print(f"  resuming: {len(log.entries)} decision(s) already recorded, chain intact")
-        finished = review_requirements(run, log, reviewer, ask) and review_issues(run, log, reviewer, ask)
+        if log.latest("signoff"):
+            e = list(log.latest("signoff").values())[-1]
+            print(f"  this run's TARA report was signed by {e['reviewer']} at {e['at']}; its decisions are closed")
+            finished = False
+        else:
+            finished = review_requirements(run, log, reviewer, ask) and review_issues(run, log, reviewer, ask)
         if finished:
             review_signoff(run, log, reviewer, ask)
         counts = write_results(run, log, log_path.parent)
