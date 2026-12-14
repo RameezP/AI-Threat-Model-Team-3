@@ -90,7 +90,7 @@ Needs Ollama running with `llama3.1:8b` (`ollama list` shows it).
 | `run_manifest.json` | mode and model, input file hashes, versions, chain results, table columns, confidences, model calls and failures, output file hashes |
 | `UC-0x/requirements.json` · `trace_audit.json` · `consistency.json` | the row the orchestrator would store: `content` + `confidence` + `extra_columns` (`total_requirements`; `orphan_count`, `is_tara_report`; `issues_found`, `issues_resolved`) + `llm_meta`, built with Team 1's own `AgentOutput` |
 | `UC-0x/tara_report.md` | the TARA report with its executive summary (draft; empty sign-off block) |
-| `UC-0x/summary.md` | one page for the reviewer: each requirement's AI wording with the code template beside it, orphans, issues by severity, what the human still has to approve |
+| `UC-0x/summary.md` | one page for the reviewer: each requirement's AI wording with its first draft and the knowledge base it used, orphans, issues by severity, what the human still has to approve |
 
 Options: `UC-02` (one use case), `--no-load` (reuse `input/`), `--out DIR`,
 `--no-llm` (code only, ~5 s).
@@ -106,9 +106,8 @@ for UC-01..03. 30/30 requirement wordings passed the checks. The executive
 summary was kept for UC-02 and UC-03 (checked against the data: correct); for
 UC-01 the model wrote "AS-15 to AS-19", a range that took in AS-17, which is not
 an orphan. The id-range rule was added for exactly that, so UC-01 uses the
-code-written summary and says why. The AI wording sometimes loses meaning
-(SR-01 dropped "disclosed only to authorised entities"), which is why the
-template is shown next to it for the approver.
+code-written summary and says why. (That run used req-v1, which reworded a
+code template; req-v2 below writes from the knowledge base instead.)
 
 ## Web console (buttons instead of the terminal)
 

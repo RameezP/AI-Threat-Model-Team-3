@@ -196,7 +196,7 @@ def test_model_writes_from_kb_then_tones_down_and_code_appends_resistance():
     write_prompt = a.prompts[0][1]
     assert "Adversary in the Middle" in write_prompt and "M0802 Communication Authenticity" in write_prompt
     assert "asset 1" in write_prompt and "BLE link" in write_prompt
-    assert r.wording_source == "llm" and r.template_text == ""
+    assert r.wording_source == "llm" and "template_text" not in r.model_dump()
     assert r.requirement.startswith(GOOD_TONE["requirement"])
     assert r.requirement.endswith("assurance: SESIP 4, EAL4+, AVA_VAN.4).")       # resistance: code, not model
     assert r.draft_text == GOOD_WRITE["requirement"]                               # the full draft is kept
@@ -222,7 +222,7 @@ def test_bad_draft_is_retried_once_then_left_for_a_human(reply, reason):
     assert [p for p, _ in a.prompts] == ["write", "write"]
     assert "refused by the checks" in a.prompts[1][1] and reason in a.prompts[1][1]
     assert r.wording_source == "failed" and reason in r.wording_note
-    assert r.requirement == "" and r.template_text == ""                           # no template fallback
+    assert r.requirement == ""                                                     # no template fallback
     assert r.completeness["verification_present"] is False
 
 

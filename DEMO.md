@@ -47,8 +47,7 @@ computed confidence:
 | `r` | reject (a reason of at least 3 words is required) |
 | `s` / `q` | skip / save and quit — every decision is already saved; run the same command to resume |
 
-A requirement the AI could not word has no `a`: write it with `e`, or reject it. Runs made before
-req-v2 still offer `t` (the old code template).
+A requirement the AI could not word has no `a`: write it with `e`, or reject it.
 
 **Part 2 — each consistency issue** (high first): `Enter` keeps it open, `r` marks it resolved (with a note),
 `s` skips the rest.

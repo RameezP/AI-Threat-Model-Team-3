@@ -195,8 +195,6 @@ def summary_md(uc: str, product: str, res: dict, use_llm: bool) -> str:
                   f"{', '.join(r.kb_mitigations) or 'none'}  "]
         if r.draft_text and r.draft_text not in r.requirement:
             L += [f"*First AI draft, before toning down:* {_cell(r.draft_text)}"]
-        if r.template_text:
-            L += [f"*Code template, for comparison:* {_cell(r.template_text)}"]
         L.append("")
     if req.rejected:
         L += ["", "Rejected (cited ids not in the input):"] + [f"- {x.threat_id}: {x.reason}" for x in req.rejected]

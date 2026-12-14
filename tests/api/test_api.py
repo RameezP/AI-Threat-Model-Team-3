@@ -164,7 +164,7 @@ def test_review_rules_are_the_terminal_rules(world):
     assert _req(c, "SR-01", action="approve").json()["decision"]["decision"] == "approved"
     r = _req(c, "SR-01", action="reject", reason="changed my mind now")
     assert r.status_code == 400 and "already decided" in r.json()["detail"]
-    assert _req(c, "SR-02", action="template").status_code == 400          # code-only run: no AI wording
+    assert _req(c, "SR-02", action="template").status_code == 400          # no template action any more
     assert "shall" in _req(c, "SR-02", action="edit", text="The lock must encrypt everything always").json()["detail"]
     assert _req(c, "SR-02", action="edit", text="The lock shall encrypt the audit log at rest.").status_code == 200
     assert _req(c, "SR-03", action="reject", reason="not needed").status_code == 400

@@ -63,8 +63,6 @@ class SecurityRequirement(BaseModel):
     # passes them, so a human must write it (edit) or reject it; "template": offline / --no-llm mode only.
     wording_source: Literal["template", "llm", "human", "failed"] = "template"
     wording_note: str = Field(default="", description="What went wrong with the model's wording, if anything")
-    template_text: str = Field(default="", description="Legacy (req-v1): the code template kept next to the "
-                                                       "model's rephrasing. Empty from req-v2 on")
     draft_text: str = Field(default="", description="The model's first, full wording, before it was toned down")
     draft_verification: str = Field(default="", description="The verification of that first draft")
     kb_patterns: list[str] = Field(default_factory=list,

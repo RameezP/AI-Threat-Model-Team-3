@@ -203,7 +203,6 @@ export default async function render(root, ctx) {
       const dec = r.decision;
       const isDecided = Boolean(dec);
       const showControls = !isDecided;
-      const hasTemplate = r.wording_source === 'llm' && Boolean(r.template_text);
       const failed = r.wording_source === 'failed';
       const cmp = wordingCompare(r);
       const diff = cmp ? diffWords(cmp.text, r.requirement) : null;
@@ -274,10 +273,6 @@ export default async function render(root, ctx) {
         const actions = h('div', { class: 'review-actions' },
           failed ? null : h('button', { class: 'btn primary sm', type: 'button', onclick: () => submitReq(r.id, { action: 'approve' }) },
             icon('check'), approveLbl),
-          hasTemplate
-            ? h('button', { class: 'btn sm', type: 'button', onclick: () => submitReq(r.id, { action: 'template' }) },
-                icon('rule'), 'Use template')
-            : null,
           h('button', {
             class: 'btn sm',
             type: 'button',

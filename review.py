@@ -10,8 +10,7 @@ Three parts, in order:
                     entries it used, its threat, risk and resistance level. You choose:
                       a  approve the AI wording           e  edit: type your own wording
                       r  reject (a reason is required)    s  skip for now      q  save and quit
-                    (a requirement the AI could not word has no [a]: write it with e, or reject it;
-                     runs made before req-v2 also offer t, the old code template)
+                    (a requirement the AI could not word has no [a]: write it with e, or reject it)
   2. Issues         each consistency issue (high first). Enter keeps it open; r marks it resolved
                     (a note is required); s skips the rest.
   3. Sign-off       only when every requirement is decided: type your name to sign the TARA report.
@@ -195,7 +194,7 @@ def _open_for_decisions(log: DecisionLog) -> None:
 
 def decide_requirement(run: dict, log: DecisionLog, reviewer: str, req_id: str, action: str,
                        text: Optional[str] = None, reason: Optional[str] = None) -> dict:
-    """action: approve (the drafted wording) | template | edit (text) | reject (reason). One decision per requirement."""
+    """action: approve (the drafted wording) | edit (text) | reject (reason). One decision per requirement."""
     reviewer = _reviewer(reviewer)
     _open_for_decisions(log)
     r = next((x for x in run["requirements"]["requirements"] if x["id"] == req_id), None)
@@ -211,10 +210,6 @@ def decide_requirement(run: dict, log: DecisionLog, reviewer: str, req_id: str, 
                               "write it with edit, or reject it")
         return log.add("requirement", req_id, "approved", reviewer, wording_source=r["wording_source"],
                        text=r["requirement"])
-    if action == "template":
-        if r["wording_source"] != "llm" or not r.get("template_text"):
-            raise ReviewError(f"{req_id} has no code template (templates are not used from req-v2 on)")
-        return log.add("requirement", req_id, "approved", reviewer, wording_source="template", text=r["template_text"])
     if action == "edit":
         text = _clean(text)
         problem = _shall(text)
@@ -227,7 +222,7 @@ def decide_requirement(run: dict, log: DecisionLog, reviewer: str, req_id: str, 
         if problem:
             raise ReviewError(f"reason not accepted: {problem}")
         return log.add("requirement", req_id, "rejected", reviewer, reason=reason)
-    raise ReviewError(f"unknown action {action!r}: use approve, template, edit or reject")
+    raise ReviewError(f"unknown action {action!r}: use approve, edit or reject")
 
 
 def decide_issue(run: dict, log: DecisionLog, reviewer: str, issue_id: str, action: str,
@@ -329,8 +324,6 @@ def review_requirements(run: dict, log: DecisionLog, reviewer: str, ask) -> bool
             print(_wrap("AI wording:" if ai else "Wording:", r["requirement"]))
         if r.get("draft_text") and r["draft_text"] not in r["requirement"]:
             print(_wrap("First draft:", r["draft_text"]))
-        if ai and r.get("template_text"):
-            print(_wrap("Template:", r["template_text"]))
         if r.get("kb_patterns") or r.get("kb_mitigations"):
             print(_wrap("Knowledge base:", f"{', '.join(r.get('kb_patterns') or []) or 'none'}; mitigations used: "
                                            f"{', '.join(r.get('kb_mitigations') or []) or 'none'}"))
@@ -339,10 +332,8 @@ def review_requirements(run: dict, log: DecisionLog, reviewer: str, ask) -> bool
         if not failed:
             print(_wrap("Verification:", r["verification"]))
         print(f"  confidence {r['confidence']} (computed)")
-        choices = ({"e", "r", "s", "q"} | ({"a"} if not failed else set())
-                   | ({"t"} if ai and r.get("template_text") else set()))
-        menu = (("[a]pprove | " if "a" in choices else "") + ("use [t]emplate | " if "t" in choices else "")
-                + "[e]dit | [r]eject | [s]kip | [q]uit")
+        choices = {"e", "r", "s", "q"} | ({"a"} if not failed else set())
+        menu = ("[a]pprove | " if "a" in choices else "") + "[e]dit | [r]eject | [s]kip | [q]uit"
         c = _ask(ask, f"  {menu}: ", choices)
         if c == "q":
             return False
@@ -350,8 +341,6 @@ def review_requirements(run: dict, log: DecisionLog, reviewer: str, ask) -> bool
             continue
         if c == "a":
             decide_requirement(run, log, reviewer, r["id"], "approve")
-        elif c == "t":
-            decide_requirement(run, log, reviewer, r["id"], "template")
         elif c == "e":
             text = _ask_text(ask, "  your wording (Enter to cancel): ", _shall)
             if text is None:

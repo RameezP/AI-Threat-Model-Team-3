@@ -20,11 +20,11 @@ needs_input = pytest.mark.skipif(not (TEAM3 / "input" / "smart_door_lock").is_di
 def outputs(tmp_path_factory):
     out = tmp_path_factory.mktemp("out")
     assert run_all.main(["UC-02", "--no-load", "--no-llm", "--out", str(out)]) == 0
-    # make SR-01 look AI-drafted, so the "use template" choice exists (and keep run_manifest consistent)
+    # make SR-01 look AI-written, with a first draft (and keep run_manifest consistent)
     p = out / "UC-02" / "requirements.json"
     row = json.loads(p.read_text(encoding="utf-8"))
     r = row["content"]["requirements"][0]
-    r["template_text"], r["requirement"], r["wording_source"] = r["requirement"], "The AI text shall do X for SR-01 here.", "llm"
+    r["draft_text"], r["requirement"], r["wording_source"] = r["requirement"], "The AI text shall do X for SR-01 here.", "llm"
     p.write_text(json.dumps(row, indent=2), encoding="utf-8", newline="\n")
     m = json.loads((out / "run_manifest.json").read_text(encoding="utf-8"))
     m["usecases"]["UC-02"]["output_files_sha256"]["requirements.json"] = hashlib.sha256(p.read_bytes()).hexdigest()
@@ -63,7 +63,7 @@ N_ISSUES = 16
 @needs_input
 def test_full_review_with_every_choice(outputs, tmp_path):
     code = go(outputs, tmp_path,
-              "t",                                    # SR-01: use the code template instead of the AI text
+              "t", "a",                               # SR-01: no template choice any more; approve the AI text
               "e", "no",                              # SR-02: edit, refused (no 'shall')...
               "The lock shall reject any e-key whose validity window has expired.",
               "r", "too vague",                       # SR-03: reject, reason too short...
@@ -76,7 +76,7 @@ def test_full_review_with_every_choice(outputs, tmp_path):
     assert code == 0
     doc = result(tmp_path)
     reqs = {r["id"]: r for r in doc["requirements"]["requirements"]}
-    assert reqs["SR-01"]["status"] == "approved" and reqs["SR-01"]["wording_source"] == "template"
+    assert reqs["SR-01"]["status"] == "approved" and reqs["SR-01"]["wording_source"] == "llm"
     assert reqs["SR-02"]["wording_source"] == "human" and "validity window has expired" in reqs["SR-02"]["requirement"]
     assert reqs["SR-03"]["status"] == "rejected" and "duplicates" in reqs["SR-03"]["rejection_reason"]
     assert all(r["approved_by"] == "Dana Reviewer" for r in reqs.values())
@@ -152,11 +152,11 @@ def test_hash_chain_detects_reordering(tmp_path):
 
 def test_requirement_without_ai_wording_cannot_be_approved_only_written_or_rejected(tmp_path):
     run = {"requirements": {"requirements": [
-        {"id": "SR-01", "requirement": "", "wording_source": "failed", "template_text": "", "verification": ""}]}}
+        {"id": "SR-01", "requirement": "", "wording_source": "failed", "verification": ""}]}}
     log = review.DecisionLog(tmp_path / "d.json", "run", "UC-01")
     with pytest.raises(review.ReviewError, match="no wording to approve"):
         review.decide_requirement(run, log, "Dana Reviewer", "SR-01", "approve")
-    with pytest.raises(review.ReviewError, match="no code template"):
+    with pytest.raises(review.ReviewError, match="unknown action"):
         review.decide_requirement(run, log, "Dana Reviewer", "SR-01", "template")
     e = review.decide_requirement(run, log, "Dana Reviewer", "SR-01", "edit",
                                   text="The cloud API shall authenticate every unlock request with a session token.")
