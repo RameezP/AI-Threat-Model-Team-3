@@ -60,17 +60,8 @@ export function badge(tone, label, icName) {
 export function wordingBadge(source) {
   if (source === 'llm') return badge('accent', 'AI draft', 'model');
   if (source === 'human') return badge('ok', 'edited by human', 'expert');
-  if (source === 'draft') return badge('neutral', 'first AI draft', 'model');
   if (source === 'failed') return badge('warn', 'needs human wording', 'edit');
   return badge('neutral', 'code only (no AI)', 'rule');
-}
-
-// What the final wording is compared with: the model's first, longer draft (no code template any more).
-export function wordingCompare(r) {
-  if (r.wording_source === 'llm' && r.draft_text && !String(r.requirement || '').startsWith(r.draft_text)) {
-    return { text: r.draft_text, label: 'First AI draft (before toning down)', source: 'draft' };
-  }
-  return null;
 }
 
 export function kbLine(r) {
@@ -196,7 +187,7 @@ export function openModal(titleText, content, actions, { onSubmit } = {}) {
   });
 }
 
-// Word-level diff between the first AI draft (a) and the final AI wording (b)
+// Word-level diff between two texts (a: before, b: after)
 export function diffWords(aText, bText) {
   const a = String(aText || '').split(/(\s+)/);
   const b = String(bText || '').split(/(\s+)/);

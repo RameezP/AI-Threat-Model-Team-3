@@ -2,7 +2,7 @@
 // Overview, Requirements, Traceability, Consistency, TARA report, Raw.
 import {
   h, clear, badge, wordingBadge, draftNotice, empty, errorBox,
-  meter, notice, risk, status, table, download, diffWords, selectBox, wordingCompare, kbLine,
+  meter, notice, risk, status, table, download, selectBox, kbLine,
 } from '../ui.js';
 import { icon } from '../icons.js';
 import { get, API } from '../api.js';
@@ -151,8 +151,6 @@ function drawRequirements(box, reqDoc) {
   const showDetail = (r) => {
     clear(detailSlot);
     if (!r) return;
-    const cmp = wordingCompare(r);
-    const diff = cmp ? diffWords(cmp.text, r.requirement) : null;
     const comp = Object.entries(r.completeness || {});
     detailSlot.append(
       h('div', { class: 'detail-panel stack' },
@@ -162,15 +160,7 @@ function drawRequirements(box, reqDoc) {
           risk(r.risk_level),
           badge('neutral', r.treatment),
           badge('neutral', r.status)),
-        diff
-          ? h('div', { class: 'diff-cols' },
-              h('div', { class: 'diff-pane' },
-                h('div', { class: 'diff-pane-head' }, 'AI wording (kept)', wordingBadge('llm')),
-                h('div', { class: 'diff-text' }, diff.right)),
-              h('div', { class: 'diff-pane' },
-                h('div', { class: 'diff-pane-head' }, `${cmp.label} (for comparison)`, wordingBadge(cmp.source)),
-                h('div', { class: 'diff-text' }, diff.left)))
-          : h('div', { class: 'diff-pane' },
+        h('div', { class: 'diff-pane' },
               h('div', { class: 'diff-pane-head' }, 'Wording', wordingBadge(r.wording_source)),
               h('div', { class: 'diff-text' }, r.wording_source === 'failed'
                 ? 'No wording: the AI could not write one that passes the checks.' : r.requirement)),
@@ -181,6 +171,8 @@ function drawRequirements(box, reqDoc) {
           h('dt', {}, 'KB citation'), h('dd', { class: 'mono small' },
             r.kb_citation ? `${r.kb_citation.source || ''} ${r.kb_citation.reference_id || ''} — ${r.kb_citation.description || ''}` : '—'),
           h('dt', {}, 'Knowledge base'), h('dd', { class: 'mono small' }, kbLine(r) || '—'),
+          h('dt', {}, 'Confidence'), h('dd', {}, `${Math.round((r.confidence || 0) * 100)}%`
+            + ((r.confidence_reasons || []).length ? ` — ${r.confidence_reasons.join('; ')}` : '')),
           h('dt', {}, 'Evidence'), h('dd', {}, (r.evidence || []).length ? (r.evidence || []).join('; ') : '—')),
         comp.length ? h('div', {},
           h('h4', {}, 'Completeness checklist'),

@@ -67,6 +67,36 @@ MAX_FLOWS = 3
 MAX_DAMAGE = 3
 
 
+#: Verification phrases that promise nothing checkable.
+VAGUE = re.compile(r"(?:required|relevant|applicable)\s+(?:security\s+)?(?:standards?|requirements?)|"
+                   r"meets?\s+the\s+(?:security\s+)?(?:standards?|requirements?)|"
+                   r"(?:properly|correctly|adequately|appropriately)\s+(?:implemented|configured|protected|secured)|"
+                   r"(?:functions?|functioning|works?|working|operates?)\s+as\s+(?:intended|expected)|\bis\s+secure\b",
+                   re.IGNORECASE)
+#: Specifics a model likes to invent: algorithms, protocol versions, and numbers with units.
+INVENTED = re.compile(r"\b(?:AES|RSA|ECDSA|ECDH|ECC|3?DES|SHA-?\d+|MD5|HMAC|PBKDF2|bcrypt|Argon2|ChaCha20|"
+                      r"Curve25519|TLS\s?1\.\d)\b|\b\d+(?:[.,]\d+)?\s?-?(?:bits?|bytes?|days?|hours?|minutes?|"
+                      r"seconds?|ms|weeks?|months?|years?|times|attempts|tries|characters?|%)\b|\b\d+\b",
+                      re.IGNORECASE)
+#: A security requirement must DO something protective; these stems cover the usual measures.
+PROTECTIVE = re.compile(r"\b(?:verif|authentic|authori[sz]|encrypt|decrypt|sign|restrict|den(?:y|ies)|reject|refus|"
+                        r"block|limit|isolat|protect|detect|log|record|monitor|remov|disabl|validat|check|"
+                        r"least privilege|access control|rate)", re.IGNORECASE)
+#: Measures that answer each STRIDE type (stems).
+FITS = {"S": r"authentic|verif|sign|challenge|pair",
+        "T": r"verif|integrit|sign|authentic|mac\b|hash|check|validat|detect",
+        "R": r"log|record|audit|sign|timestamp",
+        "I": r"encrypt|restrict|access|authori[sz]|confidential|den(?:y|ies)",
+        "D": r"limit|rate|throttl|recover|timeout|quota|availab",
+        "E": r"authori[sz]|privilege|restrict|permission|den(?:y|ies)|access"}
+STOP = {"with", "from", "into", "over", "that", "this", "via", "through", "their", "about", "after", "before",
+        "unauthorized", "unauthorised", "attacker", "data", "flow", "access", "lock", "smart", "door"}
+
+
+def _content_words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z]{4,}", (text or "").lower()) if w not in STOP}
+
+
 def _names_asset(text: str, name: str) -> bool:
     """The asset's name, or every word of it (3+ letters, plural allowed), appears in the text."""
     low = text.lower()
@@ -245,12 +275,14 @@ class RequirementAgent(BaseAgent):
         m = mapping if (mapping and treatment == "Reduce") else None
 
         kbt = self.kb.for_threat(threat) if (self.use_llm and self.kb) else None
+        ai_run: Optional[dict] = None
         draft_text = draft_verify = ""
         kb_mits: list[str] = []
         if self.use_llm:
             w = self._write(threat, risk, fill, [asset_by_id[a] for a in asset_ids], kbt)
             text, verify, source, note = w["requirement"], w["verification"], w["source"], w["note"]
             draft_text, draft_verify, kb_mits = w["draft"], w["draft_verification"], w["mitigations"]
+            ai_run = w
         else:
             if treatment == "Reduce":
                 text, verify = P.REDUCE_CONTROL[stride].format(**fill), P.REDUCE_VERIFY[stride].format(**fill)
@@ -290,6 +322,8 @@ class RequirementAgent(BaseAgent):
         if kbt:
             evidence += [f"kb:{x}" for x in kbt.pattern_ids] + [f"kb:{x}" for x in kb_mits]
 
+        confidence, factors, reasons = self._confidence(completeness, threat,
+                                                        [asset_by_id[a] for a in asset_ids], kbt, ai_run, source)
         return SecurityRequirement(
             id=sr,
             qid=f"{uc}/{sr}",
@@ -326,11 +360,67 @@ class RequirementAgent(BaseAgent):
             kb_mitigations=kb_mits,
             evidence=evidence,
             completeness=completeness,
-            confidence=round(CONFIDENCE_CEILING * sum(completeness.values()) / len(completeness), 4),
+            confidence=confidence,
+            confidence_factors=factors,
+            confidence_reasons=reasons,
             status="proposed",
         )
 
     # ── the model: write from the KB, then tone down ─────────────────
+
+    def _confidence(self, completeness: dict, threat: dict, assets: list[dict], kbt,
+                    ai_run: Optional[dict], source: str) -> tuple[float, dict, list[str]]:
+        """Per-requirement confidence, computed in code from signals the run already has.
+
+        score = 0.95 x completeness x inputs x (AI mode: attempts x tone-down x KB x mitigation).
+        Every factor is 1.0 when nothing is wrong; each one below 1.0 comes with a reason."""
+        factors: dict[str, float] = {}
+        reasons: list[str] = []
+
+        def factor(name: str, value: float, why: str = "") -> None:
+            factors[name] = round(value, 3)
+            if value < 1.0 and why:
+                reasons.append(why)
+
+        missing = [k for k, ok in completeness.items() if not ok]
+        factor("completeness", sum(completeness.values()) / len(completeness),
+               f"missing: {', '.join(m.replace('_', ' ') for m in missing)}")
+        confs = [c for c in [threat.get("confidence")] + [a.get("confidence") for a in assets]
+                 if isinstance(c, (int, float))]
+        lowest = min(confs) if confs else 1.0
+        factor("inputs", 0.5 + 0.5 * lowest, f"Team 1 rated its threat/asset at {lowest:.2f}")
+        if self.use_llm:
+            if source == "failed":
+                factor("ai_wording", 0.0, "the AI could not write wording that passes the checks")
+            else:
+                tries = (ai_run or {}).get("tries", 1)
+                factor("attempts", {1: 1.0, 2: 0.9}.get(tries, 0.8),
+                       f"the AI needed {tries} attempts to pass the checks")
+                factor("tone_down", 1.0 if (ai_run or {}).get("toned", True) else 0.9,
+                       "the tone-down was refused; the first draft is used")
+                if self.kb is None:
+                    factor("knowledge_base", 0.85, "no knowledge-base snapshot was available")
+                elif kbt is not None and not kbt.found:
+                    factor("knowledge_base", 0.9,
+                           f"the cited pattern ({', '.join(kbt.missing) or 'none'}) is not in the knowledge base")
+                else:
+                    factor("knowledge_base", 1.0)
+                letter = _primary_stride(threat.get("stride"))
+                text = (ai_run or {}).get("requirement", "")
+                factor("protective_action", 1.0 if PROTECTIVE.search(text) else 0.6,
+                       "the requirement states no protective action (verify, encrypt, restrict, deny…)")
+                factor("fits_threat_type", 1.0 if re.search(FITS.get(letter, "."), text, re.IGNORECASE) else 0.85,
+                       f"the measure does not look like an answer to {STRIDE_WORDS.get(letter, 'this threat')}")
+                offered = (ai_run or {}).get("offered") or []
+                used = (ai_run or {}).get("mitigations") or []
+                factor("mitigation", 0.95 if offered and not used else 1.0,
+                       "no official mitigation was used, although some were offered")
+        score = CONFIDENCE_CEILING
+        for v in factors.values():
+            score *= v
+        if not reasons:
+            reasons.append("every check passed on the first attempt")
+        return round(score, 4), factors, reasons
 
     def _flows_for(self, asset: dict) -> list[str]:
         """The diagram data flows an asset comes from (asset.source.elements), in plain words."""
@@ -356,6 +446,29 @@ class RequirementAgent(BaseAgent):
             line += f"; controls already in place: {', '.join(map(str, f.get('security_controls') or [])) or 'none stated'}"
             out.append(_no_ids(line))
         return out
+
+    def _components(self) -> list[str]:
+        """What can be the subject of a requirement: the item definition's in-scope parts and the diagram's
+        processes and data stores (not external entities such as the homeowner)."""
+        out = [str(c) for c in self.item_definition.get("in_scope") or []]
+        for e in self.diagrams.get("entities") or []:
+            if e.get("entity_type") != "external_entity" and e.get("name"):
+                out.append(str(e["name"]))
+        out.append("lock")
+        return list(dict.fromkeys(o for o in out if o))
+
+    @staticmethod
+    def _kb_phrases(kbt, facts_low: str) -> list[str]:
+        """Two-word phrases from the cited attack patterns' names that are not product words."""
+        if not kbt or not kbt.found:
+            return []
+        phrases = set()
+        for line in kbt.text.splitlines():
+            if line.startswith("Attack pattern "):
+                name = line.split(": ", 1)[-1].lower()
+                words = [w for w in re.findall(r"[a-z]+", name) if len(w) >= 4]
+                phrases |= {f"{a} {b}" for a, b in zip(words, words[1:])}
+        return sorted(p for p in phrases if p not in facts_low)
 
     def _system(self) -> list[str]:
         """Item definition: what the product contains and what is assumed, so the model does not invent it."""
@@ -396,10 +509,11 @@ class RequirementAgent(BaseAgent):
             lines.append(f"- the risk owner's decision: {_no_ids(risk['treatment_source'])}")
         return "\n".join(lines)
 
-    def _ask(self, user: str, system: str, purpose: str, check, max_tokens: int) -> tuple[Optional[dict], str]:
-        """One call, and one retry with the refusal reason. Returns (reply, problem)."""
+    def _ask(self, user: str, system: str, purpose: str, check, max_tokens: int,
+             attempts: int = 2) -> tuple[Optional[dict], str, int]:
+        """One call, and retries with the refusal reason. Returns (reply, problem, calls used)."""
         problem = ""
-        for attempt in range(2):
+        for attempt in range(attempts):
             prompt = user + (P.REQ_RETRY.format(problem=problem) if attempt else "")
             try:
                 reply = self._json(prompt, system, purpose=purpose, temperature=0.2, max_tokens=max_tokens)
@@ -408,8 +522,8 @@ class RequirementAgent(BaseAgent):
                 continue
             problem = check(reply) or ""
             if not problem:
-                return reply, ""
-        return None, problem
+                return reply, "", attempt + 1
+        return None, problem, attempts
 
     def _write(self, threat: dict, risk: dict, fill: dict, assets: list[dict], kbt) -> dict:
         offered = set(kbt.mitigation_ids) if kbt else set()
@@ -420,20 +534,29 @@ class RequirementAgent(BaseAgent):
         facts = self._facts(threat, risk, fill, assets)
         letter = _primary_stride(threat.get("stride"))
         names = [a.get("name") or a.get("id") for a in assets]
+        components = self._components()
         user = P.REQ_WRITE_USER.format(product=self.product, usecase=self._usecase or "not stated", facts=facts,
                                        kb=kb_text or "(no knowledge-base entry for this threat)",
                                        goal=P.TREATMENT_GOAL.get(risk.get("treatment"), P.TREATMENT_GOAL["Reduce"]),
                                        asset=" / ".join(names), threat_type=STRIDE_WORDS.get(letter, "this threat"),
-                                       type_hint=P.STRIDE_HINT.get(letter, P.STRIDE_HINT["T"]))
+                                       type_hint=P.STRIDE_HINT.get(letter, P.STRIDE_HINT["T"]),
+                                       components=", ".join(components) or "not stated",
+                                       attack=fill["scenario"], entry=fill["vector"])
+        facts_low = f"{facts}\n{user}".lower()
+        ctx = {"allowed": f"{facts_low}\n{kb_text.lower()}",
+               "components": [c.lower() for c in components],
+               "attack_words": _content_words(f"{fill['scenario']} {fill['vector']}"),
+               "kb_phrases": self._kb_phrases(kbt, facts_low)}
 
         def check_write(r: dict) -> Optional[str]:
             return self.check_model_wording(str(r.get("requirement", "")).strip(),
-                                            str(r.get("verification", "")).strip(), names)
+                                            str(r.get("verification", "")).strip(), names, ctx)
 
-        draft, problem = self._ask(user, P.REQ_WRITE_SYSTEM, "write", check_write, 500)
+        draft, problem, tries = self._ask(user, P.REQ_WRITE_SYSTEM, "write", check_write, 500, attempts=3)
         if draft is None:
             return {"requirement": "", "verification": "", "source": "failed", "draft": "",
-                    "draft_verification": "", "mitigations": [],
+                    "draft_verification": "", "mitigations": [], "tries": tries, "toned": False,
+                    "offered": sorted(offered),
                     "note": f"the model could not write a requirement that passes the checks ({problem}); "
                             "write it by hand or reject it"}
         d_text, d_verify = str(draft["requirement"]).strip(), str(draft["verification"]).strip()
@@ -447,11 +570,11 @@ class RequirementAgent(BaseAgent):
 
         def check_tone(r: dict) -> Optional[str]:
             t, v = str(r.get("requirement", "")).strip(), str(r.get("verification", "")).strip()
-            return self.check_model_wording(t, v, names) or (
+            return self.check_model_wording(t, v, names, ctx) or (
                 "it still overclaims" if OVERCLAIM.search(f"{t} {v}") else None) or (
                 "it is longer than the draft" if len(t) > max(len(d_text), 60) * 1.1 else None)
 
-        toned, problem = self._ask(P.REQ_TONE_USER.format(requirement=d_text, verification=d_verify),
+        toned, problem, _ = self._ask(P.REQ_TONE_USER.format(requirement=d_text, verification=d_verify),
                                    P.REQ_TONE_SYSTEM, "tone", check_tone, 400)
         if toned is None:
             notes.append(f"tone-down refused ({problem}); the first draft is used")
@@ -459,25 +582,60 @@ class RequirementAgent(BaseAgent):
         else:
             text, verify = str(toned["requirement"]).strip(), str(toned["verification"]).strip()
         return {"requirement": text, "verification": verify, "source": "llm", "note": "; ".join(notes),
-                "draft": d_text, "draft_verification": d_verify, "mitigations": mits}
+                "draft": d_text, "draft_verification": d_verify, "mitigations": mits,
+                "tries": tries, "toned": toned is not None, "offered": sorted(offered)}
 
     @staticmethod
-    def check_model_wording(text: str, verify: str, asset_names: Optional[list] = None) -> Optional[str]:
-        """Rules every model reply must pass. Returns the first violation, or None."""
+    def check_model_wording(text: str, verify: str, asset_names: Optional[list] = None,
+                            ctx: Optional[dict] = None) -> Optional[str]:
+        """Rules every model reply must pass. Returns the first violation, or None.
+
+        ctx (AI mode): allowed (facts + KB text, lower case), components (names that may be the subject),
+        attack_words (content words of the attack and entry point), kb_phrases (attack-pattern name
+        phrases that are not product words)."""
         if not text or not verify:
             return "empty requirement or verification"
-        if asset_names and not any(_names_asset(text, n) for n in asset_names if n):
-            return f"the requirement does not name its asset ({' / '.join(str(n) for n in asset_names)})"
         if " shall " not in f" {text.lower()} ":
             return "the requirement has no 'shall'"
         if not (30 <= len(text) <= 600) or len(verify) > 600:
             return "length out of bounds"
         if text.count(". ") > 1:
             return "more than one sentence"
+        if asset_names and not any(_names_asset(text, n) for n in asset_names if n):
+            return f"the requirement does not name its asset ({' / '.join(str(n) for n in asset_names)})"
         for part in (text, verify):
             if FORBIDDEN.search(part):
                 return "cites a clause number"
             ids = sorted(set(ID_TOKEN.findall(part)) | set(KB_TOKEN.findall(part)))
             if ids:
                 return f"contains identifiers or levels: {ids}"
+        if not ctx:
+            return None
+        allowed = ctx.get("allowed", "")
+        invented = sorted({m.group(0) for part in (text, verify) for m in INVENTED.finditer(part)
+                           if m.group(0).lower() not in allowed})
+        if invented:
+            return f"invents details that are not in the facts: {invented}"
+        if not re.search(r"\bpass(?:es)?\s+(?:if|when)\b", verify, re.IGNORECASE):
+            return "the verification has no pass/fail result (write 'Test: <action>; pass if <result>.')"
+        vague = VAGUE.search(verify)
+        if vague:
+            return f"the verification is vague ('{vague.group(0)}'): say what is observed"
+        if ctx.get("attack_words") and not (_content_words(verify) & ctx["attack_words"]):
+            return "the verification does not reproduce the attack at its entry point"
+        if len(text.split()) < 12:
+            return ("the requirement is too thin: say where (the entry point or data flow) and against what "
+                    "(the attack) the measure applies")
+        if ctx.get("attack_words") and not (_content_words(text) & ctx["attack_words"]):
+            return "the requirement does not say at which entry point or against which attack the measure applies"
+        subject, _, rest = text.partition(" shall ")
+        if not rest.lstrip().lower().startswith("be ") and ctx.get("components"):
+            subj = subject.lower()
+            if not any(c in subj for c in ctx["components"]):
+                return (f"the subject '{subject.strip()}' is not a component that can act; write "
+                        "'The <component> shall …' or the passive 'The <asset> shall be …'")
+        low = text.lower()
+        leaked = sorted(ph for ph in ctx.get("kb_phrases", ()) if ph in low)
+        if leaked:
+            return f"uses attack-pattern wording instead of the product's: {leaked}"
         return None

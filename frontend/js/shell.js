@@ -1,7 +1,7 @@
 // Frame around every screen: sidebar, top bar, drawer, theme switch, and keyboard shortcuts.
 import { icon } from './icons.js';
 import { h, clear, btnIcon } from './ui.js';
-import { prefs, search } from './store.js';
+import { prefs } from './store.js';
 
 export const ROUTES = [
   { id: 'dashboard', label: 'Dashboard', icon: 'home', group: 'Workspace' },
@@ -136,49 +136,6 @@ export function drawTopbar({ route, useCases, useCase, onUseCase, health, onThem
     h('strong', {}, route.label),
     route.uc && useCase ? [h('span', { class: 'sep' }, '/'), h('span', {}, useCase)] : null);
 
-  const tabs = route.uc && useCases && useCases.length
-    ? h('div', { class: 'seg', role: 'tablist', 'aria-label': 'Use case' },
-        useCases.map((u) => h('button', {
-          type: 'button',
-          role: 'tab',
-          'aria-selected': u.id === useCase ? 'true' : 'false',
-          title: u.title || u.id,
-          onclick: () => onUseCase(u.id),
-        }, u.id)))
-    : null;
-
-  const input = h('input', {
-    type: 'text',
-    id: 'global-search',
-    placeholder: 'Search requirements, issues, orphans, tests…',
-    'aria-label': 'Search',
-    autocomplete: 'off',
-    value: search.q,
-  });
-  input.addEventListener('input', () => search.set(input.value));
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { input.value = ''; search.set(''); input.blur(); }
-  });
-
-  const testsInfo = (health && health.tests) || {};
-  const testsPill = testsInfo.passed
-    ? h('a', {
-        class: 'badge ok',
-        href: '#/tests',
-        title: `Automated tests passed (${testsInfo.passed_count}/${testsInfo.total}) — click to view stored test results`,
-      }, icon('check-circle'), `Tests: ${testsInfo.passed_count}/${testsInfo.total}`)
-    : testsInfo.ran
-      ? h('a', {
-          class: `badge ${(testsInfo.failed_count || testsInfo.errors_count) ? 'bad' : 'warn'}`,
-          href: '#/tests',
-          title: 'Click to inspect stored test results',
-        }, icon('alert'), `Tests: ${testsInfo.passed_count}/${testsInfo.total}`)
-      : h('a', {
-          class: 'badge warn',
-          href: '#/tests',
-          title: 'Team 3 Automated Tests must pass before running the three agents',
-        }, icon('lock'), 'Tests: Required');
-
   const jobPill = health && health.job
     ? h('a', { class: 'badge warn', href: `#/jobs?id=${encodeURIComponent(health.job.id)}` },
         icon('play'), `Running: ${health.job.kind}`)
@@ -186,10 +143,8 @@ export function drawTopbar({ route, useCases, useCase, onUseCase, health, onThem
 
   const dark = theme.current === 'dark';
   bar.append(
-    ...[crumb, tabs].filter(Boolean),
-    h('div', { class: 'search' }, icon('search'), input, h('span', { class: 'kbd', 'aria-hidden': 'true' }, 'Ctrl K')),
+    crumb,
     h('div', { class: 'tail' },
-      testsPill,
       jobPill,
       btnIcon(dark ? 'sun' : 'moon', dark ? 'Switch to light theme' : 'Switch to dark theme', 'btn quiet icon-only', () => {
         theme.toggle();
@@ -239,12 +194,6 @@ export function mountKeys() {
   sEl().addEventListener('click', () => drawer.close());
   document.addEventListener('keydown', (e) => {
     const openDialog = document.querySelector('dialog[open]');
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      const i = document.getElementById('global-search');
-      if (i) { i.focus(); i.select(); }
-      return;
-    }
     if (openDialog) return;
     if (e.key === 'Escape' && drawer.isOpen()) { drawer.close(); return; }
     if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;

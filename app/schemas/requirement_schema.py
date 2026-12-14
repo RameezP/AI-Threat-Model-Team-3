@@ -71,6 +71,9 @@ class SecurityRequirement(BaseModel):
                                       description="Official KB mitigations the model used (only ids it was given)")
     evidence: list[str] = Field(default_factory=list, description="Input fields the requirement was built from")
     completeness: dict[str, bool] = Field(default_factory=dict, description="The checks behind `confidence`")
+    confidence_factors: dict[str, float] = Field(
+        default_factory=dict, description="The factors `confidence` multiplies (each 1.0 when nothing is wrong)")
+    confidence_reasons: list[str] = Field(default_factory=list, description="Why the confidence is below 0.95")
 
 
 class RejectedRequirement(BaseModel):

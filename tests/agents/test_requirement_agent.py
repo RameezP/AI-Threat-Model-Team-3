@@ -159,14 +159,14 @@ KB = KnowledgeBase({"releases": [{"family": "CAPEC", "version": "3.9"}], "patter
                                         {"id": "M0802", "name": "Communication Authenticity",
                                          "description": "Authenticate every message."}]}}})
 
-GOOD_WRITE = {"requirement": "The asset 1 shall accept a BLE command only after verifying a per-message "
+GOOD_WRITE = {"requirement": "The lock shall accept a command to asset 1 over the BLE link only after verifying a per-message "
                              "authentication code bound to a fresh session key, so that a relayed or altered "
                              "command is completely rejected.",
-              "verification": "Test: relay and alter commands over the BLE link; each must be rejected.",
+              "verification": "Test: relay and alter commands over the BLE link; pass if each is rejected.",
               "mitigations_used": ["M0802", "M9999"]}
-GOOD_TONE = {"requirement": "The asset 1 shall accept a BLE command only after verifying its message "
+GOOD_TONE = {"requirement": "The lock shall accept a command to asset 1 over the BLE link only after verifying its message "
                             "authentication code under a fresh session key.",
-             "verification": "Test: relay and alter commands over the BLE link and check that each is rejected."}
+             "verification": "Test: relay and alter commands over the BLE link; pass if each one is rejected."}
 
 
 def scripted(*replies, kb=KB):
@@ -216,10 +216,10 @@ def test_model_writes_from_kb_then_tones_down_and_code_appends_resistance():
      "clause"),
     ({"requirement": "", "verification": ""}, "empty"),
 ])
-def test_bad_draft_is_retried_once_then_left_for_a_human(reply, reason):
-    a = scripted(reply, reply)
+def test_bad_draft_is_retried_then_left_for_a_human(reply, reason):
+    a = scripted(reply, reply, reply)
     r = a.run(**mini(("Reduce",))).requirements[0]
-    assert [p for p, _ in a.prompts] == ["write", "write"]
+    assert [p for p, _ in a.prompts] == ["write", "write", "write"]
     assert "refused by the checks" in a.prompts[1][1] and reason in a.prompts[1][1]
     assert r.wording_source == "failed" and reason in r.wording_note
     assert r.requirement == ""                                                     # no template fallback
@@ -242,7 +242,7 @@ def test_tone_down_that_overclaims_or_fails_keeps_the_first_draft():
 
 
 def test_model_down_leaves_the_requirement_for_a_human():
-    r = scripted(RuntimeError("down"), RuntimeError("down")).run(**mini(("Reduce",))).requirements[0]
+    r = scripted(RuntimeError("down"), RuntimeError("down"), RuntimeError("down")).run(**mini(("Reduce",))).requirements[0]
     assert r.wording_source == "failed" and "RuntimeError" in r.wording_note
     assert r.source_threats == ["T1"] and r.required_resistance        # links and levels are still there
 
@@ -332,3 +332,77 @@ def test_mitigation_written_with_its_name_is_read_by_id():
     write = dict(GOOD_WRITE, mitigations_used=["M0802 Communication Authenticity"])
     r = scripted(write, GOOD_TONE).run(**mini(("Reduce",))).requirements[0]
     assert r.kb_mitigations == ["M0802"] and "ignored" not in r.wording_note
+
+
+BASE = {"requirement": "The lock firmware shall verify the signature of the asset 1 received over the BLE link "
+                       "before each use.",
+        "verification": "Test: alter the asset 1 over the BLE link; pass if the lock firmware rejects it."}
+
+
+@pytest.mark.parametrize("bad,reason", [
+    (dict(BASE, verification="Analyse the BLE link design."), "no pass/fail result"),
+    (dict(BASE, verification="Test: review the BLE link; pass if it meets the required security standards."),
+     "vague"),
+    (dict(BASE, verification="Test: review the BLE link; pass if it is properly implemented."), "vague"),
+    (dict(BASE, requirement="The lock firmware shall encrypt the asset 1 with AES-256 before each use."),
+     "invents details"),
+    (dict(BASE, verification="Test: send 100 commands over the BLE link; pass if all are rejected."),
+     "invents details"),
+    (dict(BASE, verification="Test: power-cycle the device; pass if it boots."), "does not reproduce the attack"),
+    (dict(BASE, requirement="The asset 1 shall verify its own signature over the BLE link before each use."),
+     "not a component"),
+    (dict(BASE, requirement="The lock firmware shall encrypt the asset 1."), "too thin"),
+    (dict(BASE, requirement="The lock firmware shall verify the signature of the asset 1 before each use, always."),
+     "at which entry point"),
+    (dict(BASE, requirement="The lock firmware shall stop adversary middle attacks on the asset 1 over the BLE link."),
+     "attack-pattern wording"),
+])
+def test_weak_wording_is_sent_back_with_the_reason(bad, reason):
+    a = scripted(bad, BASE, BASE)
+    a.diagrams = {"entities": [{"id": "P3", "name": "lock firmware", "entity_type": "process"}]}
+    r = a.run(**mini(("Reduce",))).requirements[0]
+    assert reason in a.prompts[1][1], a.prompts[1][1][-200:]
+    assert r.wording_source == "llm" and r.requirement.startswith(BASE["requirement"])
+
+
+def test_passive_with_the_asset_as_subject_is_fine():
+    ok = dict(BASE, requirement="The asset 1 shall be verified by its signature before each use over the BLE link.")
+    r = scripted(ok, ok).run(**mini(("Reduce",))).requirements[0]
+    assert r.wording_source == "llm" and r.requirement.startswith(ok["requirement"])
+
+
+def test_confidence_is_high_when_everything_passes_first_time():
+    inp = mini(("Reduce",))
+    inp["threats"]["threats"][0]["confidence"] = 1.0
+    r = scripted(GOOD_WRITE, GOOD_TONE).run(**inp).requirements[0]
+    assert r.confidence == CONFIDENCE_CEILING
+    assert set(r.confidence_factors) == {"completeness", "inputs", "attempts", "tone_down", "knowledge_base",
+                                         "protective_action", "fits_threat_type", "mitigation"}
+    assert r.confidence_reasons == ["every check passed on the first attempt"]
+
+
+def test_confidence_drops_with_retries_refused_tone_down_and_weak_inputs():
+    inp = mini(("Reduce",))
+    inp["threats"]["threats"][0]["confidence"] = 0.6
+    bad = {"requirement": "The asset should be fine.", "verification": "Test."}
+    r = scripted(bad, dict(GOOD_WRITE, mitigations_used=[]), RuntimeError("x"), RuntimeError("x")).run(**inp).requirements[0]
+    f = r.confidence_factors
+    assert f["attempts"] == 0.9 and f["tone_down"] == 0.9 and f["mitigation"] == 0.95 and f["inputs"] == 0.8
+    assert r.confidence == round(CONFIDENCE_CEILING * 0.9 * 0.9 * 0.95 * 0.8, 4)
+    joined = " | ".join(r.confidence_reasons)
+    assert "2 attempts" in joined and "tone-down was refused" in joined and "rated its threat/asset at 0.60" in joined
+
+
+def test_failed_wording_has_zero_confidence():
+    r = scripted(*[RuntimeError("down")] * 3).run(**mini(("Reduce",))).requirements[0]
+    assert r.confidence == 0.0 and any("could not write" in x for x in r.confidence_reasons)
+
+
+def test_requirement_without_a_protective_action_scores_low():
+    inp = mini(("Reduce",))
+    inp["threats"]["threats"][0]["confidence"] = 1.0
+    plain = {"requirement": "The lock shall access the asset 1 over the BLE link to read and update it when asked.",
+             "verification": "Test: send a forged command over the BLE link; pass if the lock ignores it."}
+    r = scripted(plain, plain).run(**inp).requirements[0]
+    assert r.confidence_factors["protective_action"] == 0.6 and r.confidence_factors["fits_threat_type"] == 0.85
+    assert r.confidence < 0.5 and any("no protective action" in x for x in r.confidence_reasons)

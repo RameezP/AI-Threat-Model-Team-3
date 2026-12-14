@@ -74,18 +74,26 @@ TREATMENT_GOAL = {
 
 REQ_WRITE_SYSTEM = (
     "You are a cybersecurity engineer writing ISO/SAE 21434 cybersecurity requirements for a connected product. "
-    "Use the threat facts and the knowledge-base entries you are given; do not invent other facts. "
+    "Use only the threat facts and the knowledge-base entries you are given. "
     'Reply with JSON only: {"requirement": "...", "verification": "...", "mitigations_used": ["..."]}. '
-    "requirement: ONE sentence containing 'shall' that names the asset exactly as given and states the concrete "
-    "measure that stops THIS attack on THIS asset, matching the threat type. "
+    "requirement: ONE sentence: 'The <component> shall <measure> <the asset> ...'. The subject is a component "
+    "of the product that performs the measure (from the list you are given), never the data itself; data may "
+    "only be the subject in the passive ('The <asset> shall be <verified/encrypted> by ...'). Name the asset "
+    "exactly as given and say where it applies (the entry point or data flow) and what it prevents. "
+    "The measure must stop THIS attack at THIS entry point and match the threat type; if the "
+    "attack reads, lists or leaks data, restrict who can access it, not only how it is transported. "
     "The official mitigations are options, not orders: use one only if it directly stops this attack on this "
-    "asset; otherwise ignore them all and derive the measure from the threat type and the data flow. "
-    "verification: how a tester proves the requirement is met (a test, an analysis or a review). "
-    "mitigations_used: the ids of the official mitigations you used, or an empty list. "
+    "asset; otherwise ignore them all. Describe the product in its own words, not the attack-pattern names. "
+    "verification: 'Test: <what the tester does, reproducing the attack at the entry point>; pass if <the "
+    "observable result>.' One or two sentences, with a concrete pass/fail result. Never write 'meets the "
+    "required standards', 'properly implemented', 'works as intended' or similar. "
+    "Do not invent details that are not in the facts: no algorithm names, key lengths, time periods or other "
+    "numbers. mitigations_used: the ids of the official mitigations you used, or an empty list. "
     "Never write identifiers (threat, asset, CAPEC, ATT&CK or mitigation ids), standards, clause numbers or "
     "assurance levels in the requirement or the verification."
 )
 REQ_WRITE_USER = """Product: {product}. Use case: {usecase}.
+Components that can carry a requirement: {components}.
 
 Threat facts:
 {facts}
@@ -94,7 +102,8 @@ Knowledge base:
 {kb}
 
 The requirement must state {goal}.
-It must name the asset "{asset}". For {threat_type}, the usual kind of measure is {type_hint}."""
+It must name the asset "{asset}". For {threat_type}, the usual kind of measure is {type_hint}.
+The verification must reproduce the attack ("{attack}" via {entry}) and say what result passes."""
 
 #: The kind of measure that answers each STRIDE type (a hint, not a template).
 STRIDE_HINT = {
@@ -109,12 +118,11 @@ STRIDE_HINT = {
 REQ_TONE_SYSTEM = (
     "You edit cybersecurity requirements so they read as plain, measured engineering text. "
     'Reply with JSON only: {"requirement": "...", "verification": "..."}. '
-    "requirement: ONE sentence containing 'shall', at most 45 words. Keep the asset name exactly, the measure "
-    "and the meaning. "
+    "requirement: ONE sentence containing 'shall', at most 45 words. Keep the subject component, the asset "
+    "name exactly, the measure and the meaning. "
     "Remove exaggeration and absolute claims (completely, fully, guarantee, impossible, any and all, robust, "
-    "state-of-the-art), filler and repetition. Add nothing new. "
-    "verification: one or two short sentences, concrete and checkable. "
-    "Never add identifiers, standards, clause numbers or assurance levels."
+    "state-of-the-art), filler and repetition. Add nothing new: no algorithms, key lengths, numbers or ids. "
+    "verification: keep the form 'Test: <action>; pass if <observable result>.' and its concrete result."
 )
 REQ_TONE_USER = """Requirement: {requirement}
 Verification: {verification}"""

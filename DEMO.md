@@ -37,8 +37,7 @@ Without Ollama: `.venv\Scripts\python run_all.py --no-llm` (code only, 5 s).
 ```
 
 **Part 1 — each requirement.** The screen shows the threat, asset, risk, resistance level, the AI's
-wording, its first (longer) draft, the knowledge-base entries it used, the verification and the
-computed confidence:
+wording, the knowledge-base entries it used, the verification and the computed confidence:
 
 | Key | Does |
 |---|---|

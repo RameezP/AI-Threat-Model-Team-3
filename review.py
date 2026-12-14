@@ -6,8 +6,8 @@ Human-in-the-loop review in the terminal: the step where a person approves what 
 
 Three parts, in order:
 
-  1. Requirements   each AI-written requirement is shown with its first, longer draft, the knowledge-base
-                    entries it used, its threat, risk and resistance level. You choose:
+  1. Requirements   each AI-written requirement is shown with the knowledge-base entries it used,
+                    its threat, risk and resistance level. You choose:
                       a  approve the AI wording           e  edit: type your own wording
                       r  reject (a reason is required)    s  skip for now      q  save and quit
                     (a requirement the AI could not word has no [a]: write it with e, or reject it)
@@ -322,8 +322,6 @@ def review_requirements(run: dict, log: DecisionLog, reviewer: str, ask) -> bool
             print(_wrap("Wording:", "(none - the AI could not write one that passes the checks)"))
         else:
             print(_wrap("AI wording:" if ai else "Wording:", r["requirement"]))
-        if r.get("draft_text") and r["draft_text"] not in r["requirement"]:
-            print(_wrap("First draft:", r["draft_text"]))
         if r.get("kb_patterns") or r.get("kb_mitigations"):
             print(_wrap("Knowledge base:", f"{', '.join(r.get('kb_patterns') or []) or 'none'}; mitigations used: "
                                            f"{', '.join(r.get('kb_mitigations') or []) or 'none'}"))
