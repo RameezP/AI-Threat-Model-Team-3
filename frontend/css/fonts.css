@@ -1,0 +1,9 @@
+/* Self-hosted fonts (SIL OFL 1.1). Sources and licences: assets/fonts/README.txt. font-display: swap, so text shows at once. */
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/fonts/IBMPlexSans-Regular.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 450; font-style: normal; font-display: swap; src: url("../assets/fonts/IBMPlexSans-Text.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url("../assets/fonts/IBMPlexSans-Medium.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url("../assets/fonts/IBMPlexSans-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/fonts/IBMPlexMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("../assets/fonts/IBMPlexMono-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Newsreader Display"; font-weight: 500; font-style: normal; font-display: swap; src: url("../assets/fonts/Newsreader72pt-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Newsreader"; font-weight: 500; font-style: normal; font-display: swap; src: url("../assets/fonts/Newsreader16pt-Medium.woff2") format("woff2"); }

@@ -1,0 +1,22 @@
+/* TARA report screen: a document, not a dashboard */
+.doc { max-width: 1120px; }
+.figures { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--hairline); border-radius: var(--r-panel); background: var(--surface); }
+.figure { padding: var(--s4) var(--s4); border-right: 1px solid var(--hairline); }
+.figure:last-child { border-right: 0; }
+.figure-n { font: 500 28px/1.1 var(--font-mono); color: var(--text); }
+.figure-l { margin-top: 4px; font-size: 12px; color: var(--text-2); line-height: 1.3; }
+.figure.high .figure-n { color: var(--risk-high); }
+.figure.warn .figure-n { color: var(--risk-medium-text); }
+.doc .section { border-top: 1px solid var(--hairline); padding-top: var(--s5); }
+.asset-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.asset-bars li { display: grid; grid-template-columns: 56px minmax(120px, 200px) minmax(0, 1fr) 32px 80px; gap: var(--s3); align-items: center; }
+.abar-name { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.abar { display: flex; gap: 2px; height: 8px; width: var(--len, 100%); min-width: 24px; border-radius: 4px; overflow: hidden; }
+.abar i { display: block; flex: var(--w, 1) 1 0; height: 100%; }
+.abar .high { background: var(--risk-high); }
+.abar .mid { background: var(--text-3); }
+.abar .low { background: var(--border-strong); }
+.abar-n { text-align: right; }
+.asset-block + .asset-block { margin-top: var(--s5); }
+.asset-block h3 { margin-bottom: var(--s2); }
+@media (max-width: 1279px) { .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } .figure:nth-child(3n) { border-right: 0; } .figure:nth-child(-n+3) { border-bottom: 1px solid var(--hairline); } }

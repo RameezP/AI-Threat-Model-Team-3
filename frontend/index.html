@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team 3 TARA Console · CSDL-100</title>
+  <meta name="description" content="TARA console for Team 3 agents (Requirements, Trace/Audit, Consistency) on CSDL-100.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/screens/start.css">
+  <link rel="stylesheet" href="css/screens/report.css">
+  <link rel="stylesheet" href="css/screens/audit.css">
+  <link rel="stylesheet" href="css/screens/team3.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Main"></aside>
+    <div class="main-col">
+      <header class="topbar" id="topbar"></header>
+      <div class="body">
+        <main id="main" tabindex="-1"></main>
+        <aside class="drawer" id="drawer" aria-label="Details" hidden></aside>
+      </div>
+    </div>
+  </div>
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="toast-area" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

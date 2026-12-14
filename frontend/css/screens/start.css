@@ -1,0 +1,25 @@
+/* Start screen */
+.signed { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+.signed > .icon { flex: none; }
+.notice-gap { margin-top: var(--s4); }
+.svc-actions { margin-bottom: var(--s3); }
+.state-note { margin-top: var(--s2); display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+table.ledger.compact td { height: 44px; }
+table.ledger th[scope="row"] { position: static; background: transparent; text-transform: none; letter-spacing: 0; font: 500 14px var(--font-sans); color: var(--text-2); height: auto; padding: 8px 14px; border-bottom: 1px solid var(--hairline); }
+.name-link { font-weight: 600; min-width: 112px; }
+.list li .icon { color: var(--text-3); }
+
+.stepper { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--hairline); border-radius: var(--r-panel); background: var(--surface); }
+.stepper li { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s4); border-right: 1px solid var(--hairline); min-width: 0; }
+.stepper li:last-child { border-right: 0; }
+.step-mark { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-strong); display: grid; place-items: center; font: 500 12px/1 var(--font-mono); color: var(--text-2); }
+.step-mark .icon { width: 14px; height: 14px; }
+.stepper .done .step-mark { border-color: var(--accent); color: var(--accent); }
+.stepper .failed .step-mark { border-color: var(--danger); color: var(--danger-text); }
+.stepper .running .step-mark { border-color: var(--accent); }
+.step-name { font-weight: 500; }
+.stepper .pending .step-name { color: var(--text-3); }
+.step-time { margin-left: auto; font: 400 12px var(--font-mono); color: var(--text-3); }
+.spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--border-strong); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
+.log { margin: 0; padding: var(--s3) var(--s4); max-height: 320px; overflow: auto; border: 1px solid var(--hairline); border-radius: var(--r-control); background: var(--surface-subtle); font: 400 12px/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 899px) { .stepper { grid-template-columns: minmax(0, 1fr); } .stepper li { border-right: 0; border-bottom: 1px solid var(--hairline); } .stepper li:last-child { border-bottom: 0; } }

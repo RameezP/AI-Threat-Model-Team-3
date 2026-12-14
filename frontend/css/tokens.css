@@ -1,0 +1,127 @@
+/* Design tokens: the ONLY place with colour values. Light = "Ledger Paper", dark = "Ledger Ink".
+   Reference frontend from Team 2 for Team 3. */
+
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --page: #F5F3EE;
+  --sidebar: #FBFAF7;
+  --surface: #FFFFFF;
+  --surface-subtle: #FBFAF7;
+  --raised: #FFFFFF;          /* drawer, menus, dialogs */
+  --hover: #F6F4EE;           /* row hover, menu hover */
+  --hairline: #E3DFD5;
+  --border-strong: #CFCABD;
+  --input-border: #8B8F98;
+  --input-bg: #FFFFFF;
+  --scrim: rgba(20, 24, 31, 0.38);
+
+  /* text */
+  --text: #14181F;
+  --text-2: #4B5563;
+  --text-3: #5F6673;
+
+  /* accent (primary actions, active navigation, links, focus, selected edge, positive progress) */
+  --accent: #135C52;
+  --accent-hover: #0F4A42;
+  --accent-tint: #E7F1EF;
+  --on-accent: #FFFFFF;
+  --focus: #135C52;
+
+  /* draft notice */
+  --notice-bg: #FBF3E2;
+  --notice-border: #E6D3A6;
+  --notice-text: #6B4A0B;
+  --notice-icon: #A06B12;
+
+  /* risk (small dot plus plain text, never a filled pill) */
+  --risk-high: #B42318;
+  --risk-medium-dot: #B7791F;
+  --risk-medium-text: #8A5A00;
+  --risk-low-dot: #3F7D58;
+  --risk-low-text: #2F6B49;
+
+  /* destructive and failure */
+  --danger: #B42318;
+  --danger-text: #B42318;
+  --danger-tint: #FBEDEB;
+
+  /* progress */
+  --progress-approved: #135C52;
+  --progress-rejected: #B42318;
+  --progress-open: #E3DFD5;
+
+  /* type */
+  --font-display: "Newsreader Display", "Newsreader", Georgia, "Times New Roman", serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+  --body-weight: 400;
+
+  /* 8 px grid */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r-panel: 8px; --r-control: 6px;
+  --row-h: 52px;
+  --t-fast: 120ms; --t-base: 160ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #0F1216;
+  --sidebar: #14181D;
+  --surface: #191E24;
+  --surface-subtle: #14181D;
+  --raised: #20262D;
+  --hover: #20262D;
+  --hairline: #2A313A;
+  --border-strong: #3A424D;
+  --input-border: #5B6470;
+  --input-bg: #12161B;
+  --scrim: rgba(5, 7, 10, 0.6);
+
+  --text: #E9ECEF;
+  --text-2: #A9B0BA;
+  --text-3: #8B93A0;
+
+  --accent: #62C4B1;
+  --accent-hover: #7AD3C2;
+  --accent-tint: rgba(98, 196, 177, 0.10);
+  --on-accent: #062320;
+  --focus: #62C4B1;
+
+  --notice-bg: rgba(217, 164, 65, 0.10);
+  --notice-border: rgba(217, 164, 65, 0.35);
+  --notice-text: #E8CB92;
+  --notice-icon: #D9A441;
+
+  --risk-high: #F0786E;
+  --risk-medium-dot: #E0A94A;
+  --risk-medium-text: #E0A94A;
+  --risk-low-dot: #6FBF8E;
+  --risk-low-text: #6FBF8E;
+
+  --danger: #D9625A;
+  --danger-text: #F08A82;
+  --danger-tint: rgba(217, 98, 90, 0.10);
+
+  --progress-approved: #62C4B1;
+  --progress-rejected: #D9625A;
+  --progress-open: #2A313A;
+
+  --body-weight: 450;
+}
+
+/* Alternative palette, NOT active: "Graphite Paper / Graphite Night".
+:root {
+  --page: #F6F7F9; --surface: #FFFFFF; --hairline: #E4E7EC;
+  --text: #101828; --text-2: #475467; --text-3: #667085;
+  --accent: #2A4DA8; --accent-tint: #EEF3FC; --on-accent: #101828 (primary button ink);
+}
+[data-theme="dark"] {
+  --page: #0B0D12; --surface: #151922; --hairline: #242A36;
+  --text: #ECEFF4; --text-2: #A3ABBA; --text-3: #8A93A4;
+  --accent: #8AB0F5; primary button: background #ECEFF4, ink #0B0D12;
+}
+*/
