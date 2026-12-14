@@ -5,3 +5,6 @@ __pycache__/
 input/
 output/
 reviews/
+
+# local demo database credentials (never commit)
+.env.demo_db

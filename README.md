@@ -139,6 +139,19 @@ every section names its source file); missing links are listed, never invented.
 .venv\Scripts\python -m pytest tests      # offline, no database
 ```
 
+**Where Team 1 comes from** (`sources.json` → `team1.kind`):
+
+| kind | reads | needs |
+|---|---|---|
+| `db` (default) | Team 1's tables in **`team3_demo_db`**, our own Postgres copy restored from Team 1's full dump — newest *approved* row per artefact + the session's audit log, `SELECT` only in `BEGIN READ ONLY … ROLLBACK` | Docker: `powershell -File tools\demo_db.ps1 start` (first time also `restore`) |
+| `export` | Team 1's JSON export in `data/team1/session_…/` | nothing |
+| `api` | Team 1's read API (GET only) | Team 1's backend running |
+
+`db` and `export` give byte-identical inputs (checked by `tests/loader`, which also compares the live
+database with the export when `team3_demo_db` is running); only the recorded source differs. Team 1's
+own `threat_postgres` is never used. Team 2 is still read from its export (`data/team2/`): Team 2 does
+not write to the database.
+
 ## Contract check (Phase 2)
 
 ```powershell

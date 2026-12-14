@@ -263,3 +263,84 @@ def test_real_demo_data(tmp_path):
         assert s["team2_chain"].startswith("chain intact across 123 entries")
         assert s["team2_export_in_chain"] == "41/41"
     assert summary["UC-01"]["findings"]["asset_without_threat"] == 11
+
+
+# ── Team 1 from a database copy (DbSource) ──────────────────────────
+
+import glob as _glob  # noqa: E402
+import shutil as _shutil  # noqa: E402
+import subprocess as _subprocess  # noqa: E402
+
+from loader.team1_source import DbSource, ExportSource  # noqa: E402
+
+DEMO_SID = "4a3ef5b1-43f2-4815-b3bc-f62791c8f695"
+
+
+def _fake_db(export_dir: pathlib.Path, approved: bool = True, session: bool = True):
+    """Answers DbSource's SELECTs from an export folder, the way the restored tables do."""
+    def query(sql: str):
+        if "FROM tara_sessions" in sql:
+            return 1 if session else 0
+        if "FROM audit_log" in sql:
+            return _read(export_dir / "audit_trail.json")["entries"]
+        if not approved:
+            return None
+        if "item_definition_artefacts" in sql:
+            c = _read(export_dir / "item_definition.json")
+        else:
+            uc = sql.split("usecase_id = '")[1].split("'")[0]
+            name = {"usecase_artefacts": "usecase", "diagram_artefacts": "diagrams", "asset_artefacts": "assets"}[
+                sql.split("FROM ")[2].split()[0]]
+            c = _read(export_dir / uc / f"{name}.json")
+        return {"version": c.get("version"), "content_json": c}
+    return query
+
+
+def _export_dir():
+    hits = _glob.glob(str(TEAM3 / "data" / "team1" / "session_4a3ef5b1*"))
+    if not hits:
+        pytest.skip("Team 1 export not in data/")
+    return pathlib.Path(hits[0])
+
+
+def test_db_source_gives_the_same_bundle_as_the_export():
+    d = _export_dir()
+    ucs = ["UC-01", "UC-02", "UC-03"]
+    db = DbSource("team3_demo_db", DEMO_SID, query=_fake_db(d)).load(ucs)
+    ex = ExportSource(d).load(ucs)
+    assert (db.item_definition, db.usecases, db.versions, db.approvals) == (
+        ex.item_definition, ex.usecases, ex.versions, ex.approvals)
+    assert db.source == "team1-db:team3_demo_db"
+
+
+def test_db_source_refuses_missing_session_and_unapproved_rows():
+    d = _export_dir()
+    with pytest.raises(LoaderError, match="no session"):
+        DbSource("team3_demo_db", DEMO_SID, query=_fake_db(d, session=False)).load(["UC-01"])
+    with pytest.raises(LoaderError, match="no approved item_definition"):
+        DbSource("team3_demo_db", DEMO_SID, query=_fake_db(d, approved=False)).load(["UC-01"])
+
+
+@pytest.mark.parametrize("container,sid", [("x; rm -rf /", DEMO_SID), ("team3_demo_db", "a' OR '1'='1")])
+def test_db_source_rejects_unsafe_names(container, sid):
+    with pytest.raises(LoaderError, match="not allowed"):
+        DbSource(container, sid)
+
+
+def _demo_db_up() -> bool:
+    if not _shutil.which("docker"):
+        return False
+    r = _subprocess.run(["docker", "ps", "--filter", "name=^team3_demo_db$", "--format", "{{.Names}}"],
+                        capture_output=True, text=True)
+    return r.returncode == 0 and "team3_demo_db" in r.stdout
+
+
+@pytest.mark.skipif(not _demo_db_up(), reason="team3_demo_db not running (tools/demo_db.ps1 start)")
+def test_live_demo_db_matches_the_export_exactly():
+    d = _export_dir()
+    ucs = ["UC-01", "UC-02", "UC-03"]
+    db = DbSource("team3_demo_db", DEMO_SID).load(ucs)
+    ex = ExportSource(d).load(ucs)
+    assert db.audit_entries == ex.audit_entries                     # incl. timestamps, byte for byte
+    assert (db.item_definition, db.usecases, db.versions, db.approvals) == (
+        ex.item_definition, ex.usecases, ex.versions, ex.approvals)

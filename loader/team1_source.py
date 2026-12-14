@@ -8,6 +8,9 @@ Two sources, same result (:class:`Team1Bundle`):
   ``UC-0N/{usecase,diagrams,assets,versions}.json``). Used for the demo.
 * :class:`ApiSource` — Team 1's read API (HTTP GET only):
   ``/api/v1/sessions/{id}/usecases``, ``/artefacts/{step}?usecase_id=``, ``/audit``.
+* :class:`DbSource` — a Postgres copy of Team 1's database (Team 3's ``team3_demo_db``, restored
+  from Team 1's dump by ``tools/demo_db.ps1``). SELECT only, inside ``BEGIN READ ONLY … ROLLBACK``,
+  through ``psql`` in the container, so no driver is needed and the password stays in the container.
 
 Approval is proven, not assumed. The ``approval_status`` stored *inside* an
 artefact's content is a snapshot from creation time (it reads ``pending`` even
@@ -21,6 +24,9 @@ from __future__ import annotations
 
 import json
 import pathlib
+import datetime as dt
+import re
+import subprocess
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
@@ -183,4 +189,88 @@ class ApiSource:
                                    "diagram": arts["diagrams"].get("version"), "asset": arts["assets"].get("version")}
             bundle.approvals[uc] = {"item_definition": item_appr} | {
                 k: find_approval(entries, k, uc, arts[k].get("version"), f"API {uc}/{k}") for k in arts}
+        return bundle
+
+
+#: Team 1 artefact kinds -> their table.
+DB_TABLE = {"item_definition": "item_definition_artefacts", "usecase": "usecase_artefacts",
+            "diagrams": "diagram_artefacts", "assets": "asset_artefacts"}
+_SAFE = re.compile(r"^[A-Za-z0-9_.:-]+$")
+
+
+class DbSource:
+    """
+    Team 1's tables in a Postgres container. Reads the newest APPROVED row of each artefact and the
+    session's audit log; returns exactly what the export has (the export is these rows' content_json).
+    ``query`` is injectable for tests: it takes SQL and returns the parsed JSON of its single result.
+    """
+
+    def __init__(self, container: str, session_id: str, query: Optional[Callable[[str], object]] = None,
+                 timeout: float = 60.0):
+        for name, value in (("container", container), ("session_id", session_id)):
+            if not _SAFE.match(str(value or "")):
+                raise LoaderError(f"team1.{name} {value!r} has characters that are not allowed")
+        self.container, self.session_id, self.timeout = container, session_id, timeout
+        self._query = query or self._psql
+
+    def _psql(self, sql: str):
+        cmd = ["docker", "exec", "-i", self.container, "sh", "-c",
+               'psql -X -q -At -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
+        script = f"SET TimeZone = 'UTC';\nBEGIN READ ONLY;\n{sql};\nROLLBACK;\n"
+        try:
+            r = subprocess.run(cmd, input=script, capture_output=True, text=True, encoding="utf-8",
+                               timeout=self.timeout)
+        except FileNotFoundError as exc:
+            raise LoaderError("Team 1 database: docker is not installed or not on PATH") from exc
+        except subprocess.TimeoutExpired as exc:
+            raise LoaderError(f"Team 1 database: query timed out after {self.timeout:.0f} s") from exc
+        if r.returncode != 0:
+            err = (r.stderr or "").strip().splitlines()
+            raise LoaderError(f"Team 1 database ({self.container}): {err[-1] if err else 'psql failed'} — "
+                              "is it running? powershell -File tools\\demo_db.ps1 start")
+        out = r.stdout.strip()
+        return json.loads(out) if out else None
+
+    def _approved_row(self, kind: str, usecase_id: Optional[str]) -> dict:
+        uc_filter = "" if usecase_id is None else f" AND usecase_id = '{usecase_id}'"
+        row = self._query(
+            f"SELECT row_to_json(t) FROM (SELECT version, content_json, approved_by, approved_at, id "
+            f"FROM {DB_TABLE[kind]} WHERE session_id = '{self.session_id}'{uc_filter} "
+            f"AND approval_status = 'approved' ORDER BY version DESC LIMIT 1) t")
+        if not row:
+            raise LoaderError(f"Team 1 database: no approved {kind} for {usecase_id or 'the session'} in "
+                              f"session {self.session_id}")
+        content = dict(row.get("content_json") or {})
+        if content.get("version") != row.get("version"):
+            raise LoaderError(f"Team 1 database: {kind} {usecase_id or ''} row is v{row.get('version')} but its "
+                              f"content says v{content.get('version')}")
+        return content
+
+    def load(self, usecase_ids: list[str]) -> Team1Bundle:
+        if not self._query(f"SELECT to_json(count(*)) FROM tara_sessions WHERE id = '{self.session_id}'"):
+            raise LoaderError(f"Team 1 database ({self.container}): no session {self.session_id}")
+        rows = self._query(
+            "SELECT coalesce(json_agg(row_to_json(a) ORDER BY seq), '[]'::json) FROM (SELECT seq, id, "
+            "event_type, actor, artefact_type, artefact_id, detail_json AS detail, llm_provider, llm_model, "
+            "prompt_template_v, prev_hash, entry_hash, created_at FROM audit_log "
+            f"WHERE session_id = '{self.session_id}') a") or []
+        if not rows:
+            raise LoaderError(f"Team 1 database: session {self.session_id} has no audit entries")
+        for e in rows:   # Postgres trims trailing microsecond zeros; write them the way Team 1's export does
+            if isinstance(e.get("created_at"), str):
+                e["created_at"] = dt.datetime.fromisoformat(e["created_at"]).isoformat()
+        item = self._approved_row("item_definition", None)
+        bundle = Team1Bundle(source=f"team1-db:{self.container}", session_id=self.session_id, item_definition=item,
+                             usecases={}, versions={}, audit_entries=rows, audit_claimed=None)
+        item_appr = find_approval(rows, "item_definition", None, item.get("version"), "db item_definition")
+        for uc in usecase_ids:
+            check_format("use case", uc, USECASE_RE, "requested use cases")
+            arts = {k: self._approved_row(k, uc) for k in ("usecase", "diagrams", "assets")}
+            if arts["usecase"].get("id") != uc:
+                raise LoaderError(f"Team 1 database: use case row for {uc} has id {arts['usecase'].get('id')!r}")
+            bundle.usecases[uc] = arts
+            bundle.versions[uc] = {"item_definition": item.get("version"), "usecase": arts["usecase"].get("version"),
+                                   "diagram": arts["diagrams"].get("version"), "asset": arts["assets"].get("version")}
+            bundle.approvals[uc] = {"item_definition": item_appr} | {
+                k: find_approval(rows, k, uc, arts[k].get("version"), f"db {uc}/{k}") for k in arts}
         return bundle

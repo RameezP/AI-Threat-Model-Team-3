@@ -26,7 +26,7 @@ from typing import Optional
 from . import chains, team2_format
 from .errors import LoaderError
 from .ids import qid
-from .team1_source import ApiSource, ExportSource, Team1Bundle
+from .team1_source import ApiSource, DbSource, ExportSource, Team1Bundle
 
 LOADER_VERSION = "loader-v1"
 TEAM1_VERSION_KEYS = ("item_definition", "usecase", "diagram", "asset")
@@ -48,7 +48,9 @@ def team1_source_from_config(cfg: dict):
         return ExportSource(t1["session_dir"])
     if t1["kind"] == "api":
         return ApiSource(t1["base_url"], t1["session_id"])
-    raise LoaderError(f"team1.kind must be 'export' or 'api', got {t1['kind']!r}")
+    if t1["kind"] == "db":
+        return DbSource(t1.get("container", "team3_demo_db"), t1["session_id"])
+    raise LoaderError(f"team1.kind must be 'export', 'api' or 'db', got {t1['kind']!r}")
 
 
 def cross_checks(uc: str, t1: Team1Bundle, t2: team2_format.Team2UseCase) -> list[dict]:
